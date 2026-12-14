@@ -1,0 +1,431 @@
+import { ArrowUpRight, Check, CreditCard, ExternalLink, ShieldCheck, Trash2, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { NavLink, Link } from 'react-router'
+import type { CoachProfile, PaymentOrder, PaymentSettings } from '../../shared/types'
+import { Badge, Button, Container, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Textarea } from '../components/ui'
+import { api, formatDate, formatDzd } from '../lib/api'
+import { cx } from '../lib/cx'
+import { useApi } from '../lib/useApi'
+import { useI18n } from '../lib/i18n'
+import { useSeo } from '../lib/useSeo'
+import { statusBadge } from './Athlete'
+
+const accountNav = [
+  { to: '/admin', key: 'admin.overview' },
+  { to: '/admin/orders', key: 'admin.orders' },
+  { to: '/admin/programs', key: 'nav.programs' },
+  { to: '/admin/exercises', key: 'nav.exercises' },
+  { to: '/admin/events', key: 'nav.events' },
+  { to: '/admin/articles', key: 'admin.articles' },
+  { to: '/admin/coaches', key: 'nav.coaches' },
+  { to: '/admin/subscriptions', key: 'admin.subsNav' },
+  { to: '/admin/community', key: 'admin.community' },
+  { to: '/admin/settings', key: 'admin.settings' },
+]
+
+export function AdminShell({ title, lead, action, children }: { title: string; lead?: string; action?: ReactNode; children: ReactNode }) {
+  const { t } = useI18n()
+  return (
+    <div className="pt-16 sm:pt-18">
+      <div className="border-b border-line bg-ink text-bone">
+        <Container className="flex flex-col gap-5 py-7">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="label text-bone/40">{t('nav.admin')}</p>
+              <h1 className="font-display mt-1 text-[clamp(28px,4vw,42px)] text-bone">{title}</h1>
+              {lead ? <p className="mt-1 text-[13px] text-bone/55">{lead}</p> : null}
+            </div>
+            {action}
+          </div>
+          <nav className="flex flex-wrap gap-1" aria-label="Admin">
+            {accountNav.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/admin'}
+                className={({ isActive }) =>
+                  cx('shrink-0 border px-3 py-2 text-[12px] transition-colors', isActive ? 'border-bone bg-bone text-ink' : 'border-bone/20 text-bone/65 hover:border-bone/50 hover:text-bone')
+                }
+              >
+                {t(item.key)}
+              </NavLink>
+            ))}
+          </nav>
+        </Container>
+      </div>
+      <Container className="py-8 sm:py-10">{children}</Container>
+    </div>
+  )
+}
+
+type AdminStats = {
+  counts: Record<string, number>
+  revenue: { total: number; n: number }
+  pending_orders: number
+  pending_coaches: number
+  recent_orders: PaymentOrder[]
+  recent_users: { id: string; name: string; email: string; role: string; created_at: string }[]
+}
+
+export function AdminOverview() {
+  const { t, locale } = useI18n()
+  const { data, loading, error, reload } = useApi<AdminStats>('/admin/stats')
+  useSeo({ title: 'Admin overview', description: 'STHENOS administration.' })
+
+  const verify = async (id: string, status: 'paid' | 'rejected') => {
+    await api(`/admin/orders/${id}`, { method: 'PATCH', body: { status } })
+    reload()
+  }
+
+  return (
+    <AdminShell title={t('admin.overview')} lead="The state of the platform. Verification first.">
+      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: t('admin.revenue'), value: formatDzd(data.revenue.total, locale), note: `${data.revenue.n} paid orders` },
+              { label: t('admin.pendingOrders'), value: String(data.pending_orders), note: 'Need a receipt check' },
+              { label: t('admin.pendingCoaches'), value: String(data.pending_coaches), note: 'Waiting for approval' },
+              { label: 'Athletes', value: String(data.counts.athletes ?? 0), note: 'Registered accounts' },
+            ].map((card) => (
+              <div key={card.label} className="border border-line bg-paper p-5">
+                <p className="label">{card.label}</p>
+                <p className="font-display mt-2 text-[32px] tabular-nums">{card.value}</p>
+                <p className="mt-1 text-[11px] text-steel">{card.note}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-4">
+            {[
+              ['Programs', data.counts.programs],
+              ['Exercises', data.counts.exercises],
+              ['Articles', data.counts.articles],
+              ['Community posts', data.counts.posts],
+            ].map(([label, value]) => (
+              <div key={String(label)} className="flex items-baseline justify-between border border-line bg-paper px-4 py-3">
+                <span className="label">{label}</span>
+                <span className="text-[16px] font-medium tabular-nums">{value}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <section className="border border-line bg-paper">
+              <div className="flex items-center justify-between border-b border-line p-4">
+                <h2 className="font-display text-[24px]">{t('admin.orders')}</h2>
+                <Link to="/admin/orders" className="text-[12px] text-steel hover:text-ink">All orders</Link>
+              </div>
+              <ul className="divide-y divide-line">
+                {data.recent_orders.map((order) => (
+                  <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div>
+                      <p className="text-[13px] font-medium">{order.program_title}</p>
+                      <p className="text-[11px] text-steel">{order.id} · {order.client_name} · {formatDzd(order.amount, locale)}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {statusBadge(order.status, t)}
+                      {order.status === 'pending' ? (
+                        <>
+                          <Button size="sm" variant="outline" onClick={() => void verify(order.id, 'paid')}>
+                            <Check className="size-3.5" />
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => void verify(order.id, 'rejected')}>
+                            <X className="size-3.5" />
+                          </Button>
+                        </>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="border border-line bg-paper">
+              <div className="border-b border-line p-4">
+                <h2 className="font-display text-[24px]">New accounts</h2>
+              </div>
+              <ul className="divide-y divide-line">
+                {data.recent_users.map((user) => (
+                  <li key={user.id} className="flex items-center justify-between gap-3 p-4">
+                    <div>
+                      <p className="text-[13px] font-medium">{user.name}</p>
+                      <p className="text-[11px] text-steel">{user.email}</p>
+                    </div>
+                    <Badge tone={user.role === 'admin' ? 'ink' : user.role === 'coach' ? 'paid' : 'neutral'}>{user.role}</Badge>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+      ) : null}
+    </AdminShell>
+  )
+}
+
+export function AdminOrders() {
+  const { t, locale } = useI18n()
+  const [status, setStatus] = useState('')
+  const { data, loading, error, reload } = useApi<{ orders: PaymentOrder[] }>(`/admin/orders${status ? `?status=${status}` : ''}`, [status])
+  const [notes, setNotes] = useState<Record<string, string>>({})
+  const [busy, setBusy] = useState('')
+  useSeo({ title: 'Orders', description: 'Verify STHENOS payment orders.' })
+
+  const update = async (id: string, next: string) => {
+    setBusy(id)
+    try {
+      await api(`/admin/orders/${id}`, { method: 'PATCH', body: { status: next, admin_notes: notes[id] ?? '' } })
+      reload()
+    } finally {
+      setBusy('')
+    }
+  }
+
+  return (
+    <AdminShell title={t('admin.orders')} lead="Compare the receipt with the statement, then unlock or reject. A paid order creates the enrollment automatically.">
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { value: '', label: 'All' },
+          { value: 'pending', label: 'Pending' },
+          { value: 'paid', label: 'Verified' },
+          { value: 'rejected', label: 'Rejected' },
+        ].map((item) => (
+          <button key={item.value} type="button" onClick={() => setStatus(item.value)} className={`border px-3 py-1.5 text-[12px] ${status === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink'}`}>
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-5">
+        {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.orders.length === 0 ? (
+          <EmptyState title="No orders in this list." />
+        ) : (
+          <div className="space-y-4">
+            {data?.orders.map((order) => (
+              <article key={order.id} className="grid gap-5 border border-line bg-paper p-5 lg:grid-cols-[1fr_240px]">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="label">{order.id}</span>
+                    {statusBadge(order.status, t)}
+                    <span className="text-[11px] text-steel">{formatDate(order.created_at, locale, true)}</span>
+                  </div>
+                  <h2 className="font-display mt-2 text-[26px]">{order.program_title}</h2>
+                  <div className="mt-2 grid gap-x-8 gap-y-1 text-[12px] text-steel sm:grid-cols-2">
+                    <p>Client: <span className="text-ink">{order.client_name}</span></p>
+                    <p>Email: <span className="text-ink">{order.client_email}</span></p>
+                    <p>Phone: <span className="text-ink">{order.client_phone}</span></p>
+                    <p>Amount: <span className="text-ink">{formatDzd(order.amount, locale)}</span></p>
+                    <p>Method: <span className="text-ink uppercase">{order.payment_method}</span></p>
+                    <p>User: <span className="text-ink">{order.user_id ?? 'guest'}</span></p>
+                  </div>
+                  {order.notes ? <p className="mt-3 border-t border-line pt-2 text-[12px] text-steel">Client note: {order.notes}</p> : null}
+                  {order.admin_notes ? <p className="mt-1 text-[12px] text-moss">Admin note: {order.admin_notes}</p> : null}
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Input placeholder="Admin note (optional)" value={notes[order.id] ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [order.id]: event.target.value }))} className="h-9 max-w-xs text-[12px]" />
+                    <Button size="sm" loading={busy === order.id} onClick={() => void update(order.id, 'paid')}>
+                      <Check className="size-3.5" /> {t('admin.verify')}
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => void update(order.id, 'rejected')}>
+                      <X className="size-3.5" /> {t('admin.reject')}
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => void update(order.id, 'pending')}>
+                      Reset to pending
+                    </Button>
+                  </div>
+                </div>
+                <div>
+                  <p className="label">{t('orders.receipt')}</p>
+                  {order.receipt_url ? (
+                    <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-2 block border border-line bg-bone p-1">
+                      <img src={order.receipt_url} alt={`Receipt for ${order.id}`} className="max-h-56 w-full object-contain" />
+                    </a>
+                  ) : (
+                    <p className="mt-2 border border-dashed border-line-2 p-6 text-center text-[12px] text-steel">No receipt</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </AdminShell>
+  )
+}
+
+export function AdminCoaches() {
+  const { t, locale } = useI18n()
+  const { data, loading, error, reload } = useApi<{ coaches: CoachProfile[] }>('/admin/coaches')
+  useSeo({ title: 'Coach verification', description: 'Approve STHENOS coach applications.' })
+
+  const setStatus = async (id: string, status: string) => {
+    await api(`/admin/coaches/${id}/verify`, { method: 'PATCH', body: { status } })
+    reload()
+  }
+
+  return (
+    <AdminShell title={t('admin.coaches')} lead="Approving changes the account role to coach and adds the verified badge to the public profile.">
+      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
+        <div className="space-y-4">
+          {data?.coaches.map((coach) => (
+            <article key={coach.id} className="border border-line bg-paper p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex gap-4">
+                  <div className="size-16 shrink-0 overflow-hidden border border-line bg-bone-2">
+                    {coach.image_url ? <img src={coach.image_url} alt={coach.full_name} className="h-full w-full object-cover" /> : null}
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-[16px] font-medium">{coach.full_name}</h2>
+                      <Badge tone={coach.verified === 'approved' ? 'paid' : coach.verified === 'pending' ? 'pending' : 'rejected'}>{coach.verified}</Badge>
+                    </div>
+                    <p className="text-[12px] text-steel">{coach.email} · {coach.city} · {coach.experience}</p>
+                    <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-steel">{coach.bio}</p>
+                    <p className="mt-2 text-[11px] text-steel">Specialties: {coach.specialties.join(', ')} · Rate: {formatDzd(coach.hourly_rate, locale)} · Applied {formatDate(coach.created_at, locale)}</p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {coach.verified !== 'approved' ? (
+                    <Button size="sm" onClick={() => void setStatus(coach.id, 'approved')}>
+                      <ShieldCheck className="size-3.5" /> {t('admin.approve')}
+                    </Button>
+                  ) : null}
+                  {coach.verified !== 'rejected' ? (
+                    <Button size="sm" variant="outline" onClick={() => void setStatus(coach.id, 'rejected')}>
+                      <X className="size-3.5" /> {t('admin.reject')}
+                    </Button>
+                  ) : null}
+                  {coach.verified === 'approved' ? (
+                    <LinkButton to={`/coaches/${coach.slug}`} size="sm" variant="ghost">
+                      View <ExternalLink className="size-3" />
+                    </LinkButton>
+                  ) : null}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </AdminShell>
+  )
+}
+
+export function AdminSettings() {
+  const { t } = useI18n()
+  const { data, loading, error, reload } = useApi<{ settings: PaymentSettings }>('/admin/settings')
+  const [form, setForm] = useState<PaymentSettings | null>(null)
+  const [state, setState] = useState({ saving: false, message: '', error: '' })
+  useSeo({ title: 'Payment settings', description: 'CCP, BaridiMob and Chargily settings.' })
+
+  const settings = form ?? data?.settings
+  const update = (key: keyof PaymentSettings, value: string | number) => {
+    if (!settings) return
+    setForm({ ...settings, [key]: value })
+  }
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!settings) return
+    setState({ saving: true, message: '', error: '' })
+    try {
+      const result = await api<{ settings: PaymentSettings }>('/admin/settings', { method: 'PUT', body: { ...settings, chargily_enabled: Boolean(settings.chargily_enabled), stripe_enabled: Boolean(settings.stripe_enabled) } })
+      setForm(result.settings)
+      setState({ saving: false, message: t('admin.saved'), error: '' })
+      reload()
+    } catch (cause) {
+      setState({ saving: false, message: '', error: cause instanceof Error ? cause.message : 'Could not save.' })
+    }
+  }
+
+  return (
+    <AdminShell title={t('admin.settings')} lead="These details appear on the checkout page. Change them here, not in the code.">
+      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : settings ? (
+        <form onSubmit={save} className="max-w-3xl space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Account holder" htmlFor="holder">
+              <Input id="holder" value={settings.account_holder_name} onChange={(event) => update('account_holder_name', event.target.value)} />
+            </Field>
+            <Field label="Bank and branch" htmlFor="bank">
+              <Input id="bank" value={settings.bank_name} onChange={(event) => update('bank_name', event.target.value)} />
+            </Field>
+            <Field label="CCP number" htmlFor="ccp">
+              <Input id="ccp" value={settings.ccp_number} onChange={(event) => update('ccp_number', event.target.value)} />
+            </Field>
+            <Field label="RIP number" htmlFor="rip">
+              <Input id="rip" value={settings.rip_number} onChange={(event) => update('rip_number', event.target.value)} />
+            </Field>
+            <Field label="BaridiMob phone" htmlFor="baridi">
+              <Input id="baridi" value={settings.baridi_phone} onChange={(event) => update('baridi_phone', event.target.value)} />
+            </Field>
+            <Field label="PayPal email" htmlFor="paypal">
+              <Input id="paypal" type="email" value={settings.paypal_email} onChange={(event) => update('paypal_email', event.target.value)} />
+            </Field>
+          </div>
+          <Field label={t('common.notes')} htmlFor="payment_notes" hint="Instructions shown at checkout.">
+            <Textarea id="payment_notes" rows={4} value={settings.payment_notes} onChange={(event) => update('payment_notes', event.target.value)} />
+          </Field>
+          <div className="flex flex-wrap gap-6 border border-line bg-paper p-4">
+            <label className="flex items-center gap-2 text-[13px]">
+              <input type="checkbox" checked={Boolean(settings.chargily_enabled)} onChange={(event) => update('chargily_enabled', event.target.checked ? 1 : 0)} className="size-4 accent-ink" />
+              Chargily enabled
+            </label>
+            <label className="flex items-center gap-2 text-[13px]">
+              <input type="checkbox" checked={Boolean(settings.stripe_enabled)} onChange={(event) => update('stripe_enabled', event.target.checked ? 1 : 0)} className="size-4 accent-ink" />
+              Stripe enabled
+            </label>
+            <p className="text-[11px] text-steel">Stripe is not connected in this build. Card capture needs a Stripe account and keys.</p>
+          </div>
+          <div className="flex items-center gap-3 border-t border-line pt-4">
+            <Button type="submit" loading={state.saving}>
+              <CreditCard className="size-4" /> {t('common.save')}
+            </Button>
+            {state.message ? <span className="text-[12px] text-moss">{state.message}</span> : null}
+            {state.error ? <span className="text-[12px] text-ember">{state.error}</span> : null}
+          </div>
+        </form>
+      ) : null}
+    </AdminShell>
+  )
+}
+
+export function AdminCommunity() {
+  const { t } = useI18n()
+  const { data, loading, error, reload } = useApi<{ posts: { id: string; content: string; author_name: string; post_type: string; likes: number; created_at: string }[] }>('/admin/community')
+  useSeo({ title: 'Community moderation', description: 'Review and remove STHENOS community posts.' })
+
+  const remove = async (id: string) => {
+    await api(`/admin/community/${id}`, { method: 'DELETE' })
+    reload()
+  }
+
+  return (
+    <AdminShell title={t('admin.community')} lead="Remove spam and unsafe advice. The author and content stay visible until you delete.">
+      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.posts.length === 0 ? <EmptyState title="No posts." /> : (
+        <div className="space-y-3">
+          {data?.posts.map((post) => (
+            <article key={post.id} className="flex flex-wrap items-start justify-between gap-4 border border-line bg-paper p-4">
+              <div className="max-w-3xl">
+                <div className="flex items-center gap-2">
+                  <p className="text-[13px] font-medium">{post.author_name}</p>
+                  <Badge tone="neutral">{post.post_type}</Badge>
+                  <span className="text-[11px] text-steel">{formatDate(post.created_at)} · {post.likes} likes</span>
+                </div>
+                <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-steel">{post.content}</p>
+              </div>
+              <Button variant="danger" size="sm" onClick={() => void remove(post.id)}>
+                <Trash2 className="size-3.5" /> {t('common.delete')}
+              </Button>
+            </article>
+          ))}
+        </div>
+      )}
+    </AdminShell>
+  )
+}
+
+export function AdminLink() {
+  return (
+    <Link to="/admin" className="inline-flex items-center gap-1 text-[13px] text-ember">
+      Admin <ArrowUpRight className="size-3.5" />
+    </Link>
+  )
+}
