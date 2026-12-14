@@ -1,5 +1,7 @@
 # STHENOS — Apex Calisthenics
 
+[![CI](https://github.com/vanoss19clear/sthenos/actions/workflows/ci.yml/badge.svg)](https://github.com/vanoss19clear/sthenos/actions/workflows/ci.yml)
+
 STHENOS is a calisthenics training platform built in Algeria. It combines
 structured training programs, a deep exercise library, honest progress tracking,
 a community feed and a verified coach directory in one product. The interface is
@@ -96,6 +98,9 @@ warning is visible. The admin screen has one pending Pro payment from a second
 coach, one active founding membership and one expired membership.
 
 ## Checks
+
+GitHub Actions runs the typecheck, the tests and the build on every push and
+every pull request: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 - `bun run typecheck` passes with no TypeScript errors.
 - `bun test tests` passes 8 tests with 270 assertions.
