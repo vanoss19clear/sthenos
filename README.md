@@ -55,6 +55,13 @@ rejection and manual extension.
 
 ![Admin subscriptions](docs/screenshots/admin-subscriptions.jpg)
 
+### Athlete dashboard
+
+The next session, latest numbers, program progress, orders and the weekly
+check-in, in one place.
+
+![Athlete dashboard](docs/screenshots/athlete-dashboard.jpg)
+
 ## Stack
 
 - **Vite** with **React 19** and **TypeScript** for the single-page app.
@@ -109,7 +116,11 @@ every pull request: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
   directory order and profile view counting.
 - `bun run build` succeeds. The production bundle is about 555 kB of JavaScript
   (150 kB gzip) and 61 kB of CSS (12 kB gzip).
-- Layouts are checked at 375 and 1440 px in English, French and Arabic RTL.
+- Layouts are checked at 375, 768 and 1440 px in English, French and Arabic RTL.
+- 171 page loads across the three roles, three widths and three languages report
+  no console errors, no failed requests and no horizontal overflow.
+- Motion stays under 240 ms with ease-out curves, and the whole app respects
+  `prefers-reduced-motion`. No animation library is added.
 
 ## What is inside
 
@@ -147,3 +158,7 @@ This is a working portfolio build, not a live business. Before real use it needs
 - A decision on card payments. Chargily and Stripe exist as settings flags only.
 - A real PDF for each program. The `pdf_url` field exists but no files are
   attached yet.
+- Both demo orders use the same demo receipt image, so the verified order shows
+  a receipt that names the other program. Real receipts replace it.
+- Some admin and coach editor field labels are English only. The public pages,
+  the athlete area and the membership screens are translated.
