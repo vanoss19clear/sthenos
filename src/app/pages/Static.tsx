@@ -2,7 +2,7 @@ import { ArrowUpRight, Check, Mail, MapPin, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PaymentSettings, Program } from '../../shared/types'
-import { Badge, Button, Container, Field, Input, LinkButton, PageHead, Textarea } from '../components/ui'
+import { Badge, Button, Container, Field, Input, LinkButton, PageHead, Select, Textarea } from '../components/ui'
 import { api, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -36,7 +36,7 @@ export function About() {
             <p>
               Programs are written as blocks of four to six weeks. Each block has a clear focus, two to four sessions a week and a standard for moving on. The exercise library holds the technique: cues, mistakes, progressions and regressions. When a program says “advanced tuck front lever”, the library explains exactly what that means.
             </p>
-            <h2>Where we train</h2>
+            <h2>{t('about.whereTrain')}</h2>
             <p>
               Algiers is home. Events run in Algiers, Oran and Constantine, and coaches on the platform work in all three. If you organise an event or run a gym and want to host a STHENOS workshop, write to us.
             </p>
@@ -63,7 +63,7 @@ export function About() {
               </ul>
             </div>
             <div className="bg-ink p-6 text-bone">
-              <p className="label text-bone/40">Based in</p>
+              <p className="label text-bone/40">{t('about.basedIn')}</p>
               <p className="font-display mt-2 text-[30px]">Algiers, Algeria</p>
               <p className="mt-2 text-[13px] text-bone/60">Events in Algiers, Oran and Constantine. Coaching online across the region.</p>
               <a href="mailto:hello@sthenos.dz" className="mt-4 inline-flex items-center gap-1 text-[13px] text-bone hover:text-ember">
@@ -103,11 +103,11 @@ export function Pricing() {
       <Container className="py-12 sm:py-16">
         <div className="grid gap-5 lg:grid-cols-3">
           <div className="border border-line bg-paper p-6">
-            <p className="label">Free account</p>
-            <p className="font-display mt-3 text-[38px]">0 DZD</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-steel">Access to all free programs, the full exercise library, the community feed and progress tracking.</p>
+            <p className="label">{t('pricing.freePlan')}</p>
+            <p className="font-display mt-3 text-[38px] tabular-nums">0 DZD</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-steel">{t('pricing.freeBody')}</p>
             <ul className="mt-5 space-y-2 text-[13px]">
-              {['Free programs and library', 'Progress tracker and chart', 'Community feed', 'Free events'].map((item) => (
+              {[t('pricing.f1'), t('pricing.f2'), t('pricing.f3'), t('pricing.f4')].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 text-ember" /> {item}
                 </li>
@@ -119,13 +119,13 @@ export function Pricing() {
           </div>
           <div className="border border-ink bg-ink p-6 text-bone lg:-mt-3 lg:mb-3">
             <div className="flex items-center justify-between">
-              <p className="label text-bone/50">Paid program</p>
-              <Badge tone="premium">Most athletes</Badge>
+              <p className="label text-bone/50">{t('pricing.paidPlan')}</p>
+              <Badge tone="premium">{t('pricing.mostAthletes')}</Badge>
             </div>
-            <p className="font-display mt-3 text-[38px]">3,500+ DZD</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-bone/65">One payment per program. Full training blocks, PDF download and lifetime access to the version you bought.</p>
+            <p className="font-display mt-3 text-[38px] tabular-nums">3,500+ DZD</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-bone/65">{t('pricing.paidBody')}</p>
             <ul className="mt-5 space-y-2 text-[13px] text-bone/85">
-              {['Complete program blocks', 'Test days and standards', 'Admin-verified transfer', 'Access stays in your account'].map((item) => (
+              {[t('pricing.p1'), t('pricing.p2'), t('pricing.p3'), t('pricing.p4')].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 text-ember" /> {item}
                 </li>
@@ -136,11 +136,11 @@ export function Pricing() {
             </LinkButton>
           </div>
           <div className="border border-line bg-paper p-6">
-            <p className="label">Coaching</p>
-            <p className="font-display mt-3 text-[38px]">By coach</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-steel">Each verified coach sets their own rate. Hourly sessions start around 3,000 DZD. Enquiries go straight to the coach.</p>
+            <p className="label">{t('pricing.coachPlan')}</p>
+            <p className="font-display mt-3 text-[38px]">{t('pricing.byCoach')}</p>
+            <p className="mt-2 text-[13px] leading-relaxed text-steel">{t('pricing.coachBody')}</p>
             <ul className="mt-5 space-y-2 text-[13px]">
-              {['Movement screen', 'Individual programming', 'Video technique review', 'Competition preparation'].map((item) => (
+              {[t('pricing.c1'), t('pricing.c2'), t('pricing.c3'), t('pricing.c4')].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 text-ember" /> {item}
                 </li>
@@ -153,15 +153,15 @@ export function Pricing() {
         </div>
 
         <div className="mt-16">
-          <h2 className="font-display border-b border-line pb-4 text-[30px]">Program prices</h2>
+          <h2 className="font-display border-b border-line pb-4 text-[30px]">{t('pricing.programPrices')}</h2>
           <div className="mt-2 overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-[13px]">
               <thead>
                 <tr className="border-b border-line text-start">
-                  <th className="label py-3 text-start">Program</th>
-                  <th className="label py-3 text-start">Level</th>
-                  <th className="label py-3 text-start">Duration</th>
-                  <th className="label py-3 text-end">Price</th>
+                  <th className="label py-3 text-start">{t('pricing.program')}</th>
+                  <th className="label py-3 text-start">{t('common.level')}</th>
+                  <th className="label py-3 text-start">{t('common.duration')}</th>
+                  <th className="label py-3 text-end">{t('common.price')}</th>
                   <th className="label py-3 text-end"> </th>
                 </tr>
               </thead>
@@ -174,7 +174,7 @@ export function Pricing() {
                     <td className="py-3 text-end tabular-nums">{formatDzd(program.price, locale)}</td>
                     <td className="py-3 text-end">
                       <Link to={`/programs/${program.slug}`} className="text-ember hover:underline">
-                        View
+                        {t('common.view')}
                       </Link>
                     </td>
                   </tr>
@@ -186,12 +186,12 @@ export function Pricing() {
 
         <div className="mt-16 grid gap-6 lg:grid-cols-[1fr_1fr]">
           <div>
-            <h2 className="font-display text-[30px]">Payment methods</h2>
+            <h2 className="font-display text-[30px]">{t('pricing.paymentMethods')}</h2>
             <div className="mt-5 space-y-3">
               {[
-                { name: 'CCP', detail: settings.data?.settings.ccp_number ?? 'Algeria Post current account', note: 'Send a transfer, then upload the receipt.' },
-                { name: 'BaridiMob', detail: settings.data?.settings.baridi_phone ?? 'Mobile transfer', note: 'Use the order number as the reference.' },
-                { name: 'Chargily', detail: settings.data?.settings.chargily_enabled ? 'Card or Edahabia' : 'Available on request', note: 'A payment link is sent after the order.' },
+                { name: 'CCP', detail: settings.data?.settings.ccp_number ?? t('pricing.ccpFallback'), note: t('pricing.methodCcpNote') },
+                { name: 'BaridiMob', detail: settings.data?.settings.baridi_phone ?? t('pricing.baridiFallback'), note: t('pricing.methodBaridiNote') },
+                { name: 'Chargily', detail: settings.data?.settings.chargily_enabled ? t('pricing.chargilyFallback') : t('pricing.onRequest'), note: t('pricing.methodChargilyNote') },
               ].map((method) => (
                 <div key={method.name} className="flex items-start justify-between gap-4 border border-line bg-paper p-4">
                   <div>
@@ -204,13 +204,13 @@ export function Pricing() {
             </div>
           </div>
           <div>
-            <h2 className="font-display text-[30px]">Questions</h2>
+            <h2 className="font-display text-[30px]">{t('pricing.questions')}</h2>
             <div className="mt-5 divide-y divide-line border-y border-line">
               {[
-                { q: 'Is this a subscription?', a: 'No. You buy a program once. There is no auto-renewal and no card stored.' },
-                { q: 'How fast is verification?', a: 'One working day. An admin compares your receipt with the account statement, then unlocks the program.' },
-                { q: 'Can I get a refund?', a: 'Write to us within seven days if the program does not match its description. Refunds are processed to the original method.' },
-                { q: 'Do prices include tax?', a: 'Prices are shown in Algerian dinar. Any local tax is included in the displayed amount.' },
+                { q: t('pricing.q1'), a: t('pricing.a1') },
+                { q: t('pricing.q2'), a: t('pricing.a2') },
+                { q: t('pricing.q3'), a: t('pricing.a3') },
+                { q: t('pricing.q4'), a: t('pricing.a4') },
               ].map((item) => (
                 <details key={item.q} className="group py-4">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-medium">
@@ -261,23 +261,22 @@ export function Contact() {
               </Field>
             </div>
             <Field label={t('contact.subject')} htmlFor="subject">
-              <select
+              <Select
                 id="subject"
                 value={form.subject}
                 onChange={(event) => setForm({ ...form, subject: event.target.value })}
-                className="w-full border border-line bg-paper px-3.5 py-2.5 text-[15px] focus:border-ink focus:outline-none"
               >
-                <option>Training</option>
-                <option>Program support</option>
-                <option>Coaching application</option>
-                <option>Events and partnerships</option>
-                <option>Payments</option>
-              </select>
+                <option>{t('contact.subjectTraining')}</option>
+                <option>{t('contact.subjectProgram')}</option>
+                <option>{t('contact.subjectCoaching')}</option>
+                <option>{t('contact.subjectEvents')}</option>
+                <option>{t('contact.subjectPayments')}</option>
+              </Select>
             </Field>
             <Field label={t('contact.message')} htmlFor="message">
               <Textarea id="message" required minLength={10} rows={7} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} />
             </Field>
-            {state.message ? <p className="flex items-center gap-2 border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss"><Check className="size-4" /> {state.message}</p> : null}
+            {state.message ? <p role="status" className="flex items-center gap-2 border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss"><Check className="size-4" /> {state.message}</p> : null}
             {state.error ? <p className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{state.error}</p> : null}
             <Button type="submit" size="lg" loading={state.sending}>
               <Send className="size-4" /> {t('common.send')}
@@ -292,14 +291,14 @@ export function Contact() {
               <p className="mt-3 text-[12px] leading-relaxed text-steel">We reply within two working days, in English, French or Arabic.</p>
             </div>
             <div className="border border-line bg-paper p-6">
-              <p className="label">Where we are</p>
+              <p className="label">{t('about.whereWeAre')}</p>
               <p className="mt-2 flex items-center gap-2 text-[15px] font-medium">
                 <MapPin className="size-4" /> Algiers, Algeria
               </p>
               <p className="mt-3 text-[12px] leading-relaxed text-steel">Coaching directory covers Algiers, Oran and Constantine. Events run in all three cities.</p>
             </div>
             <div className="bg-ink p-6 text-bone">
-              <p className="label text-bone/40">Program support</p>
+              <p className="label text-bone/40">{t('about.support')}</p>
               <p className="mt-2 text-[13px] leading-relaxed text-bone/75">For an order that is still pending, include the order number in your message. It starts with STH-.</p>
             </div>
           </aside>
@@ -316,7 +315,7 @@ export function NotFound() {
     <Container className="flex min-h-[70svh] flex-col justify-center py-24">
       <p className="label">404</p>
       <h1 className="font-display mt-4 max-w-2xl text-[clamp(40px,7vw,84px)]">{t('error.notFound')}</h1>
-      <p className="mt-4 max-w-md text-[15px] text-steel">The link may be old, or the program may have moved. Start again from the home page.</p>
+      <p className="mt-4 max-w-md text-[15px] text-steel">{t('error.notFoundBody')}</p>
       <div className="mt-8 flex flex-wrap gap-3">
         <LinkButton to="/">{t('error.goHome')}</LinkButton>
         <LinkButton to="/programs" variant="outline">

@@ -87,19 +87,19 @@ export function ProgramDetail() {
               <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-steel">{program.subtitle}</p>
               <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:grid-cols-4">
                 <div>
-                  <dt className="label">Duration</dt>
+                  <dt className="label">{t('common.duration')}</dt>
                   <dd className="mt-1 text-[15px]">{program.duration}</dd>
                 </div>
                 <div>
-                  <dt className="label">Sessions</dt>
+                  <dt className="label">{t('common.sessions')}</dt>
                   <dd className="mt-1 text-[15px]">{program.total_sessions}</dd>
                 </div>
                 <div>
-                  <dt className="label">Blocks</dt>
+                  <dt className="label">{t('common.blocks')}</dt>
                   <dd className="mt-1 text-[15px]">{program.workout_blocks.length + program.locked_blocks}</dd>
                 </div>
                 <div>
-                  <dt className="label">Level</dt>
+                  <dt className="label">{t('common.level')}</dt>
                   <dd className="mt-1 text-[15px]">{program.difficulty}</dd>
                 </div>
               </dl>
@@ -109,10 +109,10 @@ export function ProgramDetail() {
               <div className="mt-4 border border-line bg-bone p-5">
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="label">{program.premium ? t('common.price') : 'Access'}</p>
+                    <p className="label">{program.premium ? t('common.price') : t('program.access')}</p>
                     <p className="font-display mt-1 text-[34px] tabular-nums">{program.premium ? formatDzd(program.price, locale) : t('common.free')}</p>
                   </div>
-                  {program.premium ? <p className="max-w-28 text-end text-[11px] leading-snug text-steel">One payment. Lifetime access.</p> : null}
+                  {program.premium ? <p className="max-w-28 text-end text-[11px] leading-snug text-steel">{t('program.lifetime')}</p> : null}
                 </div>
                 <div className="mt-4 space-y-2">
                   {enrollment ? (
@@ -120,7 +120,7 @@ export function ProgramDetail() {
                       {t('common.continueProgram')} <ArrowRight className="size-4 rtl:rotate-180" />
                     </Link>
                   ) : !unlocked ? (
-                    <Link to={`/programs/${program.slug}/checkout`} className="flex h-12 w-full items-center justify-center gap-2 bg-ember text-[14px] font-medium text-white hover:bg-[#a83c19]">
+                                          <Link to={`/programs/${program.slug}/checkout`} className="flex h-12 w-full items-center justify-center gap-2 rounded-xs bg-ember text-[14px] font-medium text-white transition-colors duration-[var(--dur-2)] hover:bg-ember-2">
                       {t('common.buy')} <ArrowRight className="size-4 rtl:rotate-180" />
                     </Link>
                   ) : (
@@ -130,7 +130,7 @@ export function ProgramDetail() {
                   )}
                   {program.video_url ? (
                     <a href={program.video_url} target="_blank" rel="noreferrer" className="flex h-10 w-full items-center justify-center gap-2 border border-line-2 text-[13px] hover:border-ink">
-                      <Play className="size-3.5" /> Sample session
+                      <Play className="size-3.5" /> {t('program.sample')}
                     </a>
                   ) : null}
                 </div>
@@ -189,7 +189,7 @@ export function ProgramDetail() {
                                     )}
                                     {item.notes ? <p className="mt-0.5 text-[11px] text-steel">{item.notes}</p> : null}
                                   </div>
-                                  <div className="text-end tabular-nums text-steel">
+                                              <div className="text-end tabular-nums text-steel">
                                     {item.sets} × {item.reps}
                                     {item.rest && item.rest !== '—' ? <span className="ms-2 text-faint">rest {item.rest}</span> : null}
                                   </div>
@@ -205,7 +205,7 @@ export function ProgramDetail() {
                 {program.locked_blocks > 0 ? (
                   <div className="flex flex-col items-start gap-3 border border-dashed border-line-2 bg-bone-2/60 p-6">
                     <span className="inline-flex items-center gap-2 text-[13px] font-medium">
-                      <Lock className="size-4" /> {program.locked_blocks} more block{program.locked_blocks > 1 ? 's' : ''} locked
+                      <Lock className="size-4" /> {program.locked_blocks} {t('program.lockedBlocks')}
                     </span>
                     <p className="max-w-md text-[13px] text-steel">{t('programDetail.blocked')}</p>
                     <Link to={`/programs/${program.slug}/checkout`} className="text-[13px] font-medium text-ember hover:underline">
@@ -217,7 +217,7 @@ export function ProgramDetail() {
             </div>
           </div>
 
-          <aside className="space-y-6">
+          <aside className="space-y-5">
             <div className="border border-line bg-paper p-5">
               <p className="label">{t('common.equipment')}</p>
               <ul className="mt-3 space-y-2">
@@ -251,9 +251,9 @@ export function ProgramDetail() {
             <div className="bg-ink p-5 text-bone">
               <div className="flex items-center gap-2">
                 <Users className="size-4 text-ember" />
-                <p className="label text-bone/50">Support</p>
+                <p className="label text-bone/50">{t('program.support')}</p>
               </div>
-              <p className="mt-3 text-[14px] leading-relaxed text-bone/75">Questions about the program? Ask a verified coach before you buy.</p>
+              <p className="mt-3 text-[14px] leading-relaxed text-bone/75">{t('program.supportBody')}</p>
               <Link to="/coaches" className="mt-4 inline-flex items-center gap-1 text-[13px] text-bone hover:text-ember">
                 {t('nav.coaches')} <ArrowRight className="size-3.5 rtl:rotate-180" />
               </Link>
@@ -262,9 +262,9 @@ export function ProgramDetail() {
               <p className="label">Rating</p>
               <div className="mt-2 flex items-center gap-2">
                 <Stars value={5} />
-                <span className="text-[12px] text-steel">Verified athletes</span>
+                <span className="text-[12px] text-steel">{t('program.verifiedAthletes')}</span>
               </div>
-              <p className="mt-3 text-[12px] leading-relaxed text-steel">This program is used by STHENOS athletes. Progress records in the dashboard are yours, not a demo.</p>
+              <p className="mt-3 text-[12px] leading-relaxed text-steel">{t('program.ratingNote')}</p>
             </div>
           </aside>
         </div>

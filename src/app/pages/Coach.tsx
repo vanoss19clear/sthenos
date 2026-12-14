@@ -232,7 +232,7 @@ export function CoachProfileEditor() {
           {data?.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
           {data?.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
           {coach.verified === 'approved' ? <Badge tone="verified"><ShieldCheck className="size-3" /> {t('common.verified')}</Badge> : <Badge tone="pending">{coach.verified}</Badge>}
-          {coach.verified === 'approved' ? <LinkButton to={`/coaches/${coach.slug}`} variant="outline" size="sm">Public profile</LinkButton> : null}
+          {coach.verified === 'approved' ? <LinkButton to={`/coaches/${coach.slug}`} variant="outline" size="sm">{t('coach.publicProfile')}</LinkButton> : null}
         </div>
       }
     >
@@ -241,7 +241,7 @@ export function CoachProfileEditor() {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="border border-line bg-paper p-4">
-            <p className="label">Rating</p>
+            <p className="label">{t('coach.rating')}</p>
             <div className="mt-2 flex items-center gap-2">
               <Stars value={coach.rating} />
               <span className="text-[13px] font-medium">{coach.rating.toFixed(1)}</span>
@@ -249,11 +249,11 @@ export function CoachProfileEditor() {
             <p className="mt-1 text-[11px] text-steel">{coach.review_count} reviews</p>
           </div>
           <div className="border border-line bg-paper p-4">
-            <p className="label">Hourly rate</p>
+            <p className="label">{t('coach.hourlyRate')}</p>
             <p className="font-display mt-1 text-[26px] tabular-nums">{formatDzd(coach.hourly_rate, locale)}</p>
           </div>
           <div className="border border-line bg-paper p-4">
-            <p className="label">Member since</p>
+            <p className="label">{t('coach.memberSince')}</p>
             <p className="mt-2 text-[14px]">{formatDate(coach.created_at, locale)}</p>
           </div>
         </div>
@@ -327,9 +327,9 @@ export function CoachEnquiries() {
   }
 
   return (
-    <CoachShell title={t('coach.enquiries')} lead="Messages from athletes. Reply by email, then mark the enquiry as replied.">
+    <CoachShell title={t('coach.enquiries')} lead={t('coach.enquiriesLead')}>
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.enquiries.length === 0 ? (
-        <EmptyState title="No enquiries yet." body="When an athlete sends a message from your public profile, it appears here." action={<LinkButton to="/coaches" variant="outline">{t('nav.coaches')}</LinkButton>} />
+        <EmptyState title={t('coach.noEnquiries')} body={t('coach.noEnquiriesBody')} action={<LinkButton to="/coaches" variant="outline">{t('nav.coaches')}</LinkButton>} />
       ) : (
         <div className="space-y-3">
           {data?.enquiries.map((enquiry) => (
@@ -346,12 +346,12 @@ export function CoachEnquiries() {
               </div>
               <p className="mt-3 border-t border-line pt-3 text-[13.5px] leading-relaxed">{enquiry.message}</p>
               <div className="mt-4 flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => void setStatus(enquiry.id, 'read')}>Mark read</Button>
+                <Button variant="outline" size="sm" onClick={() => void setStatus(enquiry.id, 'read')}>{t('coach.markRead')}</Button>
                 <Button variant="outline" size="sm" onClick={() => void setStatus(enquiry.id, 'replied')}>
-                  <Check className="size-3.5" /> Mark replied
+                  <Check className="size-3.5" /> {t('coach.markReplied')}
                 </Button>
                 <a href={`mailto:${enquiry.client_email}?subject=STHENOS coaching enquiry`} className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[13px] hover:border-ink">
-                  Email client <ArrowUpRight className="size-3" />
+                  {t('coach.emailClient')} <ArrowUpRight className="size-3" />
                 </a>
               </div>
             </article>
@@ -368,11 +368,11 @@ export function CoachReviews() {
   useSeo({ title: t('common.reviews'), description: 'Reviews on your STHENOS coach profile.' })
 
   return (
-    <CoachShell title={t('common.reviews')} lead="Reviews come from signed-in athletes. They cannot be deleted by the coach.">
+    <CoachShell title={t('common.reviews')} lead={t('coach.reviewsLead')}>
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
           <div className="h-fit border border-line bg-paper p-5">
-            <p className="label">Average rating</p>
+            <p className="label">{t('coach.averageRating')}</p>
             <p className="font-display mt-2 text-[56px] leading-none">{data?.rating.toFixed(1) ?? '—'}</p>
             <div className="mt-2"><Stars value={data?.rating ?? 0} size={16} /></div>
             <p className="mt-2 text-[12px] text-steel">{data?.review_count ?? 0} reviews from athletes</p>

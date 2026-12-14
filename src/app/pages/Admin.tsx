@@ -114,7 +114,7 @@ export function AdminOverview() {
             <section className="border border-line bg-paper">
               <div className="flex items-center justify-between border-b border-line p-4">
                 <h2 className="font-display text-[24px]">{t('admin.orders')}</h2>
-                <Link to="/admin/orders" className="text-[12px] text-steel hover:text-ink">All orders</Link>
+                <Link to="/admin/orders" className="text-[12px] text-steel hover:text-ink">{t('admin.allOrders')}</Link>
               </div>
               <ul className="divide-y divide-line">
                 {data.recent_orders.map((order) => (
@@ -142,7 +142,7 @@ export function AdminOverview() {
             </section>
             <section className="border border-line bg-paper">
               <div className="border-b border-line p-4">
-                <h2 className="font-display text-[24px]">New accounts</h2>
+                <h2 className="font-display text-[24px]">{t('admin.newAccounts')}</h2>
               </div>
               <ul className="divide-y divide-line">
                 {data.recent_users.map((user) => (
@@ -198,7 +198,7 @@ export function AdminOrders() {
 
       <div className="mt-5">
         {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.orders.length === 0 ? (
-          <EmptyState title="No orders in this list." />
+          <EmptyState title={t('admin.noOrders')} />
         ) : (
           <div className="space-y-4">
             {data?.orders.map((order) => (
@@ -216,7 +216,7 @@ export function AdminOrders() {
                     <p>Phone: <span className="text-ink">{order.client_phone}</span></p>
                     <p>Amount: <span className="text-ink">{formatDzd(order.amount, locale)}</span></p>
                     <p>Method: <span className="text-ink uppercase">{order.payment_method}</span></p>
-                    <p>User: <span className="text-ink">{order.user_id ?? 'guest'}</span></p>
+                    <p>{order.user_id ? t('admin.account') : t('admin.guest')}</p>
                   </div>
                   {order.notes ? <p className="mt-3 border-t border-line pt-2 text-[12px] text-steel">Client note: {order.notes}</p> : null}
                   {order.admin_notes ? <p className="mt-1 text-[12px] text-moss">Admin note: {order.admin_notes}</p> : null}
@@ -378,8 +378,8 @@ export function AdminSettings() {
             <Button type="submit" loading={state.saving}>
               <CreditCard className="size-4" /> {t('common.save')}
             </Button>
-            {state.message ? <span className="text-[12px] text-moss">{state.message}</span> : null}
-            {state.error ? <span className="text-[12px] text-ember">{state.error}</span> : null}
+            {state.message ? <span role="status" className="text-[12px] text-moss">{state.message}</span> : null}
+            {state.error ? <span role="alert" className="text-[12px] text-ember">{state.error}</span> : null}
           </div>
         </form>
       ) : null}

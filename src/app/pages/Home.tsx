@@ -33,7 +33,7 @@ export function Home() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-ink text-bone">
         <div className="pointer-events-none absolute inset-y-0 end-0 hidden w-[48%] lg:block" aria-hidden>
-          <img src="/images/sthenos/hero.jpg" alt="" className="h-full w-full object-cover" />
+          <img src="/images/sthenos/hero.jpg" alt="" width={1248} height={832} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/55 to-transparent rtl:bg-gradient-to-l" />
           <div className="absolute inset-0 bg-ink/10" />
         </div>

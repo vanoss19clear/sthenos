@@ -56,7 +56,7 @@ export function Dashboard() {
     <AccountShell
       eyebrow={t('nav.athleteArea')}
       title={`${t('dashboard.welcome')}, ${user?.name.split(' ')[0] ?? ''}`}
-      lead="Everything in one place: your next session, your numbers and your orders."
+      lead={t('dashboard.lead')}
       action={
         <Button variant={data?.checked_in_today ? 'outline' : 'primary'} onClick={() => void checkIn()} loading={checking} disabled={data?.checked_in_today}>
           <Flame className="size-4" /> {data?.checked_in_today ? t('dashboard.checkedIn') : t('dashboard.checkin')}
@@ -67,14 +67,16 @@ export function Dashboard() {
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { label: t('dashboard.activePrograms'), value: String(data.enrollments.length) },
-              { label: t('dashboard.latestPullups'), value: data.latest_progress?.pullup_max != null ? `${data.latest_progress.pullup_max}` : '—' },
-              { label: t('dashboard.latestWeighted'), value: data.latest_progress?.weighted_pullup_max != null ? `${data.latest_progress.weighted_pullup_max} kg` : '—' },
-              { label: t('dashboard.checkinsWeek'), value: String(data.checkins.length) },
+              { label: t('dashboard.activePrograms'), value: String(data.enrollments.length), numeric: false },
+              { label: t('dashboard.latestPullups'), value: data.latest_progress?.pullup_max != null ? `${data.latest_progress.pullup_max}` : '—', numeric: true },
+              { label: t('dashboard.latestWeighted'), value: data.latest_progress?.weighted_pullup_max != null ? `${data.latest_progress.weighted_pullup_max} kg` : '—', numeric: true },
+              { label: t('dashboard.checkinsWeek'), value: String(data.checkins.length), numeric: false },
             ].map((item) => (
               <div key={item.label} className="border border-line bg-paper p-5">
                 <p className="label">{item.label}</p>
-                <p className="font-display mt-2 text-[34px] tabular-nums">{item.value}</p>
+                <p className="font-display mt-2 text-[34px] tabular-nums">
+                  {item.numeric ? <bdi>{item.value}</bdi> : item.value}
+                </p>
               </div>
             ))}
           </div>
@@ -449,8 +451,8 @@ export function Progress() {
               </Field>
               <div className="mt-4 flex items-center gap-3">
                 <Button type="submit" loading={state.saving}>{t('common.save')}</Button>
-                {state.message ? <span className="text-[12px] text-moss">{state.message}</span> : null}
-                {state.error ? <span className="text-[12px] text-ember">{state.error}</span> : null}
+                {state.message ? <span role="status" className="text-[12px] text-moss">{state.message}</span> : null}
+                {state.error ? <span role="alert" className="text-[12px] text-ember">{state.error}</span> : null}
               </div>
             </form>
 
@@ -551,9 +553,9 @@ export function Community() {
             </Select>
           </Field>
           <Field label={t('contact.message')} htmlFor="post-content" className="mt-3">
-            <Textarea id="post-content" value={composer.content} onChange={(event) => setComposer((current) => ({ ...current, content: event.target.value }))} required minLength={10} rows={5} placeholder="What did you train? What is not working?" />
+            <Textarea id="post-content" value={composer.content} onChange={(event) => setComposer((current) => ({ ...current, content: event.target.value }))} required minLength={10} rows={5} placeholder={t('community.placeholder')} />
           </Field>
-          {state.error ? <p className="mt-2 text-[12px] text-ember">{state.error}</p> : null}
+          {state.error ? <p role="alert" className="mt-2 text-[12px] text-ember">{state.error}</p> : null}
           <Button type="submit" className="mt-3 w-full" loading={state.sending}>
             <Send className="size-4" /> {t('community.post')}
           </Button>
@@ -604,9 +606,9 @@ export function Orders() {
   useSeo({ title: t('orders.title'), description: 'Your STHENOS orders, receipts and payment status.' })
 
   return (
-    <AccountShell eyebrow={t('nav.athleteArea')} title={t('orders.title')} lead="Every transfer is checked by hand. Upload the receipt if you have not already.">
+    <AccountShell eyebrow={t('nav.athleteArea')} title={t('orders.title')} lead={t('orders.lead')}>
       {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.orders.length === 0 ? (
-        <EmptyState title={t('orders.empty')} body="Buy a premium program and the order appears here with its receipt." action={<LinkButton to="/programs">{t('nav.programs')}</LinkButton>} />
+        <EmptyState title={t('orders.empty')} body={t('orders.emptyBody')} action={<LinkButton to="/programs">{t('nav.programs')}</LinkButton>} />
       ) : (
         <div className="space-y-3">
           {data?.orders.map((order) => (

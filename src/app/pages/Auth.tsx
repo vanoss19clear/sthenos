@@ -104,7 +104,7 @@ export function Login() {
             {t('auth.forgotLink')}
           </Link>
         </div>
-        {error ? <p className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+        {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           {t('nav.login')} <ArrowRight className="size-4 rtl:rotate-180" />
         </Button>
@@ -178,7 +178,7 @@ export function Signup() {
         <Field label={t('common.password')} htmlFor="password" hint={t('auth.passwordHint')}>
           <Input id="password" type="password" autoComplete="new-password" minLength={8} required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
         </Field>
-        {error ? <p className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+        {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           {t('nav.signup')} <ArrowRight className="size-4 rtl:rotate-180" />
         </Button>
@@ -234,7 +234,7 @@ export function ForgotPassword() {
           <Field label={t('common.email')} htmlFor="email">
             <Input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
           </Field>
-          {error ? <p className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+          {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
           <Button type="submit" className="w-full" loading={loading}>
             {t('common.send')}
           </Button>
@@ -288,7 +288,7 @@ export function ResetPassword() {
           <Field label={t('common.password')} htmlFor="password" hint={t('auth.passwordHint')}>
             <Input id="password" type="password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" />
           </Field>
-          {error ? <p className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+          {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
           <Button type="submit" className="w-full" loading={loading}>
             {t('common.save')}
           </Button>

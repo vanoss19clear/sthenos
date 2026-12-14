@@ -128,7 +128,7 @@ export function Programs() {
             ))}
             {activeFilters > 0 ? (
               <Button variant="ghost" size="sm" onClick={() => setParams(new URLSearchParams())} className="ms-auto">
-                Clear filters <X className="size-3.5" />
+                {t('common.clearFilters')} <X className="size-3.5" />
               </Button>
             ) : null}
           </div>
@@ -148,10 +148,10 @@ export function Programs() {
           ) : (
             <EmptyState
               title={t('common.noResults')}
-              body="No program matches these filters. Try a different level or clear the search."
+              body={t('programs.noMatch')}
               action={
                 <Button variant="outline" onClick={() => setParams(new URLSearchParams())}>
-                  Clear filters
+                  {t('common.clearFilters')}
                 </Button>
               }
             />
@@ -160,10 +160,8 @@ export function Programs() {
 
         <div className="mt-14 flex flex-col gap-4 border border-line bg-paper p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="label">Payments</p>
-            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-steel">
-              Pay in Algerian dinar by CCP, BaridiMob or Chargily. Upload the receipt and an admin verifies it by hand. No subscription, no auto-renewal.
-            </p>
+            <p className="label">{t('programs.paymentsTitle')}</p>
+            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-steel">{t('programs.paymentsBody')}</p>
           </div>
           <div className="flex gap-1.5">
             <Badge tone="neutral">CCP</Badge>

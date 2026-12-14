@@ -62,7 +62,7 @@ export function ExerciseLibrary() {
         <div className="flex flex-col gap-4 border-b border-line pb-6">
           <div className="relative">
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name, muscle or movement" aria-label={t('common.search')} className="ps-9" />
+            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('exercises.searchPlaceholder')} aria-label={t('common.search')} className="ps-9" />
             {query ? (
               <button type="button" onClick={() => setQuery('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink" aria-label={t('common.cancel')}>
                 <X className="size-4" />

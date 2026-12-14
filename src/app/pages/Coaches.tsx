@@ -119,16 +119,14 @@ export function Coaches() {
               ))}
             </div>
           ) : (
-            <EmptyState title={t('common.noResults')} body="No coach matches these filters yet. Clear the filters or check the full directory." />
+            <EmptyState title={t('common.noResults')} body={t('coaches.noMatch')} />
           )}
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border border-line bg-paper p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="label">Are you a coach?</p>
-            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-steel">
-              Apply with your certifications, competition record and services. Approved coaches get a verified badge and a profile in this directory.
-            </p>
+            <p className="label">{t('coaches.areYouCoach')}</p>
+            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-steel">{t('coaches.areYouCoachBody')}</p>
           </div>
           <Link to="/coach/apply" className="inline-flex items-center gap-1 text-[13px] font-medium text-ember hover:underline">
             {t('coach.apply')} <ArrowUpRight className="size-3.5" />
@@ -186,6 +184,7 @@ export function CoachProfilePage() {
 
   const sendEnquiry = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (state.sending) return
     setState({ sending: true, message: '', error: '' })
     try {
       await api(`/coaches/${coach.slug}/enquiries`, { method: 'POST', body: enquiry })
@@ -198,6 +197,7 @@ export function CoachProfilePage() {
 
   const sendReview = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (reviewState.sending) return
     setReviewState({ sending: true, message: '', error: '' })
     try {
       await api(`/coaches/${coach.slug}/reviews`, { method: 'POST', body: review })

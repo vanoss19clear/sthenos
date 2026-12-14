@@ -141,17 +141,17 @@ export function EventDetail() {
       <Container className="py-12 sm:py-16">
         <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
           <div>
-            <h2 className="font-display text-[30px]">About this event</h2>
+            <h2 className="font-display text-[30px]">{t('events.about')}</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-steel">{event.description}</p>
             <div className="mt-8 border border-line bg-paper p-6">
-              <p className="label">Schedule</p>
+              <p className="label">{t('events.schedule')}</p>
               <dl className="mt-3 space-y-3 text-[13px]">
                 <div className="flex justify-between gap-4">
-                  <dt className="text-steel">Starts</dt>
+                  <dt className="text-steel">{t('events.starts')}</dt>
                   <dd>{formatDate(event.event_date, locale, true)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-steel">Ends</dt>
+                  <dt className="text-steel">{t('events.ends')}</dt>
                   <dd>{formatDate(event.end_date, locale, true)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
@@ -167,14 +167,12 @@ export function EventDetail() {
           </div>
           <aside className="space-y-5">
             <div className="border border-line bg-paper p-5">
-              <p className="label">Organised by</p>
+              <p className="label">{t('events.organisedBy')}</p>
               <p className="mt-2 text-[16px] font-medium">{event.organizer}</p>
-              <p className="mt-2 text-[12px] leading-relaxed text-steel">
-                STHENOS events are staffed by verified coaches. Payment is collected on arrival or by transfer for paid events.
-              </p>
+              <p className="mt-2 text-[12px] leading-relaxed text-steel">{t('events.staffNote')}</p>
             </div>
             <div className="border border-line bg-paper p-5">
-              <p className="label">Category</p>
+              <p className="label">{t('events.category')}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {categories.map((item) => (
                   <Link
