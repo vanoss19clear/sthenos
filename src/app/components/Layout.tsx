@@ -85,7 +85,7 @@ function AccountMenu() {
         <ChevronDown className="size-3.5 text-steel" />
       </button>
       {open ? (
-        <div className="absolute end-0 z-50 mt-2 w-60 border border-line bg-paper p-1.5 shadow-[0_16px_40px_-24px_rgba(18,18,15,0.4)]" role="menu">
+        <div className="absolute end-0 z-50 mt-2 w-60 border border-line bg-paper p-1.5 shadow-menu animate-sheet" role="menu">
           <p className="px-3 py-2 text-[12px] text-steel">{user.email}</p>
           <div className="my-1 h-px bg-line" />
           {[
@@ -151,9 +151,9 @@ export function Header() {
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-bone">
-        Skip to content
+        {t('common.skipToContent')}
       </a>
-      <header className={cx('fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300', scrolled ? 'border-line bg-bone/95 backdrop-blur-sm' : 'border-transparent bg-bone')}>
+      <header className={cx('fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-[var(--dur-3)]', scrolled ? 'border-line bg-bone/95 backdrop-blur-sm' : 'border-transparent bg-bone')}>
         <Container className="flex h-16 items-center justify-between gap-6 sm:h-18">
           <Wordmark />
           <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
@@ -182,14 +182,14 @@ export function Header() {
       </header>
 
       {open ? (
-        <div className="fixed inset-0 z-50 flex flex-col bg-bone lg:hidden">
+        <div className="fixed inset-0 z-50 flex flex-col bg-bone lg:hidden animate-sheet">
           <div className="flex h-16 items-center justify-between border-b border-line px-5 sm:h-18 sm:px-8">
             <Wordmark />
             <button type="button" onClick={() => setOpen(false)} className="grid size-9 place-items-center border border-line" aria-label={t('nav.close')}>
               <X className="size-4" />
             </button>
           </div>
-          <nav className="flex-1 overflow-y-auto px-5 py-8 sm:px-8" aria-label="Mobile">
+          <nav className="flex-1 overflow-y-auto overscroll-contain px-5 py-8 sm:px-8" aria-label="Mobile">
             <ul className="divide-y divide-line">
               {navItems.map((item, index) => (
                 <li key={item.to}>

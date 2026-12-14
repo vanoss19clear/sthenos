@@ -1,5 +1,5 @@
-import { AlertTriangle, Loader2, Star } from 'lucide-react'
-import { useMemo, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { AlertTriangle, ChevronDown, Loader2, Star } from 'lucide-react'
+import { cloneElement, isValidElement, useMemo, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactElement, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Link } from 'react-router'
 import { cx } from '../lib/cx'
 
@@ -10,7 +10,7 @@ type Size = 'sm' | 'md' | 'lg'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-ink text-bone border-ink hover:bg-ink-2',
-  ember: 'bg-ember text-white border-ember hover:bg-[#a83c19]',
+  ember: 'bg-ember text-white border-ember hover:bg-ember-2',
   outline: 'bg-transparent text-ink border-line-2 hover:border-ink hover:bg-paper',
   ghost: 'bg-transparent text-ink border-transparent hover:bg-bone-2',
   paper: 'bg-bone text-ink border-bone hover:bg-paper',
@@ -25,7 +25,7 @@ const sizes: Record<Size, string> = {
 
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', extra = '') {
   return cx(
-    'inline-flex select-none items-center justify-center gap-2 border font-medium tracking-[-0.01em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45',
+    'inline-flex select-none items-center justify-center gap-2 rounded-xs border font-medium tracking-[-0.01em] transition-[background-color,border-color,color,transform] duration-[var(--dur-2)] ease-[var(--ease-out)] active:translate-y-px disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-45',
     variants[variant],
     sizes[size],
     extra,
@@ -34,7 +34,7 @@ export function buttonClass(variant: Variant = 'primary', size: Size = 'md', ext
 
 export function Button({ variant = 'primary', size = 'md', className, loading, children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size; loading?: boolean }) {
   return (
-    <button className={buttonClass(variant, size, className)} disabled={props.disabled || loading} {...props}>
+    <button className={buttonClass(variant, size, className)} disabled={props.disabled || loading} aria-busy={loading || undefined} {...props}>
       {loading ? <Loader2 className="size-4 animate-spin" /> : null}
       {children}
     </button>
@@ -57,27 +57,31 @@ const tones: Record<string, string> = {
   free: 'border-moss/30 bg-moss/10 text-moss',
   premium: 'border-ember/30 bg-ember/10 text-ember',
   beginner: 'border-line-2 text-steel',
-  intermediate: 'border-sand bg-sand/20 text-[#7a5334]',
+  intermediate: 'border-sand bg-sand/20 text-clay',
   advanced: 'border-ink/25 bg-ink/5 text-ink',
-  pending: 'border-[#b98a2c]/35 bg-[#b98a2c]/10 text-[#8a6416]',
+  pending: 'border-amber/35 bg-amber/10 text-amber-ink',
   paid: 'border-moss/30 bg-moss/10 text-moss',
   rejected: 'border-ember/30 bg-ember/10 text-ember',
   verified: 'border-moss/30 bg-moss/10 text-moss',
   pro: 'border-ember bg-ember text-white',
-  founding: 'border-[#b98a2c]/50 bg-[#f6eed9] text-[#6f4e0d]',
+  founding: 'border-amber/50 bg-[#f6eed9] text-amber-ink',
+  category: 'border-line-2 bg-bone-2 text-steel',
 }
 
-export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: keyof typeof tones | string; className?: string }) {
+export function Badge({ children, tone = 'neutral', className, solid }: { children: ReactNode; tone?: keyof typeof tones | string; className?: string; solid?: boolean }) {
   return (
-    <span className={cx('inline-flex items-center gap-1 border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]', tones[tone] ?? tones.neutral, className)}>
+    <span
+      className={cx('inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em]', tones[tone] ?? tones.neutral, className)}
+      style={solid && tone !== 'pro' ? { backgroundColor: 'var(--color-paper)', borderColor: 'var(--color-line-2)' } : undefined}
+    >
       {children}
     </span>
   )
 }
 
-export function DifficultyBadge({ level }: { level: string }) {
+export function DifficultyBadge({ level, solid }: { level: string; solid?: boolean }) {
   const tone = level === 'Beginner' ? 'beginner' : level === 'Intermediate' ? 'intermediate' : 'advanced'
-  return <Badge tone={tone}>{level}</Badge>
+  return <Badge tone={tone} solid={solid}>{level}</Badge>
 }
 
 /* ---------------------------------- layout ---------------------------------- */
@@ -120,7 +124,7 @@ export function PageHead({ eyebrow, title, lead, children }: { eyebrow: string; 
 
 export function Loader({ label = 'Loading' }: { label?: string }) {
   return (
-    <div className="flex items-center gap-3 py-16 text-steel">
+    <div className="flex items-center gap-3 py-16 text-steel" role="status" aria-live="polite">
       <Loader2 className="size-4 animate-spin" />
       <span className="label">{label}</span>
     </div>
@@ -147,7 +151,7 @@ export function SkeletonCards({ count = 3 }: { count?: number }) {
 export function ErrorPanel({ message, onRetry, retryLabel = 'Try again' }: { message: string; onRetry?: () => void; retryLabel?: string }) {
   return (
     <div className="flex flex-col items-start gap-4 border border-line bg-paper p-6">
-      <div className="flex items-center gap-2 text-ember">
+      <div className="flex items-center gap-2 text-ember" role="alert">
         <AlertTriangle className="size-4" />
         <span className="label text-ember">Error</span>
       </div>
@@ -175,9 +179,13 @@ export function EmptyState({ title, body, action }: { title: string; body?: stri
 /* ---------------------------------- inputs ---------------------------------- */
 
 const fieldBase =
-  'w-full border border-line bg-paper px-3.5 py-2.5 text-[15px] transition-colors placeholder:text-faint focus:border-ink focus:outline-none disabled:opacity-60'
+  'w-full rounded-xs border border-line bg-paper px-3.5 py-2.5 text-[15px] transition-colors duration-[var(--dur-2)] placeholder:text-faint hover:border-line-2 focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-ember'
 
 export function Field({ label, hint, error, htmlFor, children, className }: { label?: string; hint?: string; error?: string; htmlFor?: string; children: ReactNode; className?: string }) {
+  const noteId = htmlFor ? `${htmlFor}-note` : undefined
+  const child = error && isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, { 'aria-invalid': true, 'aria-describedby': noteId })
+    : children
   return (
     <div className={cx('space-y-1.5', className)}>
       {label ? (
@@ -185,8 +193,14 @@ export function Field({ label, hint, error, htmlFor, children, className }: { la
           {label}
         </label>
       ) : null}
-      {children}
-      {error ? <p className="text-[12px] text-ember">{error}</p> : hint ? <p className="text-[12px] text-faint">{hint}</p> : null}
+      {child}
+      {error ? (
+        <p className="text-[12px] text-ember" id={noteId} role="alert">
+          {error}
+        </p>
+      ) : hint ? (
+        <p className="text-[12px] text-faint">{hint}</p>
+      ) : null}
     </div>
   )
 }
@@ -201,9 +215,12 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cx(fieldBase, 'cursor-pointer appearance-none bg-[length:14px] pe-9', className)} {...props}>
-      {children}
-    </select>
+    <div className="relative">
+      <select className={cx(fieldBase, 'cursor-pointer appearance-none pe-9', className)} {...props}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-steel" aria-hidden />
+    </div>
   )
 }
 
@@ -212,18 +229,27 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
 export function Stars({ value, size = 14, onRate }: { value: number; size?: number; onRate?: (rating: number) => void }) {
   const [hover, setHover] = useState(0)
   const shown = hover || value
+  if (!onRate) {
+    return (
+      <div className="flex items-center gap-0.5 text-ember" role="img" aria-label={`${value} / 5`}>
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Star key={star} style={{ width: size, height: size }} className={star <= shown ? 'fill-ember' : 'fill-none text-line-2'} aria-hidden />
+        ))}
+      </div>
+    )
+  }
   return (
-    <div className="flex items-center gap-0.5" role={onRate ? 'radiogroup' : undefined} aria-label={`${value} out of 5`}>
+    <div className="flex items-center gap-0.5" role="group" aria-label={`${value} / 5`}>
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           type="button"
-          disabled={!onRate}
-          onClick={() => onRate?.(star)}
-          onMouseEnter={() => onRate && setHover(star)}
-          onMouseLeave={() => onRate && setHover(0)}
-          className={cx('text-ember', onRate ? 'cursor-pointer' : 'cursor-default')}
-          aria-label={`${star} star${star === 1 ? '' : 's'}`}
+          onClick={() => onRate(star)}
+          onMouseEnter={() => setHover(star)}
+          onMouseLeave={() => setHover(0)}
+          className="cursor-pointer p-1 text-ember"
+          aria-pressed={star <= value}
+          aria-label={`${star} / 5`}
         >
           <Star style={{ width: size, height: size }} className={star <= shown ? 'fill-ember' : 'fill-none text-line-2'} />
         </button>
@@ -291,10 +317,12 @@ export function CoverImage({ src, alt, seed, label, index, className, imgClassNa
       <img
         src={src}
         alt={alt}
+        width={800}
+        height={600}
         loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
-        className={cx('h-full w-full object-cover transition-transform duration-700 hover:scale-[1.02]', imgClassName)}
+        className={cx('h-full w-full object-cover transition-transform duration-[var(--dur-3)] ease-[var(--ease-out)] group-hover:scale-[1.02]', imgClassName)}
       />
     </div>
   )

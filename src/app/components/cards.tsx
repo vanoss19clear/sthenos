@@ -22,8 +22,10 @@ export function ProgramCard({ program, index = 0 }: { program: ProgramSummary; i
           className="aspect-[16/10] w-full"
         />
         <div className="absolute start-3 top-3 flex gap-1.5">
-          <DifficultyBadge level={program.difficulty} />
-          <Badge tone={program.premium ? 'premium' : 'free'}>{program.premium ? t('common.premium') : t('common.free')}</Badge>
+          <DifficultyBadge level={program.difficulty} solid />
+          <Badge tone={program.premium ? 'premium' : 'free'} solid>
+            {program.premium ? t('common.premium') : t('common.free')}
+          </Badge>
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">
@@ -79,8 +81,8 @@ export function CoachCard({ coach }: { coach: CoachProfile & { subscription?: Co
         <CoverImage src={coach.image_url} alt={coach.full_name} seed={coach.slug} label={coach.city} className="aspect-[4/5] w-full" />
         {subscription?.pro || subscription?.founding ? (
           <div className="absolute start-3 top-3 flex flex-wrap gap-1.5">
-            {subscription.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
-            {subscription.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
+            {subscription.pro ? <Badge tone="pro" solid>{t('coaches.pro')}</Badge> : null}
+            {subscription.founding ? <Badge tone="founding" solid>{t('coaches.founding')}</Badge> : null}
           </div>
         ) : null}
       </div>
@@ -180,7 +182,7 @@ export function ArticleCard({ article, featured = false }: { article: Article; f
         <CoverImage src={article.image_url} alt={article.title} seed={article.slug} label={article.category} className="aspect-[16/10] w-full lg:aspect-auto lg:h-full" />
         <div className="flex flex-col justify-center p-6 sm:p-10">
           <div className="flex items-center gap-2">
-            <Badge tone="premium-like">{article.category}</Badge>
+            <Badge tone="category">{article.category}</Badge>
             <span className="label">{article.read_time} min</span>
           </div>
           <h3 className="font-display mt-5 text-balance text-[clamp(28px,3.4vw,42px)] leading-[1.02] group-hover:text-ember">{article.title}</h3>

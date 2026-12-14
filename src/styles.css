@@ -9,6 +9,7 @@
   --font-arabic: 'Noto Sans Arabic Variable', 'Noto Sans Arabic', Tahoma, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
 
+  /* Ground, ink and the one accent. */
   --color-bone: #f3f0e8;
   --color-bone-2: #eae6db;
   --color-paper: #fbf9f4;
@@ -19,20 +20,50 @@
   --color-line: #d9d4c6;
   --color-line-2: #c4beb0;
   --color-ember: #bf461f;
+  --color-ember-2: #a53b18;
   --color-ember-soft: #f0dfd3;
   --color-moss: #2f4034;
   --color-sand: #d9b99a;
+  --color-clay: #7a5334;
+  --color-amber: #b98a2c;
+  --color-amber-ink: #7a5312;
 
+  /* One radius set: structural corners stay square, controls get 2px. */
   --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
 
-  --animate-rise: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* One shadow set, used only by things that float above the page. */
+  --shadow-menu: 0 18px 44px -28px rgb(18 18 15 / 0.45);
+  --shadow-sheet: 0 -18px 44px -32px rgb(18 18 15 / 0.35);
+
+  /* Motion: fast, ease-out, never a bounce. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+
+  --animate-rise: rise var(--dur-3) var(--ease-out) both;
+  --animate-page: page var(--dur-3) var(--ease-out) both;
+  --animate-sheet: sheet var(--dur-2) var(--ease-out) both;
+  --animate-draw: draw 520ms var(--ease-out) both;
   --animate-marquee: marquee 40s linear infinite;
 
   @keyframes rise {
-    from { opacity: 0; transform: translateY(14px); }
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes page {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sheet {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: 1200; }
+    to { stroke-dashoffset: 0; }
   }
   @keyframes marquee {
     from { transform: translateX(0); }
@@ -46,15 +77,7 @@
     color: var(--color-ink);
     color-scheme: light;
     scroll-behavior: smooth;
-  }
-  html[dir='rtl'] body {
-    font-family: var(--font-arabic);
-    letter-spacing: 0;
-  }
-  html[dir='rtl'] .font-display {
-    font-family: var(--font-arabic);
-    letter-spacing: -0.01em;
-    line-height: 1.15;
+    scrollbar-gutter: stable;
   }
   body {
     background: var(--color-bone);
@@ -66,6 +89,22 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgb(191 70 31 / 0.12);
+  }
+  /* Arabic gets its own reading texture, and keeps Latin digits for prices and records. */
+  html[dir='rtl'] body {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+    line-height: 1.7;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  html[dir='rtl'] .font-display {
+    font-family: var(--font-arabic);
+    font-variation-settings: normal;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.25;
   }
   ::selection {
     background: var(--color-ink);
@@ -74,6 +113,7 @@
   :focus-visible {
     outline: 2px solid var(--color-ember);
     outline-offset: 3px;
+    border-radius: 1px;
   }
   input, select, textarea, button {
     font: inherit;
@@ -83,9 +123,17 @@
   img {
     user-select: none;
   }
+  /* The whole app settles once per route change; no per-section choreography. */
+  #main > * {
+    animation: var(--animate-page);
+  }
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
@@ -109,18 +157,25 @@
 }
 
 html[dir='rtl'] .label {
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 11px;
 }
 
 @utility hairline {
   border-color: var(--color-line);
 }
 
+/* One hover behaviour for every clickable card: lift, darken the hairline, press back down. */
 @utility card-hover {
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
+  transition: transform var(--dur-2) var(--ease-out), border-color var(--dur-2) ease, background-color var(--dur-2) ease;
   &:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: var(--color-line-2);
+  }
+  &:active {
+    transform: translateY(0);
+    transition-duration: var(--dur-1);
   }
 }
 
@@ -172,6 +227,16 @@ html[dir='rtl'] .label {
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Drawing line for the progress chart. */
+@utility chart-draw {
+  stroke-dasharray: 1200;
+  animation: var(--animate-draw);
+}
+
+@utility chart-area {
+  animation: rise var(--dur-3) var(--ease-out) both;
 }
 
 /* Logical spacing helpers so RTL mirrors correctly. */
