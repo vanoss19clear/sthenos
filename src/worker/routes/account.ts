@@ -265,6 +265,8 @@ athleteRoutes.post('/orders', async (c) => {
   if (!isEmail(clientEmail)) return c.json({ error: 'Enter a valid email for the receipt.' }, 400)
   if (clientPhone.length < 6) return c.json({ error: 'Enter a phone number.' }, 400)
   const receipt = str(body?.receipt_url, 3_500_000)
+  const duplicate = await c.env.DB.prepare(`SELECT id FROM payment_orders WHERE user_id = ? AND program_id = ? AND status = 'pending' LIMIT 1`).bind(user?.id ?? '', program.id).first<{ id: string }>()
+  if (user && duplicate) return c.json({ error: 'You already have an order for this program waiting for verification.', code: 'duplicate' }, 409)
   const id = `STH-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`
   await c.env.DB.prepare(
     `INSERT INTO payment_orders (id, user_id, program_id, program_title, amount, currency, payment_method, status, client_name, client_email, client_phone, receipt_url, notes, admin_notes, stripe_session_id, created_at) VALUES (?, ?, ?, ?, ?, 'DZD', ?, 'pending', ?, ?, ?, ?, ?, '', '', ?)`,

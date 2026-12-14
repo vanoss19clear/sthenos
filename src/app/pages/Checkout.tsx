@@ -54,6 +54,7 @@ export function Checkout() {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (submitting) return
     setError('')
     setSubmitting(true)
     try {
@@ -176,7 +177,7 @@ export function Checkout() {
 
           <aside className="lg:pt-16">
             <div className="border border-line bg-paper p-5">
-              <p className="label">Order summary</p>
+              <p className="label">{t('checkout.summary')}</p>
               <h2 className="font-display mt-3 text-[26px] leading-tight">{program.title}</h2>
               <p className="mt-1 text-[13px] text-steel">{program.subtitle}</p>
               <dl className="mt-5 space-y-2 border-t border-line pt-4 text-[13px]">
