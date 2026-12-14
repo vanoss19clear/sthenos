@@ -104,7 +104,7 @@ coach, one active founding membership and one expired membership.
   directory order and profile view counting.
 - `bun run build` succeeds. The production bundle is about 555 kB of JavaScript
   (150 kB gzip) and 61 kB of CSS (12 kB gzip).
-- Layouts are checked at 375, 768 and 1440 px in English, French and Arabic RTL.
+- Layouts are checked at 375 and 1440 px in English, French and Arabic RTL.
 
 ## What is inside
 
