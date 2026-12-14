@@ -48,19 +48,19 @@ A verified profile with services, reviews and an enquiry form.
 
 ![Coach profile](docs/screenshots/coach-profile.jpg)
 
-### Admin subscriptions
-
-Pending, active, expiring and expired memberships with receipt review, approval,
-rejection and manual extension.
-
-![Admin subscriptions](docs/screenshots/admin-subscriptions.jpg)
-
 ### Athlete dashboard
 
 The next session, latest numbers, program progress, orders and the weekly
 check-in, in one place.
 
 ![Athlete dashboard](docs/screenshots/athlete-dashboard.jpg)
+
+### Admin subscriptions
+
+Pending, active, expiring and expired memberships with receipt review, approval,
+rejection and manual extension.
+
+![Admin subscriptions](docs/screenshots/admin-subscriptions.jpg)
 
 ## Stack
 
@@ -114,8 +114,8 @@ every pull request: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 - `bun run flows` passes 53 end-to-end API checks against the dev server. They
   cover signup, program access, orders, the coach marketplace, admin approval,
   directory order and profile view counting.
-- `bun run build` succeeds. The production bundle is about 555 kB of JavaScript
-  (150 kB gzip) and 61 kB of CSS (12 kB gzip).
+- `bun run build` succeeds. The production bundle is about 571 kB of JavaScript
+  (155 kB gzip) and 64 kB of CSS (13 kB gzip).
 - Layouts are checked at 375, 768 and 1440 px in English, French and Arabic RTL.
 - 171 page loads across the three roles, three widths and three languages report
   no console errors, no failed requests and no horizontal overflow.
