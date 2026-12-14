@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/noto-sans-arabic';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+  --font-arabic: 'Noto Sans Arabic Variable', 'Noto Sans Arabic', Tahoma, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+
+  --color-bone: #f3f0e8;
+  --color-bone-2: #eae6db;
+  --color-paper: #fbf9f4;
+  --color-ink: #12120f;
+  --color-ink-2: #1d1d18;
+  --color-steel: #6f6c62;
+  --color-faint: #9b978b;
+  --color-line: #d9d4c6;
+  --color-line-2: #c4beb0;
+  --color-ember: #bf461f;
+  --color-ember-soft: #f0dfd3;
+  --color-moss: #2f4034;
+  --color-sand: #d9b99a;
+
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  --animate-rise: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-bone);
+    color: var(--color-ink);
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+  html[dir='rtl'] body {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+  html[dir='rtl'] .font-display {
+    font-family: var(--font-arabic);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  body {
+    background: var(--color-bone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-bone);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+  }
+  input, select, textarea, button {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
+  img {
+    user-select: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 96, 'wdth' 100;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+}
+
+@utility label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-steel);
+}
+
+html[dir='rtl'] .label {
+  letter-spacing: 0.04em;
+}
+
+@utility hairline {
+  border-color: var(--color-line);
+}
+
+@utility card-hover {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background-color 0.25s ease;
+  &:hover {
+    transform: translateY(-3px);
+    border-color: var(--color-line-2);
+  }
+}
+
+@utility prose-sthenos {
+  & p {
+    margin-block: 1.1em;
+    color: var(--color-ink);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  & h2 {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 3vw, 28px);
+    letter-spacing: -0.03em;
+    margin-block: 1.8em 0.4em;
+    line-height: 1.1;
+  }
+  & ul {
+    margin-block: 1em;
+    padding-inline-start: 1.2em;
+    list-style: disc;
+  }
+  & li {
+    margin-block: 0.4em;
+    line-height: 1.65;
+  }
+  & strong {
+    font-weight: 600;
+  }
+}
+
+/* Faint grid used behind dark sections and empty states. */
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@utility grid-lines-dark {
+  background-image:
+    linear-gradient(to right, rgb(18 18 15 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(18 18 15 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Logical spacing helpers so RTL mirrors correctly. */
+@utility ms-auto {
+  margin-inline-start: auto;
+}

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /orders
+Disallow: /progress
+Disallow: /api/
+
+Sitemap: https://sthenos.dz/sitemap.xml
