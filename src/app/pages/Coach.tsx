@@ -265,7 +265,7 @@ export function CoachProfileEditor() {
             )}
           </div>
 
-          <div className="border border-line bg-paper p-5">
+          <div className="border border-line bg-paper p-5 lg:sticky lg:top-20">
             <p className="label">{t('coach.publicCard') ?? 'Public card preview'}</p>
             <div className="mt-3 border border-line bg-bone p-4">
               <p className="text-[14px] font-medium">{current.full_name || '—'}</p>

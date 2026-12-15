@@ -151,7 +151,7 @@ export function Pricing() {
         <div className="grid gap-5 lg:grid-cols-3">
           <div className="border border-line bg-paper p-8">
             <p className="label">{t('pricing.freePlan')}</p>
-            <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">0 <span className="text-[24px] text-steel">DZD</span></p>
+            <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">0 <bdi dir="ltr" className="text-[24px] text-steel">DZD</bdi></p>
             <p className="mt-4 text-[14px] leading-relaxed text-steel">{t('pricing.freeBody')}</p>
             <ul className="mt-6 space-y-2 text-[13px]">
               {[t('pricing.f1'), t('pricing.f2'), t('pricing.f3'), t('pricing.f4')].map((item) => (
@@ -169,7 +169,7 @@ export function Pricing() {
               <p className="label text-bone/50">{t('pricing.paidPlan')}</p>
               <Badge tone="premium">{t('pricing.mostAthletes')}</Badge>
             </div>
-            <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">3,500<span className="text-[20px] text-bone/50">+</span> <span className="text-[20px] text-bone/50">DZD</span></p>
+            <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">3,500<span className="text-[20px] text-bone/50">+</span> <bdi dir="ltr" className="text-[20px] text-bone/50">DZD</bdi></p>
             <p className="mt-4 text-[14px] leading-relaxed text-bone/65">{t('pricing.paidBody')}</p>
             <ul className="mt-6 space-y-2 text-[13px] text-bone/85">
               {[t('pricing.p1'), t('pricing.p2'), t('pricing.p3'), t('pricing.p4')].map((item) => (

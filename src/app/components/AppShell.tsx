@@ -92,17 +92,17 @@ export function CoachShell({ title, lead, action, children }: { title: string; l
   const { t } = useI18n()
   return (
     <div className="pt-16 sm:pt-18">
-      <div className="border-b border-line bg-paper">
+      <div className="border-b border-line bg-midnight text-bone">
         <Container className="flex flex-col gap-6 py-8 sm:py-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="label">{t('coach.title')}</p>
-              <h1 className="font-display mt-2 text-[clamp(32px,4.5vw,48px)]">{title}</h1>
-              {lead ? <p className="mt-2 max-w-2xl text-[14px] text-steel">{lead}</p> : null}
+              <p className="label text-bone/40">{t('coach.title')}</p>
+              <h1 className="font-display mt-2 text-[clamp(32px,4.5vw,48px)] text-bone">{title}</h1>
+              {lead ? <p className="mt-2 max-w-2xl text-[14px] text-bone/60">{lead}</p> : null}
             </div>
             {action}
           </div>
-          <nav className="flex flex-wrap gap-1 border-t border-line pt-4" aria-label="Coach area">
+          <nav className="flex flex-wrap gap-1 border-t border-bone/15 pt-4" aria-label="Coach area">
             {coachNav.map((item) => (
               <NavLink
                 key={item.to}
@@ -111,7 +111,7 @@ export function CoachShell({ title, lead, action, children }: { title: string; l
                 className={({ isActive }) =>
                   cx(
                     'inline-flex shrink-0 items-center gap-2 border px-3 py-2 text-[12.5px] transition-colors',
-                    isActive ? 'border-ink bg-ink text-bone' : 'border-transparent text-steel hover:border-line hover:text-ink',
+                    isActive ? 'border-bone bg-bone text-ink' : 'border-bone/20 text-bone/65 hover:border-bone/50 hover:text-bone',
                   )
                 }
               >
