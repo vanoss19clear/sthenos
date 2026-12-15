@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, LogOut } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, LogOut, UserPlus } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
@@ -34,6 +34,26 @@ function Wordmark({ onDark = false, variant = 'horizontal' }: { onDark?: boolean
       </Link>
     )
   }
+  // Light surface (default header): dark-tile badge so the mark stays visible.
+  if (!onDark) {
+    return (
+      <Link to="/" className="group inline-flex shrink-0 items-center gap-2" aria-label="STHENOS">
+        <img
+          src="/brand/logo-badge-512.png"
+          alt=""
+          aria-hidden
+          width={512}
+          height={512}
+          decoding="async"
+          className="size-8 shrink-0 rounded-md sm:size-9"
+        />
+        <span className="font-display text-[20px] font-bold tracking-[-0.02em] leading-none text-ink sm:text-[22px]">
+          STHENOS
+        </span>
+      </Link>
+    )
+  }
+  // Dark surface header (if ever used): horizontal silver logo.
   return (
     <Link to="/" className="group inline-flex shrink-0 items-center" aria-label="STHENOS">
       <img
@@ -103,9 +123,11 @@ function AccountMenu() {
     return (
       <Link
         to="/signup"
-        className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-ink px-4 text-[12.5px] font-medium text-bone transition-colors hover:bg-ember whitespace-nowrap"
+        aria-label={t('nav.signup')}
+        className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-ink px-3 text-[12.5px] font-medium text-bone transition-colors hover:bg-ember sm:px-4"
       >
-        {t('nav.signup')}
+        <UserPlus className="size-4" aria-hidden />
+        <span className="hidden sm:inline whitespace-nowrap">{t('nav.signup')}</span>
       </Link>
     )
   }
@@ -223,7 +245,7 @@ export function Header() {
             : 'border-transparent bg-bone/75 backdrop-blur-md',
         )}
       >
-        <Container className="flex h-14 items-center justify-between gap-8 sm:h-16">
+        <Container className="flex h-14 items-center justify-between gap-3 sm:gap-8 sm:h-16">
           {/* Zone 1: Single-line Wordmark */}
           <Wordmark />
 

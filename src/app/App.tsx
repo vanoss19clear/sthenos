@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Footer, Header } from './components/Layout'
+import { InstallPrompt } from './components/InstallPrompt'
 import { AuthProvider, RequireAuth } from './lib/auth'
 import { I18nProvider } from './lib/i18n'
 import { AdminCoaches, AdminCommunity, AdminOrders, AdminOverview, AdminSettings } from './pages/Admin'
@@ -95,6 +96,7 @@ export function App() {
               </Routes>
             </main>
             <Footer />
+            <InstallPrompt />
           </AuthProvider>
         </I18nProvider>
       </BrowserRouter>

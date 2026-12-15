@@ -50,6 +50,9 @@ export function Home() {
               src={HERO_IMG}
               alt="STHENOS calisthenics athlete chalking hands beside gymnastic rings"
               referrerPolicy="no-referrer"
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               className="size-full object-cover object-center opacity-85"
             />
           </ParallaxMedia>

@@ -1,13 +1,24 @@
 {
+  "id": "/",
   "name": "STHENOS",
   "short_name": "STHENOS",
+  "description": "Structured calisthenics programs, exercise library, progress tracking and verified coaches.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#0e0d0b",
   "theme_color": "#0e0d0b",
+  "lang": "en",
+  "dir": "auto",
   "icons": [
     { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/brand/logo-badge-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/brand/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Programs", "short_name": "Programs", "url": "/programs", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Coaches", "short_name": "Coaches", "url": "/coaches", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Dashboard", "short_name": "Dashboard", "url": "/dashboard", "icons": [{ "src": "/brand/icon-192.png", "sizes": "192x192" }] }
   ]
 }

@@ -339,7 +339,7 @@ export function MobileBottomPill() {
                     aria-expanded={tab.id === 'menu' ? menuOpen : undefined}
                     aria-label={tab.label}
                     className={cx(
-                      'relative z-10 flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-medium tracking-tight transition-colors touch-manipulation',
+                      'relative z-10 flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1 text-[9px] font-medium tracking-tight transition-colors touch-manipulation',
                       isActive ? 'text-ink' : 'text-bone/75 hover:text-bone',
                     )}
                   >

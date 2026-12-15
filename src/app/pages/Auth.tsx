@@ -21,7 +21,7 @@ function GoogleMark() {
   )
 }
 
-function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer?: ReactNode }) {
+function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <div className="pt-14 sm:pt-16">
       <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-[0.95fr_1.05fr]">
@@ -75,7 +75,7 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
               <ArrowLeft className="size-3.5 rtl:rotate-180" /> Back to site
             </Link>
             <h1 className="font-display mt-6 text-[clamp(36px,4.2vw,48px)] leading-[0.94]">{title}</h1>
-            <p className="mt-2 text-[14px] text-steel">{subtitle}</p>
+            {subtitle ? <p className="mt-2 text-[14px] text-steel">{subtitle}</p> : null}
             <div className="mt-8">{children}</div>
             {footer ? <div className="mt-6 text-[13px] text-steel">{footer}</div> : null}
           </div>
@@ -178,7 +178,6 @@ export function Login() {
   return (
     <AuthShell
       title={t('auth.loginTitle')}
-      subtitle="Open your programs, progress and receipts."
       footer={
         <>
           {t('auth.noAccount')}{' '}
@@ -347,7 +346,6 @@ export function Signup() {
   return (
     <AuthShell
       title={t('auth.signupTitle')}
-      subtitle="Free account. Free programs. No card."
       footer={
         <>
           {t('auth.hasAccount')}{' '}
@@ -410,7 +408,7 @@ export function ForgotPassword() {
   }
 
   return (
-    <AuthShell title={t('auth.forgotTitle')} subtitle="Enter the email on your account." footer={<Link to="/login" className="font-medium text-ink underline">{t('nav.login')}</Link>}>
+    <AuthShell title={t('auth.forgotTitle')} footer={<Link to="/login" className="font-medium text-ink underline">{t('nav.login')}</Link>}>
       {result ? (
         <div className="space-y-3 rounded-2xl border border-line bg-paper p-5 text-[13px]">
           <p className="flex items-center gap-2 font-medium">
@@ -468,7 +466,7 @@ export function ResetPassword() {
   }
 
   return (
-    <AuthShell title={t('auth.newPasswordTitle')} subtitle="The new password must be at least 8 characters.">
+    <AuthShell title={t('auth.newPasswordTitle')}>
       {!token ? (
         <div className="rounded-xl border border-ember/30 bg-ember/5 p-4 text-[13px] text-ember">
           This link has no token.{' '}
