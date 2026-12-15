@@ -102,7 +102,7 @@ export function CoachPlans() {
       lead={t('plans.lead')}
       action={
         <div className="flex flex-wrap items-center gap-2">
-          {current?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
+          {current?.pro ? <Badge tone="pro"><bdi dir="ltr" lang="en">{t('coaches.pro')}</bdi></Badge> : null}
           {current?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
           {current ? (
             <Badge tone={warning ? 'pending' : 'paid'}>{current.days_left === 1 ? t('plans.dayLeft') : `${current.days_left} ${t('plans.daysLeft')}`}</Badge>
@@ -164,7 +164,7 @@ export function CoachPlans() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="label text-[#8a6416]">{t('plans.pendingTitle')}</p>
-                <p className="font-display mt-2 text-[26px] leading-none">{pending.plan_id === 'pro' ? 'Pro' : 'Coach'} · {pending.period === 'yearly' ? t('plans.yearly') : t('plans.monthly')}</p>
+                <p className="font-display mt-2 text-[26px] leading-none">{pending.plan_id === 'pro' ? <bdi dir="ltr" lang="en">Pro</bdi> : 'Coach'} · {pending.period === 'yearly' ? t('plans.yearly') : t('plans.monthly')}</p>
                 <p className="mt-2 text-[13px] text-steel">{formatDzd(pending.amount, locale)} · {t('plans.pendingAmount')} · {formatDate(pending.created_at, locale)}</p>
                 <p className="mt-2 max-w-xl text-[12.5px] leading-relaxed text-steel">{t('plans.pendingBody')}</p>
               </div>

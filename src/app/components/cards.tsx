@@ -81,8 +81,8 @@ export function CoachCard({ coach }: { coach: CoachProfile & { subscription?: Co
         <CoverImage src={coach.image_url} alt={coach.full_name} seed={coach.slug} label={coach.city} className="aspect-[4/5] w-full" />
         {subscription?.pro || subscription?.founding ? (
           <div className="absolute start-3 top-3 flex flex-wrap gap-1.5">
-            {subscription.pro ? <Badge tone="pro" solid>{t('coaches.pro')}</Badge> : null}
-            {subscription.founding ? <Badge tone="founding" solid>{t('coaches.founding')}</Badge> : null}
+            {subscription.pro ? <Badge tone="pro" solid><bdi dir="ltr" lang="en">{t('coaches.pro')}</bdi></Badge> : null}
+            {subscription.founding ? <Badge tone="founding" solid><bdi dir="ltr" lang="en">{t('coaches.founding')}</bdi></Badge> : null}
           </div>
         ) : null}
       </div>

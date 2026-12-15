@@ -102,8 +102,8 @@ export function Coaches() {
               {data ? `${data.total} ${t('coaches.title').toLowerCase()}` : '—'}
             </p>
             <div className="flex items-center gap-2">
-              <Badge tone="pro">{t('coaches.pro')}</Badge>
-              <Badge tone="founding">{t('coaches.founding')}</Badge>
+              <Badge tone="pro"><bdi dir="ltr" lang="en">{t('coaches.pro')}</bdi></Badge>
+              <Badge tone="founding"><bdi dir="ltr" lang="en">{t('coaches.founding')}</bdi></Badge>
               <Badge tone="verified">{t('coaches.verifiedBadge')}</Badge>
             </div>
           </div>
@@ -131,8 +131,8 @@ export function Coaches() {
                     <div className="flex flex-col justify-center">
                       <div className="flex flex-wrap items-center gap-2">
                         {coach.verified === 'approved' ? <Badge tone="verified">{t('coaches.verifiedBadge')}</Badge> : null}
-                        {coach.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
-                        {coach.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
+                        {coach.subscription?.pro ? <Badge tone="pro"><bdi dir="ltr" lang="en">{t('coaches.pro')}</bdi></Badge> : null}
+                        {coach.subscription?.founding ? <Badge tone="founding"><bdi dir="ltr" lang="en">{t('coaches.founding')}</bdi></Badge> : null}
                         <span className="label">{coach.account_type}</span>
                       </div>
                       <h2 className="font-display mt-4 text-[clamp(44px,6vw,72px)] leading-[0.9]">{coach.full_name}</h2>
@@ -264,8 +264,8 @@ export function CoachProfilePage() {
         <div className="relative flex h-full flex-col justify-end p-6 sm:p-10 lg:p-16">
           <div className="flex flex-wrap items-center gap-2">
             {coach.verified === 'approved' ? <Badge tone="verified">{t('coaches.verifiedBadge')}</Badge> : null}
-            {coach.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
-            {coach.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
+            {coach.subscription?.pro ? <Badge tone="pro"><bdi dir="ltr" lang="en">{t('coaches.pro')}</bdi></Badge> : null}
+            {coach.subscription?.founding ? <Badge tone="founding"><bdi dir="ltr" lang="en">{t('coaches.founding')}</bdi></Badge> : null}
           </div>
           <h1 className="font-display mt-4 text-[clamp(48px,9vw,120px)] leading-[0.85] text-bone">{coach.full_name}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-bone/70">
@@ -284,8 +284,8 @@ export function CoachProfilePage() {
               <p className="label">{t('coaches.hourly')}</p>
               <p className="font-mono mt-2 text-[36px] font-semibold tabular-nums">{formatDzd(coach.hourly_rate, locale)}</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {coach.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
-                {coach.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
+                {coach.subscription?.pro ? <Badge tone="pro"><bdi dir="ltr" lang="en">{t('coaches.pro')}</bdi></Badge> : null}
+                {coach.subscription?.founding ? <Badge tone="founding"><bdi dir="ltr" lang="en">{t('coaches.founding')}</bdi></Badge> : null}
               </div>
               <p className="mt-4 text-[12px] text-steel">{coach.experience}</p>
               <p className="mt-1 text-[12px] text-steel">{coach.specialties.join(' · ')}</p>
