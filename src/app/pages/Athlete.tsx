@@ -1,11 +1,12 @@
-import { ArrowRight, ArrowUpRight, Check, CheckCircle2, Clock, Flame, Heart, Lock, Play, Send, Trash2, Upload } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CheckCircle2, Clock, Flame, Heart, Lock, Send, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import type { CommunityPost, PaymentOrder, Program, ProgressRecord } from '../../shared/types'
 import { AccountShell } from '../components/AppShell'
 import { ProgressChart } from '../components/ProgressChart'
+import { ProgressTrack, SessionBand, SetLogger } from '../components/training'
 import { VerifyEmail } from '../components/VerifyEmail'
-import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, Textarea } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, Stat, Textarea } from '../components/ui'
 import { api, formatDate, formatDzd, relativeDays } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
@@ -37,9 +38,11 @@ export function statusBadge(status: string, t: (key: string) => string) {
 }
 
 export function Dashboard() {
-  const { t, locale } = useI18n()
+  const { t } = useI18n()
   const { user } = useAuth()
+  const navigate = useNavigate()
   const { data, loading, error, reload } = useApi<DashboardData>('/me/dashboard')
+  const { data: progressData } = useApi<{ records: ProgressRecord[] }>('/me/progress')
   const [checking, setChecking] = useState(false)
   useSeo({ title: t('dashboard.title'), description: 'Your STHENOS dashboard: next session, progress and orders.' })
 
@@ -52,6 +55,34 @@ export function Dashboard() {
       setChecking(false)
     }
   }
+
+  const streak = (() => {
+    if (!data) return 0
+    const set = new Set(data.checkins)
+    let count = 0
+    const cursor = new Date()
+    for (let i = 0; i < 365; i++) {
+      const key = cursor.toISOString().slice(0, 10)
+      if (set.has(key)) { count++; cursor.setDate(cursor.getDate() - 1) } else break
+    }
+    return count
+  })()
+
+  const sessionsWeek = data ? data.checkins.filter((key) => {
+    const d = new Date(key)
+    const now = new Date()
+    return now.getTime() - d.getTime() < 7 * 24 * 60 * 60 * 1000
+  }).length : 0
+
+  const bestLift = data?.latest_progress?.weighted_pullup_max != null
+    ? `${data.latest_progress.weighted_pullup_max} kg`
+    : data?.latest_progress?.pullup_max != null
+      ? `${data.latest_progress.pullup_max}`
+      : '—'
+
+  const estimatedMinutes = data?.next_session
+    ? Math.max(20, data.next_session.items.length * 8 + 10)
+    : 0
 
   return (
     <AccountShell
@@ -67,172 +98,61 @@ export function Dashboard() {
       {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-6">
           {user && user.email_verified === false ? <VerifyEmail compact /> : null}
-          <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+
+          {data.next_session ? (
+            <SessionBand
+              programTitle={data.next_session.program_title}
+              week={data.next_session.weeks}
+              focus={data.next_session.focus}
+              estimatedMinutes={estimatedMinutes}
+              sessionTitle={data.next_session.title}
+              sessionIndex={data.next_session.index}
+              total={data.next_session.total}
+              onStart={() => navigate('/today')}
+              startLabel={t('dashboard.startSession')}
+            />
+          ) : (
             <section className="border border-ink bg-ink p-6 text-bone">
-              <div className="flex items-center justify-between">
-                <p className="label text-bone/45">{t('dashboard.nextSession')}</p>
-                {data.next_session ? <span className="text-[11px] tabular-nums text-bone/45">{data.next_session.index + 1} / {data.next_session.total}</span> : null}
-              </div>
-              {data.next_session ? (
-                <>
-                  <p className="mt-4 text-[12px] text-bone/50">{data.next_session.program_title} · {data.next_session.weeks}</p>
-                  <h2 className="font-display mt-1 text-[34px] text-bone">{data.next_session.title}</h2>
-                  <p className="mt-1 text-[13px] text-bone/60">{data.next_session.focus}</p>
-                  <ul className="mt-5 divide-y divide-bone/10 border-y border-bone/15">
-                    {data.next_session.items.slice(0, 4).map((item) => (
-                      <li key={item.exercise} className="flex items-center justify-between gap-4 py-2 text-[13px]">
-                        <span className="text-bone/85">{item.exercise}</span>
-                        <span className="shrink-0 tabular-nums text-bone/50">
-                          {item.sets} × {item.reps}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link to="/today" className="mt-5 flex h-11 w-full items-center justify-center gap-2 bg-bone text-[14px] font-medium text-ink hover:bg-paper">
-                    <Play className="size-4" /> {t('dashboard.startSession')}
-                  </Link>
-                </>
-              ) : (
-                <div className="mt-6">
-                  <h2 className="font-display text-[28px] text-bone">{t('dashboard.noPrograms')}</h2>
-                  <p className="mt-2 text-[13px] text-bone/60">Start with First Pull-Up or Handstand Basics. Both are free.</p>
-                  <Link to="/programs" className="mt-5 inline-flex items-center gap-1 text-[13px] text-bone hover:text-ember">
-                    {t('dashboard.findProgram')} <ArrowRight className="size-3.5 rtl:rotate-180" />
-                  </Link>
-                </div>
-              )}
+              <h2 className="font-display text-[28px] text-bone">{t('dashboard.noPrograms')}</h2>
+              <p className="mt-2 text-[13px] text-bone/60">Start with First Pull-Up or Handstand Basics. Both are free.</p>
+              <Link to="/programs" className="mt-5 inline-flex items-center gap-1 text-[13px] text-bone hover:text-ember">
+                {t('dashboard.findProgram')} <ArrowRight className="size-3.5 rtl:rotate-180" />
+              </Link>
             </section>
+          )}
 
-            <section className="border border-line bg-paper p-6">
-              <div className="flex items-center justify-between">
-                <p className="label">{t('dashboard.latestMetrics')}</p>
-                <Link to="/progress" className="text-[12px] text-steel hover:text-ink">{t('common.view')}</Link>
-              </div>
-              {data.latest_progress ? (
-                <>
-                  <p className="mt-2 text-[12px] text-steel">{formatDate(data.latest_progress.record_date, locale)}</p>
-                  <dl className="mt-4 divide-y divide-line">
-                    {[
-                      { label: t('progress.bodyWeight'), value: data.latest_progress.body_weight ? `${data.latest_progress.body_weight} kg` : '—' },
-                      { label: t('progress.pullups'), value: data.latest_progress.pullup_max ?? '—' },
-                      { label: t('progress.dips'), value: data.latest_progress.dip_max ?? '—' },
-                      { label: t('progress.planche'), value: data.latest_progress.planche_level },
-                      { label: t('progress.frontLever'), value: data.latest_progress.front_lever_level },
-                    ].map((item) => (
-                      <div key={item.label} className="flex items-baseline justify-between gap-4 py-2 text-[13px]">
-                        <dt className="text-steel">{item.label}</dt>
-                        <dd className="font-medium tabular-nums">{item.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <Link to="/progress" className="mt-4 inline-flex items-center gap-1 text-[12px] font-medium hover:text-ember">
-                    {t('dashboard.progressChart')} <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </>
-              ) : (
-                <p className="mt-4 text-[13px] text-steel">No records yet. Add the first one to start the chart.</p>
-              )}
-            </section>
+          <div className="grid grid-cols-3 gap-4 border border-line bg-paper p-5">
+            <Stat value={String(streak)} label={t('dashboard.streak')} />
+            <Stat value={String(sessionsWeek)} label={t('dashboard.sessionsWeek')} />
+            <Stat value={bestLift} label={t('dashboard.bestLift')} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: t('dashboard.activePrograms'), value: String(data.enrollments.length), numeric: false },
-              { label: t('dashboard.latestPullups'), value: data.latest_progress?.pullup_max != null ? `${data.latest_progress.pullup_max}` : '—', numeric: true },
-              { label: t('dashboard.latestWeighted'), value: data.latest_progress?.weighted_pullup_max != null ? `${data.latest_progress.weighted_pullup_max} kg` : '—', numeric: true },
-              { label: t('dashboard.checkinsWeek'), value: String(data.checkins.length), numeric: false },
-            ].map((item) => (
-              <div key={item.label} className="border border-line bg-paper p-5">
-                <p className="label">{item.label}</p>
-                <p className="font-display mt-2 text-[34px] tabular-nums">
-                  {item.numeric ? <bdi>{item.value}</bdi> : item.value}
-                </p>
-              </div>
-            ))}
+          <div className="border border-line bg-paper">
+            {progressData?.records && progressData.records.length > 0 ? (
+              <ProgressChart records={progressData.records} />
+            ) : (
+              <div className="p-6 text-center text-[13px] text-steel">{t('chart.empty')}</div>
+            )}
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-            <section className="border border-line bg-paper">
-              <div className="flex items-center justify-between border-b border-line p-5">
-                <p className="label">{t('nav.myPrograms')}</p>
-                <Link to="/my-programs" className="text-[12px] text-steel hover:text-ink">{t('common.view')}</Link>
-              </div>
-              {data.enrollments.length === 0 ? (
-                <div className="p-5">
-                  <p className="text-[13px] text-steel">{t('myPrograms.empty')}</p>
-                  <LinkButton to="/programs" size="sm" className="mt-3">
-                    {t('dashboard.findProgram')}
-                  </LinkButton>
-                </div>
-              ) : (
-                <ul className="divide-y divide-line">
-                  {data.enrollments.map((program) => (
-                    <li key={program.id} className="flex items-center gap-4 p-4">
-                      <div className="min-w-0 flex-1">
-                        <Link to={`/programs/${program.slug}`} className="truncate text-[14px] font-medium hover:text-ember">
-                          {program.title}
-                        </Link>
-                        <div className="mt-2 h-1 w-full bg-bone-2">
-                          <div className="h-full bg-ember" style={{ width: `${program.progress}%` }} />
-                        </div>
-                        <p className="mt-1 text-[11px] text-steel">
-                          {program.completed_sessions} / {program.total_sessions} {t('common.sessions')} · {program.progress}%
-                        </p>
-                      </div>
-                      <Link to="/today" className="shrink-0 text-[12px] font-medium text-ember">
-                        {t('common.continueProgram')}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+          {data.enrollments.length > 0 ? (
+            <ProgressTrack
+              progress={data.enrollments[0].progress}
+              completed={data.enrollments[0].completed_sessions}
+              total={data.enrollments[0].total_sessions}
+              nextStep={data.next_session?.title ?? data.enrollments[0].title}
+            />
+          ) : null}
 
-            <section className="border border-line bg-paper">
-              <div className="flex items-center justify-between border-b border-line p-5">
-                <p className="label">{t('nav.orders')}</p>
-                <Link to="/orders" className="text-[12px] text-steel hover:text-ink">{t('common.view')}</Link>
-              </div>
-              {data.recent_orders.length === 0 ? (
-                <p className="p-5 text-[13px] text-steel">{t('orders.empty')}</p>
-              ) : (
-                <ul className="divide-y divide-line">
-                  {data.recent_orders.map((order) => (
-                    <li key={order.id} className="flex items-center justify-between gap-3 p-4">
-                      <div className="min-w-0">
-                        <Link to={`/orders/${order.id}`} className="truncate text-[13px] font-medium hover:text-ember">
-                          {order.program_title}
-                        </Link>
-                        <p className="mt-0.5 text-[11px] text-steel">{order.id} · {formatDzd(order.amount, locale)}</p>
-                      </div>
-                      {statusBadge(order.status, t)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </div>
-
-          <section className="border border-line bg-paper p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Flame className="size-5 text-ember" />
-                <div>
-                  <p className="label">{t('dashboard.lastCheckins')}</p>
-                  <p className="mt-1 text-[13px] text-steel">{data.checked_in_today ? 'You trained or rested intentionally today.' : 'Log today to keep the streak honest.'}</p>
-                </div>
-              </div>
-              <div className="flex gap-1.5">
-                {Array.from({ length: 7 }).map((_, index) => {
-                  const date = new Date()
-                  date.setDate(date.getDate() - (6 - index))
-                  const key = date.toISOString().slice(0, 10)
-                  const active = data.checkins.includes(key)
-                  return <span key={key} title={key} className={`size-7 border ${active ? 'border-ink bg-ink' : 'border-line bg-bone'}`} />
-                })}
-              </div>
-            </div>
-          </section>
+          {data.recent_orders.length > 0 ? (
+            <Link to={`/orders/${data.recent_orders[0].id}`} className="flex items-center justify-between gap-3 border border-line bg-paper px-5 py-4 text-[13px] hover:border-ink">
+              <span className="truncate">
+                <span className="text-steel">{t('dashboard.membershipLine')} · </span>
+                <span className="font-medium">{data.recent_orders[0].program_title}</span>
+              </span>
+              {statusBadge(data.recent_orders[0].status, t)}
+            </Link>
+          ) : null}
         </div>
       ) : null}
     </AccountShell>
@@ -288,6 +208,9 @@ export function Today() {
   const { data, loading, error, reload } = useApi<DashboardData>('/me/dashboard')
   const [logging, setLogging] = useState(false)
   const [message, setMessage] = useState('')
+  const [finished, setFinished] = useState(false)
+  const [currentIdx, setCurrentIdx] = useState(0)
+  const [loggedSets, setLoggedSets] = useState(0)
   useSeo({ title: t('today.title'), description: 'Your next STHENOS training session.' })
 
   const complete = async () => {
@@ -297,6 +220,7 @@ export function Today() {
     try {
       await api(`/me/programs/${data.next_session.program_id}/session`, { method: 'POST' })
       setMessage(t('today.done'))
+      setFinished(true)
       reload()
     } catch (cause) {
       setMessage(cause instanceof Error ? cause.message : 'Could not log the session.')
@@ -305,66 +229,81 @@ export function Today() {
     }
   }
 
+  if (loading) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><Loader label={t('common.loading')} /></AccountShell>
+  if (error) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><ErrorPanel message={error.message} onRetry={reload} /></AccountShell>
+  if (!data?.next_session) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')} lead="One session at a time. Log it before you leave."><EmptyState title={t('today.none')} body="Start a free program and the next session appears here." action={<LinkButton to="/programs">{t('dashboard.findProgram')}</LinkButton>} /></AccountShell>
+
+  const items = data.next_session.items.map((item) => ({
+    exercise: item.exercise,
+    sets: Number(item.sets) || 1,
+    reps: item.reps,
+    rest: item.rest,
+    notes: item.notes,
+  }))
+  const totalSets = items.reduce((sum, item) => sum + item.sets, 0)
+  const progress = totalSets > 0 ? (loggedSets / totalSets) * 100 : 0
+  const current = items[currentIdx]
+  const allExercisesDone = currentIdx >= items.length
+
+  if (finished) {
+    return (
+      <AccountShell eyebrow={t('nav.athleteArea')} title={t('session.finished')} lead={data.next_session.program_title}>
+        <div className="space-y-6">
+          <section className="border border-moss/30 bg-moss/5 p-6">
+            <p className="label text-moss">{t('session.finished')}</p>
+            <p className="mt-2 text-[13px] text-steel">{t('session.logged')}: {loggedSets} sets</p>
+            {message ? <p className="mt-1 text-[12px] text-moss">{message}</p> : null}
+          </section>
+          <div className="h-2 w-full bg-bone-2">
+            <div className="h-full bg-moss" style={{ width: '100%' }} />
+          </div>
+          <Link to="/dashboard" className="inline-flex items-center gap-1 text-[13px] font-medium hover:text-ember">
+            {t('session.nextSession')} <ArrowUpRight className="size-3.5" />
+          </Link>
+        </div>
+      </AccountShell>
+    )
+  }
+
   return (
     <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')} lead="One session at a time. Log it before you leave.">
-      {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data?.next_session ? (
-        <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
-          <article className="border border-line bg-paper">
-            <div className="border-b border-line bg-ink p-6 text-bone">
-              <p className="label text-bone/45">{data.next_session.program_title} · {data.next_session.weeks}</p>
-              <h2 className="font-display mt-2 text-[36px] text-bone">{data.next_session.title}</h2>
-              <p className="mt-1 text-[13px] text-bone/60">{data.next_session.block}</p>
-              <p className="mt-4 text-[12px] tabular-nums text-bone/40">
-                Session {data.next_session.index + 1} of {data.next_session.total} · {data.next_session.focus}
-              </p>
-            </div>
-            <ul className="divide-y divide-line">
-              {data.next_session.items.map((item) => (
-                <li key={item.exercise + item.reps} className="grid grid-cols-[1fr_auto] items-baseline gap-4 p-4">
-                  <div>
-                    <p className="text-[14px] font-medium">{item.exercise}</p>
-                    {item.notes ? <p className="mt-0.5 text-[12px] text-steel">{item.notes}</p> : null}
-                  </div>
-                  <div className="text-end text-[13px] tabular-nums">
-                    <p>{item.sets} × {item.reps}</p>
-                    {item.rest && item.rest !== '—' ? <p className="text-[11px] text-steel">rest {item.rest}</p> : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap items-center gap-4 border-t border-line p-5">
-              <Button onClick={() => void complete()} loading={logging}>
-                <CheckCircle2 className="size-4" /> {t('today.complete')}
-              </Button>
-              {message ? <p className="text-[12px] text-moss">{message}</p> : null}
-            </div>
-          </article>
-          <aside className="space-y-5">
-            <div className="border border-line bg-paper p-5">
-              <p className="label">Rules for this session</p>
-              <ul className="mt-3 space-y-2 text-[13px] text-steel">
-                {['Warm up the wrists and shoulders first.', 'Stop a set when the position breaks.', 'Log the session even if you cut it short.', 'Do not chase the next block early.'].map((item) => (
-                  <li key={item} className="flex items-start gap-2"><Check className="mt-0.5 size-3.5 text-ember" /> {item}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="border border-line bg-paper p-5">
-              <p className="label">Need a correction?</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-steel">Send a form video to a verified coach. Technique reviews are usually 45 minutes.</p>
-              <Link to="/coaches" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium hover:text-ember">
-                {t('nav.coaches')} <ArrowUpRight className="size-3.5" />
-              </Link>
-            </div>
-            {data.next_session.program_slug ? (
-              <Link to={`/programs/${data.next_session.program_slug}`} className="block border border-line bg-paper p-5 text-[13px] hover:border-ink">
-                View the full program <ArrowUpRight className="ms-1 inline size-3.5" />
-              </Link>
-            ) : null}
-          </aside>
+      <div className="space-y-5">
+        <div>
+          <div className="flex items-center justify-between gap-3">
+            <p className="label">{t('session.progress')}</p>
+            <span className="text-[11px] tabular-nums text-steel">{loggedSets} / {totalSets}</span>
+          </div>
+          <div className="mt-2 h-2 w-full bg-bone-2">
+            <div className="h-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${progress}%` }} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} />
+          </div>
         </div>
-      ) : (
-        <EmptyState title={t('today.none')} body="Start a free program and the next session appears here." action={<LinkButton to="/programs">{t('dashboard.findProgram')}</LinkButton>} />
-      )}
+
+        <div className="border border-line bg-paper p-6">
+          <p className="label">{data.next_session.program_title} · {data.next_session.weeks}</p>
+          {current && !allExercisesDone ? (
+            <SetLogger
+              key={currentIdx}
+              exercise={current.exercise}
+              sets={current.sets}
+              reps={current.reps}
+              rest={current.rest}
+              notes={current.notes}
+              onSetLogged={() => setLoggedSets((value) => value + 1)}
+              onExerciseComplete={() => {
+                if (currentIdx + 1 >= items.length) {
+                  void complete()
+                } else {
+                  setCurrentIdx((value) => value + 1)
+                }
+              }}
+              allDone={false}
+            />
+          ) : null}
+        </div>
+
+        {logging ? <Loader label={t('common.loading')} /> : null}
+        {message && !finished ? <p className="text-[12px] text-moss">{message}</p> : null}
+      </div>
     </AccountShell>
   )
 }
