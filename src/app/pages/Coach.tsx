@@ -373,27 +373,25 @@ export function CoachEnquiries() {
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.enquiries.length === 0 ? (
         <EmptyState title={t('coach.noEnquiries')} body={t('coach.noEnquiriesBody')} action={<LinkButton to="/coaches" variant="outline">{t('nav.coaches')}</LinkButton>} />
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-line border-y border-line">
           {data?.enquiries.map((enquiry) => (
-            <article key={enquiry.id} className="border border-line bg-paper p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
+            <article key={enquiry.id} className="grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-start">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`inline-block size-2 rounded-full ${enquiry.status === 'new' ? 'bg-ember' : enquiry.status === 'replied' ? 'bg-moss' : 'bg-steel'}`} />
                   <p className="text-[14px] font-medium">{enquiry.client_name}</p>
-                  <p className="text-[11px] text-steel">{enquiry.client_email} · {formatDate(enquiry.created_at)}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Badge tone={enquiry.status === 'new' ? 'pending' : enquiry.status === 'replied' ? 'paid' : 'neutral'}>{enquiry.status}</Badge>
                   <span className="label">{enquiry.program_focus}</span>
                 </div>
+                <p className="mt-1 font-mono text-[11px] text-steel">{enquiry.client_email} · {formatDate(enquiry.created_at)}</p>
+                <p className="mt-3 text-[13.5px] leading-relaxed">{enquiry.message}</p>
               </div>
-              <p className="mt-3 border-t border-line pt-3 text-[13.5px] leading-relaxed">{enquiry.message}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
                 <Button variant="outline" size="sm" className="h-11" onClick={() => void setStatus(enquiry.id, 'read')}>{t('coach.markRead')}</Button>
                 <Button variant="outline" size="sm" className="h-11" onClick={() => void setStatus(enquiry.id, 'replied')}>
                   <Check className="size-3.5" /> {t('coach.markReplied')}
                 </Button>
                 <a href={`mailto:${enquiry.client_email}?subject=STHENOS coaching enquiry`} className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[13px] hover:border-ink">
-                  {t('coach.emailClient')} <ArrowUpRight className="size-3" />
+                  {t('coach.emailClient')} <ArrowUpRight className="size-3.5" />
                 </a>
               </div>
             </article>
@@ -419,18 +417,16 @@ export function CoachReviews() {
             <div className="mt-2"><Stars value={data?.rating ?? 0} size={16} /></div>
             <p className="mt-2 text-[12px] text-steel">{data?.review_count ?? 0} reviews from athletes</p>
           </div>
-          <div className="space-y-3">
+          <div className="divide-y divide-line border-y border-line">
             {data && data.reviews.length === 0 ? <EmptyState title={t('coaches.noReviews')} /> : null}
             {data?.reviews.map((review) => (
-              <article key={review.id} className="border border-line bg-paper p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[14px] font-medium">{review.author_name}</p>
-                    <p className="text-[11px] text-steel">{formatDate(review.created_at)}</p>
-                  </div>
-                  <Stars value={review.rating} size={13} />
+              <article key={review.id} className="grid gap-2 py-5 sm:grid-cols-[1fr_auto] sm:items-start">
+                <div>
+                  <p className="text-[14px] font-medium">{review.author_name}</p>
+                  <p className="mt-1 font-mono text-[11px] text-steel">{formatDate(review.created_at)}</p>
+                  <p className="mt-3 text-[13.5px] leading-relaxed text-steel">{review.content}</p>
                 </div>
-                <p className="mt-3 text-[13.5px] leading-relaxed text-steel">{review.content}</p>
+                <div className="sm:text-end"><Stars value={review.rating} size={13} /></div>
               </article>
             ))}
           </div>

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { CoachPlan, CoachSubscription, CoachSubscriptionView, PaymentSettings } from '../../shared/types'
 import { CoachShell } from '../components/AppShell'
-import { Badge, Button, EmptyState, ErrorPanel, Field, LinkButton, Loader, Select, Stat } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorPanel, Field, LinkButton, Loader, Select } from '../components/ui'
 import { api, formatDate, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -358,78 +358,76 @@ export function CoachStats() {
 
   const current = data.current
   const days = current?.days_left ?? 0
-
   const conversion = data.enquiries.total > 0 ? Math.round((data.enquiries.new / data.enquiries.total) * 100) : 0
+  const membershipPct = current ? Math.max(0, Math.min(100, 100 - (days / 30) * 100)) : 0
 
   return (
     <CoachShell title={t('coach.stats')} lead={t('stats.lead')}>
-      <div className="space-y-6">
-        <div className="grid grid-cols-2 gap-4 border border-line bg-paper p-5 sm:grid-cols-4">
-          <Stat value={String(data.views)} label={t('stats.views')} />
-          <Stat value={String(data.views_7d)} label={t('stats.views7')} />
-          <Stat value={String(data.enquiries.total)} label={t('stats.enquiries')} />
-          <Stat value={`${data.reviews.rating.toFixed(1)}`} label={t('stats.reviews')} />
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="border border-line bg-paper p-5">
-            <p className="label">{t('stats.conversion') ?? 'Conversion'}</p>
-            <p className="font-display mt-2 text-[34px] tabular-nums">{conversion}%</p>
-            <p className="mt-1 text-[11px] text-steel">{t('stats.newEnquiries')}: {data.enquiries.new}</p>
+      {/* Midnight band: today at a glance */}
+      <section className="border border-line bg-midnight p-6 text-bone sm:p-8">
+        <p className="label text-bone/40">Today</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div>
+            <p className="font-display text-[clamp(32px,5vw,48px)] leading-none tabular-nums">{data.enquiries.new}</p>
+            <p className="label mt-2 text-bone/50">{t('stats.newEnquiries')}</p>
           </div>
-          <div className="border border-line bg-paper p-5">
-            <p className="label">{t('stats.revenue') ?? 'Revenue'}</p>
-            <p className="font-display mt-2 text-[34px] tabular-nums">{data.reviews.count}</p>
-            <p className="mt-1 text-[11px] text-steel">{t('stats.rating')}: {data.reviews.rating.toFixed(1)}</p>
+          <div>
+            <p className="font-display text-[clamp(32px,5vw,48px)] leading-none tabular-nums">{days}</p>
+            <p className="label mt-2 text-bone/50">{days === 1 ? t('plans.dayLeft') : t('plans.daysLeft')}</p>
+          </div>
+          <div>
+            <p className="font-display text-[clamp(32px,5vw,48px)] leading-none tabular-nums">{data.views_7d}</p>
+            <p className="label mt-2 text-bone/50">{t('stats.views7')}</p>
           </div>
         </div>
+      </section>
 
-        <section className="border border-line bg-paper">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
-            <h2 className="font-display text-[22px]">{t('stats.subscription')}</h2>
-            <Link to="/coach/plans" className="inline-flex items-center gap-1 text-[12px] font-medium hover:underline">
-              {t('coach.plans')} <ArrowUpRight className="size-3.5" />
-            </Link>
-          </div>
-          <div className="grid gap-4 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+      {/* Three large figures */}
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="border border-line bg-paper p-6">
+          <p className="label">{t('stats.enquiries')}</p>
+          <p className="font-display mt-3 text-[clamp(40px,6vw,64px)] leading-none tabular-nums">{data.enquiries.total}</p>
+          <p className="mt-2 text-[11px] text-steel">{conversion}% {t('stats.conversion')}</p>
+        </div>
+        <div className="border border-line bg-paper p-6">
+          <p className="label">{t('stats.views')}</p>
+          <p className="font-display mt-3 text-[clamp(40px,6vw,64px)] leading-none tabular-nums">{data.views}</p>
+          <p className="mt-2 text-[11px] text-steel">{data.views_7d} {t('stats.views7')}</p>
+        </div>
+        <div className="border border-line bg-paper p-6">
+          <p className="label">{t('stats.reviews')}</p>
+          <p className="font-display mt-3 text-[clamp(40px,6vw,64px)] leading-none tabular-nums">{data.reviews.rating.toFixed(1)}</p>
+          <p className="mt-2 text-[11px] text-steel">{data.reviews.count} reviews</p>
+        </div>
+      </div>
+
+      {/* Membership progress track */}
+      {current ? (
+        <section className="mt-6 border border-line bg-paper p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              {current ? (
-                <>
-                  <p className="text-[14px] font-medium">
-                    {current.plan.name} · {current.subscription.period === 'yearly' ? t('plans.yearly') : t('plans.monthly')}
-                    {current.founding ? <span className="ms-2 text-[11px] text-[#8a6416]">{t('coaches.founding')}</span> : null}
-                  </p>
-                  <p className="mt-1 text-[12px] text-steel">
-                    {t('plans.endsOn')} {formatDate(current.subscription.expires_at, locale)}
-                    {days <= 7 ? <span className="ms-2 text-[#8a6416]">· {t('plans.warning')}</span> : null}
-                  </p>
-                </>
-              ) : data.pending ? (
-                <p className="text-[13px] text-steel">{t('plans.pendingBody')}</p>
-              ) : (
-                <p className="text-[13px] text-steel">{t('plans.expiredNote')}</p>
-              )}
+              <p className="label">{t('stats.subscription')}</p>
+              <p className="font-display mt-2 text-[24px] leading-none">{current.plan.name}</p>
+              <p className="mt-1 text-[12px] text-steel">{t('plans.endsOn')} {formatDate(current.subscription.expires_at, locale)}</p>
             </div>
             <div className="text-end">
-              {current ? (
-                <>
-                  <p className="font-display text-[34px] leading-none tabular-nums">{days}</p>
-                  <p className="label mt-1">{days === 1 ? t('plans.dayLeft') : t('plans.daysLeft')}</p>
-                </>
-              ) : (
-                <LinkButton to="/coach/plans" size="sm">{t('coach.plans')}</LinkButton>
-              )}
+              <p className="font-display text-[clamp(32px,5vw,48px)] leading-none tabular-nums">{days}</p>
+              <p className="label mt-1">{days === 1 ? t('plans.dayLeft') : t('plans.daysLeft')}</p>
             </div>
           </div>
+          <div className="mt-4 h-2 w-full bg-bone-2">
+            <div className="h-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${membershipPct}%` }} />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <LinkButton to="/coach/plans" size="sm" variant="outline">{t('coach.plans')}</LinkButton>
+            <Link to="/coach/enquiries" className="inline-flex items-center gap-1 text-[12px] text-steel hover:text-ink">{t('stats.seeEnquiries')} <ArrowUpRight className="size-3" /></Link>
+          </div>
         </section>
+      ) : null}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <LinkButton to="/coach/enquiries" variant="outline" size="sm">
-            {t('stats.seeEnquiries')}
-          </LinkButton>
-          <Link to="/coach" className="inline-flex items-center gap-1 text-[12px] text-steel hover:text-ink">
-            {t('coach.profile')} <ArrowUpRight className="size-3" />
-          </Link>
-        </div>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <LinkButton to="/coach/enquiries" variant="outline" size="sm">{t('stats.seeEnquiries')}</LinkButton>
+        <Link to="/coach" className="inline-flex items-center gap-1 text-[12px] text-steel hover:text-ink">{t('coach.profile')} <ArrowUpRight className="size-3" /></Link>
       </div>
     </CoachShell>
   )
