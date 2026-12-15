@@ -25,7 +25,7 @@ export function SessionBand({
 }) {
   const { t } = useI18n()
   return (
-    <section className="border border-ink bg-ink p-6 text-bone sm:p-8">
+    <section className="border border-ink bg-ink p-6 text-bone animate-rise sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="label text-bone/45">{t('dashboard.todayBand')}</p>
         {total > 0 ? <span className="text-[11px] tabular-nums text-bone/45">{sessionIndex + 1} / {total}</span> : null}

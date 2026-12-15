@@ -28,6 +28,7 @@ export function AdminShell({ title, lead, action, children }: { title: string; l
   const { t } = useI18n()
   return (
     <div className="pt-16 sm:pt-18">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-bone">Skip to content</a>
       <div className="border-b border-line bg-ink text-bone">
         <Container className="flex flex-col gap-5 py-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -246,13 +247,13 @@ export function AdminOrders() {
                   {order.admin_notes ? <p className="mt-1 text-[12px] text-moss">{t('orders.adminNote')}: {order.admin_notes}</p> : null}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <Input placeholder="Admin note (optional)" value={notes[order.id] ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [order.id]: event.target.value }))} className="h-9 max-w-xs text-[12px]" />
-                    <Button size="sm" loading={busy === order.id} onClick={() => void update(order.id, 'paid')}>
+                    <Button size="sm" className="h-11" loading={busy === order.id} onClick={() => void update(order.id, 'paid')}>
                       <Check className="size-3.5" /> {t('admin.verify')}
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => void update(order.id, 'rejected')}>
+                    <Button size="sm" variant="outline" className="h-11" onClick={() => void update(order.id, 'rejected')}>
                       <X className="size-3.5" /> {t('admin.reject')}
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => void update(order.id, 'pending')}>
+                    <Button size="sm" variant="ghost" className="h-11" onClick={() => void update(order.id, 'pending')}>
                       {t('admin.resetPending')}
                     </Button>
                   </div>
@@ -318,12 +319,12 @@ export function AdminCoaches() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {coach.verified !== 'approved' ? (
-                    <Button size="sm" onClick={() => void setStatus(coach.id, 'approved')}>
+                    <Button size="sm" className="h-11" onClick={() => void setStatus(coach.id, 'approved')}>
                       <ShieldCheck className="size-3.5" /> {t('admin.approve')}
                     </Button>
                   ) : null}
                   {coach.verified !== 'rejected' ? (
-                    <Button size="sm" variant="outline" onClick={() => void setStatus(coach.id, 'rejected')}>
+                    <Button size="sm" variant="outline" className="h-11" onClick={() => void setStatus(coach.id, 'rejected')}>
                       <X className="size-3.5" /> {t('admin.reject')}
                     </Button>
                   ) : null}

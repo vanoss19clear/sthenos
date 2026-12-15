@@ -349,8 +349,8 @@ export function CoachProfileEditor() {
           </Field>
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
             <Button type="submit" loading={state.saving}>{t('common.save')}</Button>
-            {state.message ? <span className="text-[12px] text-moss">{state.message}</span> : null}
-            {state.error ? <span className="text-[12px] text-ember">{state.error}</span> : null}
+            {state.message ? <span role="status" aria-live="polite" className="text-[12px] text-moss">{state.message}</span> : null}
+            {state.error ? <span role="alert" aria-live="assertive" className="text-[12px] text-ember">{state.error}</span> : null}
           </div>
         </form>
       </div>
@@ -387,9 +387,9 @@ export function CoachEnquiries() {
                 </div>
               </div>
               <p className="mt-3 border-t border-line pt-3 text-[13.5px] leading-relaxed">{enquiry.message}</p>
-              <div className="mt-4 flex gap-2">
-                <Button variant="outline" size="sm" onClick={() => void setStatus(enquiry.id, 'read')}>{t('coach.markRead')}</Button>
-                <Button variant="outline" size="sm" onClick={() => void setStatus(enquiry.id, 'replied')}>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" className="h-11" onClick={() => void setStatus(enquiry.id, 'read')}>{t('coach.markRead')}</Button>
+                <Button variant="outline" size="sm" className="h-11" onClick={() => void setStatus(enquiry.id, 'replied')}>
                   <Check className="size-3.5" /> {t('coach.markReplied')}
                 </Button>
                 <a href={`mailto:${enquiry.client_email}?subject=STHENOS coaching enquiry`} className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[13px] hover:border-ink">

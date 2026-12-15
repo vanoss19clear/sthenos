@@ -348,7 +348,7 @@ export function Avatar({ name, src, size = 40 }: { name: string; src?: string; s
 
 export function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div>
+    <div className="animate-rise">
       <p className="font-display text-[clamp(28px,4vw,40px)] tabular-nums">{value}</p>
       <p className="label mt-1">{label}</p>
     </div>

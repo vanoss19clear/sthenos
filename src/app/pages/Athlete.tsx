@@ -302,7 +302,7 @@ export function Today() {
         </div>
 
         {logging ? <Loader label={t('common.loading')} /> : null}
-        {message && !finished ? <p className="text-[12px] text-moss">{message}</p> : null}
+        {message && !finished ? <p role="status" aria-live="polite" className="text-[12px] text-moss">{message}</p> : null}
       </div>
     </AccountShell>
   )
