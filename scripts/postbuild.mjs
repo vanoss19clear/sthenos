@@ -6,7 +6,7 @@ import { join } from 'node:path'
 function clean(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)
-    if (name.startsWith('.') || name.endsWith('.map')) {
+    if (name.startsWith('.') && name !== '.well-known' || name.endsWith('.map')) {
       rmSync(path, { recursive: true, force: true })
       continue
     }

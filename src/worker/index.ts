@@ -62,6 +62,14 @@ app.get('/sitemap.xml', async (c) => {
 app.get('/api/health', (c) => c.json({ ok: true, service: 'sthenos', time: new Date().toISOString() }))
 app.all('/api/*', (c) => c.json({ error: 'Not found.' }, 404))
 
+app.get('/.well-known/assetlinks.json', async (c) => {
+  const asset = await c.env.ASSETS.fetch(c.req.raw)
+  return new Response(asset.body, {
+    status: asset.status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  })
+})
+
 app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw))
 
 export default app
