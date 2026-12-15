@@ -32,6 +32,8 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platforms;android-33" "build-tools;33.0.0" "platform-tools" >/dev/null 2>&1 || true
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
           echo "platforms:"; ls "$ANDROID_HOME/platforms" || true
           echo "build-tools:"; ls "$ANDROID_HOME/build-tools" || true
           echo "licenses:"; ls "$ANDROID_HOME/licenses" || true
