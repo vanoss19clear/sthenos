@@ -52,7 +52,7 @@ export function InstallPrompt() {
         <div className="flex items-center gap-3">
           <img src="/brand/logo-badge-512.png" alt="" aria-hidden width={40} height={40} className="size-10 shrink-0 rounded-lg" />
           <p className="flex-1 min-w-0 text-[13px] font-medium text-ink">{t('install.title')}</p>
-          <button type="button" onClick={dismiss} aria-label="Dismiss" className="shrink-0 text-steel">
+          <button type="button" onClick={dismiss} aria-label={t('common.close')} className="shrink-0 text-steel">
             <X className="size-4" />
           </button>
         </div>
@@ -63,7 +63,7 @@ export function InstallPrompt() {
             onClick={() => void install()}
             className="inline-flex min-h-9 min-w-[120px] flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-medium text-bone sm:flex-none sm:min-w-[112px]"
           >
-            <Download className="size-3.5" /> Install
+            <Download className="size-3.5" /> {t('install.button')}
           </button>
           <a
             href="https://github.com/vanoss19clear/sthenos/releases/download/android-v1/app-release-signed.apk"

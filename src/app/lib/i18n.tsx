@@ -100,6 +100,7 @@ const strings: Record<string, Entry> = {
   'common.download': ['Download', 'Télécharger', 'تحميل'],
   'install.title': ['Install STHENOS', 'Installer STHENOS', 'ثبّت ستينوس'],
   'install.description': ['Add to home screen for quick access.', 'Ajoutez-le à l’écran d’accueil pour un accès rapide.', 'أضفه إلى الشاشة الرئيسية للوصول السريع.'],
+  'install.button': ['Install', 'Installer', 'تثبيت'],
   'common.androidApp': ['Android app (APK)', 'Application Android (APK)', 'تطبيق Android (APK)'],
   'common.getTheApp': ['Get the app', 'Obtenir l’application', 'احصل على التطبيق'],
   'common.week': ['Week', 'Semaine', 'الأسبوع'],
