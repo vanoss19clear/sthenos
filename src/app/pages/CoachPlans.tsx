@@ -1,9 +1,9 @@
-import { ArrowUpRight, Check, Clock, CreditCard, Eye, MessageSquare, ShieldCheck, Star } from 'lucide-react'
+import { ArrowUpRight, Check, Clock, CreditCard, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { CoachPlan, CoachSubscription, CoachSubscriptionView, PaymentSettings } from '../../shared/types'
 import { CoachShell } from '../components/AppShell'
-import { Badge, Button, EmptyState, ErrorPanel, Field, LinkButton, Loader, Select } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorPanel, Field, LinkButton, Loader, Select, Stat } from '../components/ui'
 import { api, formatDate, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -359,25 +359,28 @@ export function CoachStats() {
   const current = data.current
   const days = current?.days_left ?? 0
 
+  const conversion = data.enquiries.total > 0 ? Math.round((data.enquiries.new / data.enquiries.total) * 100) : 0
+
   return (
     <CoachShell title={t('coach.stats')} lead={t('stats.lead')}>
       <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { label: t('stats.views'), value: String(data.views), note: t('stats.viewsNote'), icon: Eye },
-            { label: t('stats.views7'), value: String(data.views_7d), note: t('stats.last7'), icon: Eye },
-            { label: t('stats.enquiries'), value: String(data.enquiries.total), note: `${t('stats.newEnquiries')}: ${data.enquiries.new}`, icon: MessageSquare },
-            { label: t('stats.reviews'), value: String(data.reviews.count), note: `${t('stats.rating')}: ${data.reviews.rating.toFixed(1)}`, icon: Star },
-          ].map((card) => (
-            <div key={card.label} className="border border-line bg-paper p-5">
-              <div className="flex items-center justify-between">
-                <p className="label">{card.label}</p>
-                <card.icon className="size-4 text-faint" />
-              </div>
-              <p className="font-display mt-3 text-[38px] leading-none tabular-nums">{card.value}</p>
-              <p className="mt-2 text-[11px] leading-relaxed text-steel">{card.note}</p>
-            </div>
-          ))}
+        <div className="grid grid-cols-2 gap-4 border border-line bg-paper p-5 sm:grid-cols-4">
+          <Stat value={String(data.views)} label={t('stats.views')} />
+          <Stat value={String(data.views_7d)} label={t('stats.views7')} />
+          <Stat value={String(data.enquiries.total)} label={t('stats.enquiries')} />
+          <Stat value={`${data.reviews.rating.toFixed(1)}`} label={t('stats.reviews')} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="border border-line bg-paper p-5">
+            <p className="label">{t('stats.conversion') ?? 'Conversion'}</p>
+            <p className="font-display mt-2 text-[34px] tabular-nums">{conversion}%</p>
+            <p className="mt-1 text-[11px] text-steel">{t('stats.newEnquiries')}: {data.enquiries.new}</p>
+          </div>
+          <div className="border border-line bg-paper p-5">
+            <p className="label">{t('stats.revenue') ?? 'Revenue'}</p>
+            <p className="font-display mt-2 text-[34px] tabular-nums">{data.reviews.count}</p>
+            <p className="mt-1 text-[11px] text-steel">{t('stats.rating')}: {data.reviews.rating.toFixed(1)}</p>
+          </div>
         </div>
 
         <section className="border border-line bg-paper">

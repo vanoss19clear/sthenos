@@ -223,6 +223,14 @@ export function CoachProfileEditor() {
     }
   }
 
+  const missing: string[] = []
+  if (!current.full_name) missing.push('Name')
+  if (!current.bio || current.bio.length < 80) missing.push('Bio (80+ chars)')
+  if (!current.specialties || current.specialties.length === 0) missing.push('Specialties')
+  if (!currentServices || currentServices.length === 0) missing.push('Services')
+  if (!current.image_url) missing.push('Photo')
+  const completion = Math.round(((5 - missing.length) / 5) * 100)
+
   return (
     <CoachShell
       title={coach.full_name}
@@ -232,12 +240,46 @@ export function CoachProfileEditor() {
           {data?.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
           {data?.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
           {coach.verified === 'approved' ? <Badge tone="verified"><ShieldCheck className="size-3" /> {t('common.verified')}</Badge> : <Badge tone="pending">{coach.verified}</Badge>}
-          {coach.verified === 'approved' ? <LinkButton to={`/coaches/${coach.slug}`} variant="outline" size="sm">{t('coach.publicProfile')}</LinkButton> : null}
+          {coach.verified === 'approved' ? <LinkButton to={`/coaches/${coach.slug}`} variant="outline" size="sm">{t('coach.viewProfile')}</LinkButton> : null}
         </div>
       }
     >
       <div className="space-y-6">
         <VerificationBanner coach={coach} />
+
+        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+          <div className="border border-line bg-paper p-5">
+            <p className="label">{t('coach.profileCompletion') ?? 'Profile completion'}</p>
+            <div className="mt-3 h-2 w-full bg-bone-2">
+              <div className="h-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${completion}%` }} />
+            </div>
+            <p className="mt-2 text-[12px] tabular-nums text-steel">{completion}%</p>
+            {missing.length > 0 ? (
+              <ul className="mt-3 space-y-1 text-[12px] text-steel">
+                {missing.map((item) => (
+                  <li key={item} className="flex items-center gap-2"><X className="size-3 text-ember" /> {item}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-[12px] text-moss">{t('coach.profileReady') ?? 'Profile ready for review.'}</p>
+            )}
+          </div>
+
+          <div className="border border-line bg-paper p-5">
+            <p className="label">{t('coach.publicCard') ?? 'Public card preview'}</p>
+            <div className="mt-3 border border-line bg-bone p-4">
+              <p className="text-[14px] font-medium">{current.full_name || '—'}</p>
+              <p className="text-[11px] text-steel">{current.city} · {current.experience}</p>
+              <p className="mt-2 text-[12.5px] text-steel line-clamp-2">{current.bio || '—'}</p>
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {(current.specialties ?? []).map((specialty) => (
+                  <span key={specialty} className="border border-line bg-paper px-2 py-0.5 text-[10px]">{specialty}</span>
+                ))}
+              </div>
+              <p className="mt-3 font-display text-[20px] tabular-nums">{formatDzd(Number(current.hourly_rate ?? 0), locale)}/hr</p>
+            </div>
+          </div>
+        </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="border border-line bg-paper p-4">
@@ -259,7 +301,7 @@ export function CoachProfileEditor() {
         </div>
 
         <form onSubmit={save} className="border border-line bg-paper p-5">
-          <h2 className="font-display text-[26px]">{t('coach.profile')}</h2>
+          <h2 className="font-display text-[22px]">{t('coach.profile')}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label={t('common.name')} htmlFor="coach-name">
               <Input id="coach-name" value={current.full_name} onChange={(event) => update('full_name', event.target.value)} />

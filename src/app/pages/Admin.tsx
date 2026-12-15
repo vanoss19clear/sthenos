@@ -281,7 +281,16 @@ export function AdminCoaches() {
                     </div>
                     <p className="text-[12px] text-steel">{coach.email} · {coach.city} · {coach.experience}</p>
                     <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-steel">{coach.bio}</p>
-                    <p className="mt-2 text-[11px] text-steel">Specialties: {coach.specialties.join(', ')} · Rate: {formatDzd(coach.hourly_rate, locale)} · Applied {formatDate(coach.created_at, locale)}</p>
+                    <p className="mt-2 text-[11px] text-steel">Specialties: {coach.specialties.join(', ') || '—'} · Rate: {formatDzd(coach.hourly_rate, locale)} · Applied {formatDate(coach.created_at, locale)}</p>
+                    {(() => {
+                      const missing: string[] = []
+                      if (!coach.image_url) missing.push('photo')
+                      if (!coach.bio || coach.bio.length < 80) missing.push('bio')
+                      if (!coach.specialties || coach.specialties.length === 0) missing.push('specialties')
+                      if (!coach.services || coach.services.length === 0) missing.push('services')
+                      if (missing.length === 0) return null
+                      return <p className="mt-1 text-[11px] text-ember">Missing: {missing.join(', ')}</p>
+                    })()}
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
