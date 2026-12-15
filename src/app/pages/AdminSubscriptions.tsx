@@ -1,10 +1,10 @@
-import { ArrowUpRight, CalendarPlus, Check, Clock, ShieldCheck, X } from 'lucide-react'
+import { ArrowUpRight, CalendarPlus, Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { CoachPlan, CoachSubscription } from '../../shared/types'
 import { AdminShell } from './Admin'
-import { Badge, Button, EmptyState, ErrorPanel, Input, Loader } from '../components/ui'
-import { api, formatDate, formatDzd } from '../lib/api'
+import { Button, EmptyState, ErrorPanel, Input, Loader } from '../components/ui'
+import { api, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
@@ -25,6 +25,22 @@ type SubscriptionData = {
 const tabs = ['pending', 'active', 'expiring', 'expired', 'rejected', 'all'] as const
 type Tab = (typeof tabs)[number]
 
+function needsAction(item: SubscriptionRow) {
+  if (item.status === 'pending') return true
+  if (item.status === 'expired') return true
+  if (item.status === 'active' && item.days_left <= 7) return true
+  return false
+}
+
+function StatusDot({ status, expiring }: { status: string; expiring: boolean }) {
+  const color =
+    status === 'active' && !expiring ? 'bg-moss' :
+    status === 'pending' ? 'bg-[#b98a2c]' :
+    status === 'rejected' ? 'bg-ember' :
+    status === 'expired' ? 'bg-steel' : 'bg-steel'
+  return <span className={`inline-block size-2 shrink-0 rounded-full ${color}`} aria-hidden="true" />
+}
+
 export function AdminSubscriptions() {
   const { t, locale } = useI18n()
   const { data, loading, error, reload } = useApi<SubscriptionData>('/admin/subscriptions')
@@ -39,7 +55,8 @@ export function AdminSubscriptions() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   useSeo({ title: 'Subscriptions', description: 'Verify coach membership payments.' })
 
-  const act = async (id: string, body: Record<string, unknown>) => {
+  const act = async (id: string, body: Record<string, unknown>, confirmMsg: string) => {
+    if (!window.confirm(confirmMsg)) return
     setBusy(id)
     setErrors((current) => ({ ...current, [id]: '' }))
     try {
@@ -59,12 +76,19 @@ export function AdminSubscriptions() {
     if (item === 'all') return counts.pending + counts.active + counts.expired + counts.rejected
     return counts[item]
   }
-  const selected = (data?.subscriptions ?? []).filter((item) => {
-    if (tab === 'all') return true
-    if (tab === 'expiring') return item.expiring
-    if (tab === 'active') return item.status === 'active' && !item.expiring
-    return item.status === tab
-  })
+  const selected = (data?.subscriptions ?? [])
+    .filter((item) => {
+      if (tab === 'all') return true
+      if (tab === 'expiring') return item.expiring
+      if (tab === 'active') return item.status === 'active' && !item.expiring
+      return item.status === tab
+    })
+    .sort((a, b) => {
+      const an = needsAction(a) ? 0 : 1
+      const bn = needsAction(b) ? 0 : 1
+      if (an !== bn) return an - bn
+      return a.coach?.name?.localeCompare(b.coach?.name ?? '') ?? 0
+    })
   const foundingLeft = data ? Math.max(0, data.founding.limit - data.founding.used) : 0
 
   return (
@@ -103,66 +127,72 @@ export function AdminSubscriptions() {
           {selected.length === 0 ? (
             <EmptyState title={t('admin.subsEmpty')} />
           ) : (
-            <ul className="space-y-3">
-              {selected.map((item) => {
-                const isPending = item.status === 'pending'
-                const coachVerified = item.coach?.verified === 'approved'
-                return (
-                  <li key={item.id} className="border border-line bg-paper">
-                    <div className="grid gap-4 p-5 lg:grid-cols-[1.4fr_1fr]">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge tone={item.status === 'active' ? 'paid' : item.status === 'pending' ? 'pending' : item.status === 'rejected' ? 'rejected' : 'neutral'}>
-                            {item.status === 'active' && item.expiring ? t('admin.expiringSubs') : item.status}
-                          </Badge>
-                          {item.plan?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : item.plan ? <Badge tone="ink">{item.plan.name}</Badge> : null}
-                          {item.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
-                          {item.coach?.verified === 'approved' ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-moss">
-                              <ShieldCheck className="size-3" /> {t('coaches.verifiedBadge')}
-                            </span>
-                          ) : null}
+            <div className="border border-line bg-paper">
+              <div className="hidden grid-cols-[1.6fr_1fr_0.9fr_0.9fr_0.7fr_1.2fr] gap-3 border-b border-line bg-bone px-4 py-2.5 text-[10px] sm:grid">
+                <span className="label">{t('admin.coachCol') ?? 'Coach'}</span>
+                <span className="label">{t('admin.planCol') ?? 'Plan'}</span>
+                <span className="label text-end">{t('admin.amountCol') ?? 'Amount'}</span>
+                <span className="label">{t('admin.statusCol') ?? 'Status'}</span>
+                <span className="label">{t('admin.daysCol') ?? 'Days left'}</span>
+                <span className="label">{t('admin.receiptCol') ?? 'Receipt'}</span>
+              </div>
+              <ul className="divide-y divide-line">
+                {selected.map((item) => {
+                  const isPending = item.status === 'pending'
+                  const coachVerified = item.coach?.verified === 'approved'
+                  const action = needsAction(item)
+                  return (
+                    <li key={item.id} className={`px-4 py-4 ${action ? 'border-s-2 border-ember bg-ember/[0.03]' : ''}`}>
+                      <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr_0.9fr_0.9fr_0.7fr_1.2fr] sm:items-center">
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-steel sm:hidden">{t('admin.coachCol') ?? 'Coach'}</p>
+                          <p className="text-[13px] font-medium">{item.coach?.name ?? item.coach_id}</p>
+                          <p className="text-[11px] text-steel">{item.coach?.email} {item.coach?.city ? `· ${item.coach.city}` : ''}</p>
+                          {action ? <p className="mt-1 text-[10px] font-medium text-ember">{t('admin.needsAction') ?? 'Needs action'}</p> : null}
                         </div>
-                        <p className="font-display mt-3 text-[24px] leading-none">{item.coach?.name ?? item.coach_id}</p>
-                        <p className="mt-1 text-[12px] text-steel">
-                          {item.coach?.email} {item.coach?.city ? `· ${item.coach.city}` : ''} · {item.plan?.name ?? item.plan_id} · {item.period === 'yearly' ? t('plans.yearly') : t('plans.monthly')} · {formatDzd(item.amount, locale)}
-                        </p>
-                        <dl className="mt-3 grid gap-x-6 gap-y-1 text-[12px] sm:grid-cols-2">
-                          <div className="flex justify-between gap-3 border-b border-line py-1">
-                            <dt className="text-steel">{t('admin.started')}</dt>
-                            <dd>{item.started_at ? formatDate(item.started_at, locale) : '—'}</dd>
-                          </div>
-                          <div className="flex justify-between gap-3 border-b border-line py-1">
-                            <dt className="text-steel">{t('admin.expires')}</dt>
-                            <dd>{item.expires_at ? `${formatDate(item.expires_at, locale)}${item.status === 'active' ? ` · ${item.days_left} ${item.days_left === 1 ? t('common.day') : t('common.days')}` : ''}` : '—'}</dd>
-                          </div>
-                          <div className="flex justify-between gap-3 border-b border-line py-1">
-                            <dt className="text-steel">{t('admin.period')}</dt>
-                            <dd>{item.period === 'yearly' ? t('plans.yearly') : t('plans.monthly')}</dd>
-                          </div>
-                          <div className="flex justify-between gap-3 border-b border-line py-1">
-                            <dt className="text-steel">{t('plans.method')}</dt>
-                            <dd>{item.payment_method.toUpperCase()} · {formatDate(item.created_at, locale)}</dd>
-                          </div>
-                        </dl>
-                        {item.admin_notes ? <p className="mt-3 border-s-2 border-line ps-3 text-[12px] text-steel">{item.admin_notes}</p> : null}
-                        {!coachVerified && item.status === 'pending' ? (
-                          <p className="mt-3 border border-[#b98a2c]/40 bg-[#b98a2c]/5 p-2.5 text-[12px] text-[#8a6416]">{t('admin.coachNotVerified')}</p>
-                        ) : null}
+
+                        <div>
+                          <p className="text-[10px] text-steel sm:hidden">{t('admin.planCol') ?? 'Plan'}</p>
+                          <p className="text-[12.5px]">{item.plan?.name ?? item.plan_id}</p>
+                          <p className="text-[11px] text-steel">{item.period === 'yearly' ? t('plans.yearly') : t('plans.monthly')}</p>
+                        </div>
+
+                        <div className="sm:text-end">
+                          <p className="text-[10px] text-steel sm:hidden">{t('admin.amountCol') ?? 'Amount'}</p>
+                          <p className="text-[13px] font-medium tabular-nums">{formatDzd(item.amount, locale)}</p>
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] text-steel sm:hidden">{t('admin.statusCol') ?? 'Status'}</p>
+                          <span className="inline-flex items-center gap-1.5 text-[12px]">
+                            <StatusDot status={item.status} expiring={item.expiring} />
+                            {item.status === 'active' && item.expiring ? t('admin.expiringSubs') : item.status}
+                          </span>
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] text-steel sm:hidden">{t('admin.daysCol') ?? 'Days left'}</p>
+                          <p className="text-[12.5px] tabular-nums">{item.status === 'active' ? `${item.days_left}` : '—'}</p>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                          <p className="text-[10px] text-steel sm:hidden">{t('admin.receiptCol') ?? 'Receipt'}</p>
+                          {item.receipt_url ? (
+                            <a href={item.receipt_url} target="_blank" rel="noreferrer" className="group flex items-center gap-2">
+                              <img src={item.receipt_url} alt={t('admin.receipt')} width={56} height={64} loading="lazy" className="h-16 w-14 border border-line bg-bone object-cover" />
+                              <span className="text-[11px] font-medium group-hover:underline">{t('admin.receipt')}</span>
+                            </a>
+                          ) : (
+                            <p className="text-[11px] text-steel">{t('admin.noReceipt')}</p>
+                          )}
+                          {!coachVerified && item.status === 'pending' ? (
+                            <p className="text-[10px] text-ember">{t('admin.coachNotVerified')}</p>
+                          ) : null}
+                          {item.admin_notes ? <p className="text-[10px] text-steel">{item.admin_notes}</p> : null}
+                        </div>
                       </div>
 
-                      <div className="flex flex-col gap-3 border-t border-line pt-4 lg:border-s lg:border-t-0 lg:ps-5 lg:pt-0">
-                        {item.receipt_url ? (
-                          <a href={item.receipt_url} target="_blank" rel="noreferrer" className="group flex items-start gap-3">
-                            <img src={item.receipt_url} alt={t('admin.receipt')} width={80} height={96} loading="lazy" className="h-24 w-20 border border-line bg-bone object-cover" />
-                            <span className="inline-flex items-center gap-1 text-[12px] font-medium group-hover:underline">
-                              {t('admin.receipt')} <ArrowUpRight className="size-3.5" />
-                            </span>
-                          </a>
-                        ) : (
-                          <p className="text-[12px] text-steel">{t('admin.receipt')}: —</p>
-                        )}
-
+                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                         {isPending ? (
                           <>
                             <Input
@@ -170,62 +200,56 @@ export function AdminSubscriptions() {
                               onChange={(event) => setNotes((current) => ({ ...current, [item.id]: event.target.value }))}
                               placeholder={t('admin.adminNote')}
                               aria-label={t('admin.adminNote')}
+                              className="h-9 min-w-[180px] flex-1 text-[12px]"
                             />
-                            <label className={`flex items-start gap-2 text-[12px] ${foundingLeft === 0 ? 'text-faint' : 'text-steel'}`}>
+                            <label className={`flex items-center gap-2 text-[11px] ${foundingLeft === 0 ? 'text-faint' : 'text-steel'}`}>
                               <input
                                 type="checkbox"
                                 checked={Boolean(founding[item.id])}
                                 disabled={foundingLeft === 0}
                                 onChange={(event) => setFounding((current) => ({ ...current, [item.id]: event.target.checked }))}
-                                className="mt-0.5 size-3.5 accent-[#12120f]"
+                                className="size-3.5 accent-[#12120f]"
                               />
-                              <span>
-                                {t('admin.foundingGrant')} <span className="text-faint">({foundingLeft} {t('admin.foundingLeft')})</span>
-                              </span>
+                              {t('admin.foundingGrant')}
                             </label>
-                            <div className="flex flex-wrap gap-2">
-                              <Button size="sm" loading={busy === item.id} onClick={() => void act(item.id, { action: 'approve', admin_notes: notes[item.id] ?? '', founding: Boolean(founding[item.id]) })}>
-                                <Check className="size-3.5" /> {t('admin.approve')}
-                              </Button>
-                              <Button size="sm" variant="danger" loading={busy === item.id} onClick={() => void act(item.id, { action: 'reject', admin_notes: notes[item.id] ?? '' })}>
-                                <X className="size-3.5" /> {t('admin.reject')}
-                              </Button>
-                            </div>
-                            <p className="text-[11px] leading-relaxed text-steel">{t('admin.rejectNote')}</p>
+                            <Button size="sm" className="h-11" loading={busy === item.id} onClick={() => void act(item.id, { action: 'approve', admin_notes: notes[item.id] ?? '', founding: Boolean(founding[item.id]) }, t('admin.confirmApprove') ?? 'Approve this payment?')}>
+                              <Check className="size-3.5" /> {t('admin.approve')}
+                            </Button>
+                            <Button size="sm" variant="danger" className="h-11" loading={busy === item.id} onClick={() => void act(item.id, { action: 'reject', admin_notes: notes[item.id] ?? '' }, t('admin.confirmReject') ?? 'Reject this payment?')}>
+                              <X className="size-3.5" /> {t('admin.reject')}
+                            </Button>
                           </>
                         ) : (
                           <>
-                            <div className="flex items-end gap-2">
-                              <div className="flex-1">
-                                <p className="label mb-1">{t('admin.extendDays')}</p>
-                                <Input
-                                  type="number"
-                                  min="1"
-                                  max="3650"
-                                  value={days[item.id] ?? '30'}
-                                  onChange={(event) => setDays((current) => ({ ...current, [item.id]: event.target.value }))}
-                                  aria-label={t('admin.extendDays')}
-                                />
-                              </div>
-                              <Button size="sm" variant="outline" loading={busy === item.id} onClick={() => void act(item.id, { action: 'extend', days: Number(days[item.id] ?? 30), admin_notes: notes[item.id] ?? '' })}>
-                                <CalendarPlus className="size-3.5" /> {t('admin.extend')}
-                              </Button>
-                            </div>
-                            {item.status !== 'rejected' ? (
-                              <p className="flex items-center gap-1 text-[11px] text-steel">
-                                <Clock className="size-3" /> {item.coach ? <Link to={`/coaches/${item.coach.slug}`} className="hover:underline">{t('common.viewProfile')}</Link> : null}
-                              </p>
+                            <Input
+                              type="number"
+                              min="1"
+                              max="3650"
+                              value={days[item.id] ?? '30'}
+                              onChange={(event) => setDays((current) => ({ ...current, [item.id]: event.target.value }))}
+                              aria-label={t('admin.extendDays')}
+                              className="h-9 w-20 text-[12px]"
+                            />
+                            <Button size="sm" variant="outline" className="h-11" loading={busy === item.id} onClick={() => void act(item.id, { action: 'extend', days: Number(days[item.id] ?? 30), admin_notes: notes[item.id] ?? '' }, t('admin.confirmExtend') ?? 'Extend this subscription?')}>
+                              <CalendarPlus className="size-3.5" /> {t('admin.extend')}
+                            </Button>
+                            {item.coach ? (
+                              <Link to={`/coaches/${item.coach.slug}`} className="inline-flex h-11 items-center gap-1 text-[12px] text-steel hover:underline">
+                                {t('common.viewProfile')} <ArrowUpRight className="size-3.5" />
+                              </Link>
                             ) : null}
                           </>
                         )}
-                        {errors[item.id] ? <p role="alert" className="border border-ember/30 bg-ember/5 p-2 text-[12px] text-ember">{errors[item.id]}</p> : null}
+                        {errors[item.id] ? <p role="alert" className="w-full border border-ember/30 bg-ember/5 p-2 text-[12px] text-ember">{errors[item.id]}</p> : null}
                       </div>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
           )}
+
+          {errors && Object.keys(errors).length > 0 ? null : null}
         </div>
       ) : null}
     </AdminShell>

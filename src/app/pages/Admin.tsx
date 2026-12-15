@@ -82,19 +82,40 @@ export function AdminOverview() {
     <AdminShell title={t('admin.overview')} lead="The state of the platform. Verification first.">
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: t('admin.revenue'), value: formatDzd(data.revenue.total, locale), note: `${data.revenue.n} paid orders` },
-              { label: t('admin.pendingOrders'), value: String(data.pending_orders), note: t('admin.needReceipt') },
-              { label: t('admin.pendingCoaches'), value: String(data.pending_coaches), note: t('admin.waitingApproval') },
-              { label: t('admin.athletes'), value: String(data.counts.athletes ?? 0), note: t('admin.registeredAccounts') },
-            ].map((card) => (
-              <div key={card.label} className="border border-line bg-paper p-5">
-                <p className="label">{card.label}</p>
-                <p className="font-display mt-2 text-[32px] tabular-nums">{card.value}</p>
-                <p className="mt-1 text-[11px] text-steel">{card.note}</p>
-              </div>
-            ))}
+          <div className="grid grid-cols-1 gap-4 border border-line bg-paper p-6 sm:grid-cols-3">
+            <div>
+              <p className="label">{t('admin.revenue')}</p>
+              <p className="font-display mt-2 text-[clamp(28px,5vw,44px)] tabular-nums">{formatDzd(data.revenue.total, locale)}</p>
+              <p className="mt-1 text-[11px] text-steel">{data.revenue.n} paid orders</p>
+            </div>
+            <div>
+              <p className="label">{t('admin.pendingOrders')}</p>
+              <p className="font-display mt-2 text-[clamp(28px,5vw,44px)] tabular-nums">{data.pending_orders}</p>
+              <p className="mt-1 text-[11px] text-steel">{t('admin.needReceipt')}</p>
+            </div>
+            <div>
+              <p className="label">{t('admin.pendingCoaches')}</p>
+              <p className="font-display mt-2 text-[clamp(28px,5vw,44px)] tabular-nums">{data.pending_coaches}</p>
+              <p className="mt-1 text-[11px] text-steel">{t('admin.waitingApproval')}</p>
+            </div>
+          </div>
+
+          <div className="border border-line bg-paper p-5">
+            <p className="label">{t('admin.needsYouNow') ?? 'Needs you now'}</p>
+            <ul className="mt-3 divide-y divide-line">
+              <li className="flex items-center justify-between gap-3 py-2.5">
+                <span className="text-[13px]">{t('admin.pendingOrders')}</span>
+                <Link to="/admin/orders" className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[12px] hover:border-ink">{data.pending_orders} →</Link>
+              </li>
+              <li className="flex items-center justify-between gap-3 py-2.5">
+                <span className="text-[13px]">{t('admin.pendingCoaches')}</span>
+                <Link to="/admin/coaches" className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[12px] hover:border-ink">{data.pending_coaches} →</Link>
+              </li>
+              <li className="flex items-center justify-between gap-3 py-2.5">
+                <span className="text-[13px]">{t('admin.expiringSubs')}</span>
+                <Link to="/admin/subscriptions?tab=expiring" className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[12px] hover:border-ink">→</Link>
+              </li>
+            </ul>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-4">
@@ -173,6 +194,8 @@ export function AdminOrders() {
   useSeo({ title: 'Orders', description: 'Verify STHENOS payment orders.' })
 
   const update = async (id: string, next: string) => {
+    const msg = next === 'paid' ? (t('admin.confirmApprove') ?? 'Approve?') : next === 'rejected' ? (t('admin.confirmReject') ?? 'Reject?') : (t('admin.confirmReset') ?? 'Reset to pending?')
+    if (!window.confirm(msg)) return
     setBusy(id)
     try {
       await api(`/admin/orders/${id}`, { method: 'PATCH', body: { status: next, admin_notes: notes[id] ?? '' } })
@@ -403,6 +426,7 @@ export function AdminCommunity() {
   useSeo({ title: 'Community moderation', description: 'Review and remove STHENOS community posts.' })
 
   const remove = async (id: string) => {
+    if (!window.confirm(t('admin.confirmDeletePost') ?? 'Delete this post?')) return
     await api(`/admin/community/${id}`, { method: 'DELETE' })
     reload()
   }
