@@ -30,9 +30,11 @@ jobs:
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-33" "build-tools;33.0.0" "platform-tools" || true
-          ls "$ANDROID_HOME/platforms" || true
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-33" "build-tools;33.0.0" "platform-tools" >/dev/null 2>&1 || true
+          echo "platforms:"; ls "$ANDROID_HOME/platforms" || true
+          echo "build-tools:"; ls "$ANDROID_HOME/build-tools" || true
+          echo "licenses:"; ls "$ANDROID_HOME/licenses" || true
 
       - name: Configure Bubblewrap
         run: |
