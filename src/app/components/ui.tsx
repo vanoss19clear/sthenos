@@ -95,7 +95,7 @@ export function SectionHead({ eyebrow, title, note, action }: { eyebrow?: string
     <div className="flex flex-wrap items-end justify-between gap-6 border-b border-line pb-6">
       <div>
         {eyebrow ? <p className="label mb-3">{eyebrow}</p> : null}
-        <h2 className="font-display text-[clamp(30px,4vw,44px)]">{title}</h2>
+        <h2 className="font-display text-balance text-[clamp(30px,4vw,44px)]">{title}</h2>
         {note ? <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-steel">{note}</p> : null}
       </div>
       {action}
@@ -110,7 +110,7 @@ export function PageHead({ eyebrow, title, lead, children }: { eyebrow: string; 
         <p className="label">{eyebrow}</p>
         <div className="mt-5 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div>
-            <h1 className="font-display max-w-3xl text-balance text-[clamp(40px,6.4vw,76px)]">{title}</h1>
+            <h1 className="font-display text-balance max-w-3xl text-[clamp(40px,6.4vw,76px)]">{title}</h1>
             {lead ? <p className="mt-5 max-w-2xl text-pretty text-[15px] leading-relaxed text-steel sm:text-[17px]">{lead}</p> : null}
           </div>
           {children ? <div className="shrink-0">{children}</div> : null}
@@ -122,7 +122,7 @@ export function PageHead({ eyebrow, title, lead, children }: { eyebrow: string; 
 
 /* --------------------------------- feedback --------------------------------- */
 
-export function Loader({ label = 'Loading' }: { label?: string }) {
+export function Loader({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="flex items-center gap-3 py-16 text-steel" role="status" aria-live="polite">
       <Loader2 className="size-4 animate-spin" />
