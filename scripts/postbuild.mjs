@@ -1,6 +1,6 @@
 // Strips files the Sites uploader refuses (hidden files and source maps)
 // from the build output, so `deploy.json` can point straight at dist/.
-import { readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { readdirSync, rmSync, statSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 function clean(dir) {
@@ -14,15 +14,16 @@ function clean(dir) {
   }
 }
 
-clean(new URL('../dist', import.meta.url).pathname)
+const dist = new URL('../dist', import.meta.url).pathname
+clean(dist)
 
-// Wrangler rejects a deploy when the bundle points at a missing source map.
-// Strip the trailing sourceMappingURL comment from the worker bundle.
-const bundle = new URL('../dist/sthenos/index.js', import.meta.url)
+// The worker bundle keeps a `//# sourceMappingURL=...` comment after its .map
+// file is removed, and `wrangler deploy` then fails with "Invalid source map
+// path". Strip the comment so a clean build deploys.
+const bundle = join(dist, 'sthenos', 'index.js')
 try {
-  const text = readFileSync(bundle, 'utf8')
-  const cleaned = text.replace(/\/\/# sourceMappingURL=[^\n]*/g, '').replace(/\n{3,}/g, '\n\n')
-  writeFileSync(bundle, cleaned)
+  const code = readFileSync(bundle, 'utf8')
+  writeFileSync(bundle, code.replace(/\n?\/\/# sourceMappingURL=[^\n]*/g, ''))
 } catch {
-  // Worker bundle not present; nothing to do.
+  // Bundle missing: nothing to strip.
 }
