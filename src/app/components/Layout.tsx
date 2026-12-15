@@ -155,7 +155,7 @@ export function Header() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-2 focus:text-bone">
         {t('common.skipToContent')}
       </a>
-      <header className={cx('fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-[var(--dur-3)]', scrolled ? 'border-line bg-bone/95 backdrop-blur-sm' : 'border-transparent bg-bone')}>
+      <header className={cx('fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-[var(--dur-3)]', scrolled ? 'border-line/60 bg-bone/80 backdrop-blur-xl' : 'border-transparent bg-bone/70 backdrop-blur-md')}>
         <Container className="flex h-16 items-center justify-between gap-6 sm:h-18">
           <Wordmark />
           <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
@@ -163,7 +163,7 @@ export function Header() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) => cx('text-[13px] transition-colors hover:text-ink', isActive ? 'font-medium text-ink' : 'text-steel')}
+                className={({ isActive }) => cx('relative pb-1 text-[13px] transition-colors hover:text-ink', isActive ? 'font-medium text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:bg-acid' : 'text-steel')}
               >
                 {t(item.key)}
               </NavLink>

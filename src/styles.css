@@ -28,6 +28,13 @@
   --color-amber: #b98a2c;
   --color-amber-ink: #7a5312;
 
+  /* Athletic accent and deep surfaces for the editorial redesign. */
+  --color-acid: #c6f36b;
+  --color-acid-ink: #1a2a00;
+  --color-midnight: #0b0b0a;
+  --color-midnight-2: #161614;
+  --color-midnight-line: #2a2a26;
+
   /* One radius set: structural corners stay square, controls get 2px. */
   --radius-xs: 2px;
   --radius-sm: 2px;
@@ -141,6 +148,10 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
 }
 
@@ -251,4 +262,46 @@ html[dir='rtl'] .label {
 /* Logical spacing helpers so RTL mirrors correctly. */
 @utility ms-auto {
   margin-inline-start: auto;
+}
+
+/* Selective liquid-glass surface. Use sparingly. */
+@utility glass {
+  background: rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid rgb(255 255 255 / 0.12);
+}
+
+/* Scroll reveal: one subtle rise per section, max 12px. */
+@utility reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+  &.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Parallax helper: apply transform via JS scroll listener. */
+@utility parallax {
+  will-change: transform;
+  transition: transform 60ms linear;
+}
+
+/* Display scale for editorial headlines. */
+@utility display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 9vw, 128px);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+
+@utility display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 6vw, 72px);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  font-weight: 500;
 }

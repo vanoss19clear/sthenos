@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import type { Article, CoachProfile, EventItem, Program, Testimonial } from '../../shared/types'
 import { ArticleCard, CoachCard, EventCard, ExerciseCard, ProgramCard } from '../components/cards'
 import { Container, LinkButton, SectionHead } from '../components/ui'
+import { Reveal } from '../components/motion'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
@@ -59,7 +60,7 @@ export function Home() {
               </div>
             </div>
             <div className="hidden self-end lg:block">
-              <div className="border border-bone/15 bg-ink/70 p-6 backdrop-blur-md">
+              <div className="glass p-6">
                 <p className="label text-bone/40">{t('home.movementIndex')}</p>
                 <ul className="mt-4 divide-y divide-bone/10">
 
@@ -99,6 +100,7 @@ export function Home() {
       </section>
 
       {/* Featured programs */}
+      <Reveal>
       <section className="py-20 sm:py-28">
         <Container>
           <SectionHead
@@ -118,18 +120,20 @@ export function Home() {
           </div>
         </Container>
       </section>
+      </Reveal>
 
+      <Reveal>
       {/* Library */}
-      <section className="border-y border-line bg-paper py-20 sm:py-28">
+      <section className="border-y border-line bg-midnight py-20 text-bone sm:py-28">
         <Container>
           <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
             <div>
               <p className="label">{t('home.library')}</p>
               <h2 className="font-display mt-4 text-balance text-[clamp(36px,5vw,64px)]">{t('home.libraryTitle')}</h2>
-              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-steel">{t('home.libraryNote')}</p>
+              <p className="mt-5 max-w-md text-[15px] leading-relaxed text-bone/60">{t('home.libraryNote')}</p>
               <div className="mt-8 flex flex-wrap gap-2">
                 {['Push', 'Pull', 'Core', 'Statics', 'Handstand', 'Legs', 'Mobility'].map((category) => (
-                  <Link key={category} to={`/exercises?category=${category}`} className="border border-line px-3 py-1.5 text-[12px] text-steel hover:border-ink hover:text-ink">
+                  <Link key={category} to={`/exercises?category=${category}`} className="border border-bone/20 px-3 py-1.5 text-[12px] text-bone/70 hover:border-acid hover:text-acid">
                     {category}
                   </Link>
                 ))}
@@ -140,12 +144,13 @@ export function Home() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {exercises.loading
-                ? Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-36 animate-pulse border border-line bg-bone" />)
+                ? Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-36 animate-pulse border border-bone/15 bg-midnight-2" />)
                 : exercises.data?.exercises.slice(0, 4).map((exercise, index) => <ExerciseCard key={exercise.id} exercise={exercise} index={index} />)}
             </div>
           </div>
         </Container>
       </section>
+      </Reveal>
 
       {/* Method */}
       <section className="py-20 sm:py-28">

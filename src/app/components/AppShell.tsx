@@ -30,7 +30,7 @@ export function AccountShell({ eyebrow, title, lead, action, children }: { eyebr
             </div>
             {action}
           </div>
-          <nav className="no-scrollbar -mb-1 flex gap-1 overflow-x-auto border-t border-line pt-4" aria-label="Athlete area">
+          <nav className="no-scrollbar -mb-1 hidden gap-1 overflow-x-auto border-t border-line pt-4 md:flex" aria-label="Athlete area">
             {athleteNav.map((item) => (
               <NavLink
                 key={item.to}
@@ -55,6 +55,27 @@ export function AccountShell({ eyebrow, title, lead, action, children }: { eyebr
         </Container>
       </div>
       <Container className="py-8 sm:py-12">{children}</Container>
+
+      {/* Floating pill bottom nav on mobile. */}
+      <nav className="fixed inset-x-3 bottom-3 z-40 md:hidden" aria-label="Athlete area mobile">
+        <div className="flex items-center justify-between rounded-full border border-bone/15 bg-ink/85 px-2 py-2 shadow-sheet backdrop-blur-xl">
+          {athleteNav.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                cx(
+                  'flex flex-1 flex-col items-center gap-0.5 rounded-full px-2 py-1.5 text-[10px] transition-colors',
+                  isActive ? 'bg-bone/90 text-ink' : 'text-bone/70',
+                )
+              }
+            >
+              <item.icon className="size-4" />
+              <span className="truncate">{t(item.key)}</span>
+            </NavLink>
+          ))}
+        </div>
+      </nav>
     </div>
   )
 }
