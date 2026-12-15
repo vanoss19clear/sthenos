@@ -1,6 +1,6 @@
 // Strips files the Sites uploader refuses (hidden files and source maps)
 // from the build output, so `deploy.json` can point straight at dist/.
-import { readdirSync, rmSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 function clean(dir) {
@@ -15,3 +15,14 @@ function clean(dir) {
 }
 
 clean(new URL('../dist', import.meta.url).pathname)
+
+// Wrangler rejects a deploy when the bundle points at a missing source map.
+// Strip the trailing sourceMappingURL comment from the worker bundle.
+const bundle = new URL('../dist/sthenos/index.js', import.meta.url)
+try {
+  const text = readFileSync(bundle, 'utf8')
+  const cleaned = text.replace(/\n\/\/# sourceMappingURL=.*$/m, '')
+  writeFileSync(bundle, cleaned)
+} catch {
+  // Worker bundle not present; nothing to do.
+}

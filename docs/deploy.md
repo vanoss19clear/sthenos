@@ -18,6 +18,11 @@ wrangler login
 
 A browser opens. Approve the login. Wrangler stores the token locally.
 
+A fresh account must register a `workers.dev` subdomain before the first deploy.
+`wrangler deploy` asks for it on the first run, or you can set it in the Cloudflare
+dashboard under Workers & Pages. After the first deploy the certificate can take a
+few minutes to become active.
+
 ## 2. Create the D1 database
 
 ```bash

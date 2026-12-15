@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/vanoss19clear/sthenos/actions/workflows/ci.yml/badge.svg)](https://github.com/vanoss19clear/sthenos/actions/workflows/ci.yml)
 
+**Live demo:** https://sthenos.sthenos.workers.dev — staging demo with demo logins
+enabled for now. Demo account details are in `docs/development.md`.
+
 STHENOS is a calisthenics training platform built in Algeria. It combines
 structured training programs, a deep exercise library, honest progress tracking,
 a community feed and a verified coach directory in one product. The interface is
