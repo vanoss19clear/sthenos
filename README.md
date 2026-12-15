@@ -126,6 +126,11 @@ every pull request: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 - [`docs/development.md`](docs/development.md) — local setup and demo accounts.
 - [`docs/security.md`](docs/security.md) — demo-account and production policy.
 - [`docs/portfolio.md`](docs/portfolio.md) — product vision, status and roadmap.
+- [`docs/deploy.md`](docs/deploy.md) — deploy to Cloudflare Workers.
+
+## Deploy
+
+See [`docs/deploy.md`](docs/deploy.md). The short version: create a D1 database, set the secrets, run `bun run build`, then `wrangler deploy`.
 
 ## What is inside
 

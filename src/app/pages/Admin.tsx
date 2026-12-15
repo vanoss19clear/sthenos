@@ -192,6 +192,7 @@ export function AdminOrders() {
   const { data, loading, error, reload } = useApi<{ orders: PaymentOrder[] }>(`/admin/orders${status ? `?status=${status}` : ''}`, [status])
   const [notes, setNotes] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState('')
+  const [flashed, setFlashed] = useState<Record<string, boolean>>({})
   useSeo({ title: 'Orders', description: 'Verify STHENOS payment orders.' })
 
   const update = async (id: string, next: string) => {
@@ -200,6 +201,8 @@ export function AdminOrders() {
     setBusy(id)
     try {
       await api(`/admin/orders/${id}`, { method: 'PATCH', body: { status: next, admin_notes: notes[id] ?? '' } })
+      setFlashed((current) => ({ ...current, [id]: true }))
+      window.setTimeout(() => setFlashed((current) => ({ ...current, [id]: false })), 260)
       reload()
     } finally {
       setBusy('')
@@ -227,7 +230,7 @@ export function AdminOrders() {
         ) : (
           <div className="space-y-4">
             {data?.orders.map((order) => (
-              <article key={order.id} className="grid gap-5 border border-line bg-paper p-5 lg:grid-cols-[1fr_240px]">
+              <article key={order.id} className={`grid gap-5 border border-line bg-paper p-5 lg:grid-cols-[1fr_240px] ${flashed[order.id] ? 'row-flash' : ''}`}>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="label">{order.id}</span>

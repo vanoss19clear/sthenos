@@ -53,6 +53,7 @@ export function AdminSubscriptions() {
   const [founding, setFounding] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [flashed, setFlashed] = useState<Record<string, boolean>>({})
   useSeo({ title: 'Subscriptions', description: 'Verify coach membership payments.' })
 
   const act = async (id: string, body: Record<string, unknown>, confirmMsg: string) => {
@@ -62,6 +63,8 @@ export function AdminSubscriptions() {
     try {
       await api(`/admin/subscriptions/${id}`, { method: 'PATCH', body })
       setNotes((current) => ({ ...current, [id]: '' }))
+      setFlashed((current) => ({ ...current, [id]: true }))
+      window.setTimeout(() => setFlashed((current) => ({ ...current, [id]: false })), 260)
       reload()
     } catch (cause) {
       setErrors((current) => ({ ...current, [id]: cause instanceof Error ? cause.message : 'Could not update this subscription.' }))
@@ -142,7 +145,7 @@ export function AdminSubscriptions() {
                   const coachVerified = item.coach?.verified === 'approved'
                   const action = needsAction(item)
                   return (
-                    <li key={item.id} className={`px-4 py-4 ${action ? 'border-s-2 border-ember bg-ember/[0.03]' : ''}`}>
+                    <li key={item.id} className={`px-4 py-4 ${action ? 'border-s-2 border-ember bg-ember/[0.03]' : ''} ${flashed[item.id] ? 'row-flash' : ''}`}>
                       <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr_0.9fr_0.9fr_0.7fr_1.2fr] sm:items-center">
                         <div className="min-w-0">
                           <p className="text-[10px] text-steel sm:hidden">{t('admin.coachCol') ?? 'Coach'}</p>
