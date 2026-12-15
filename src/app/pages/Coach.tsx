@@ -18,7 +18,7 @@ function VerificationBanner({ coach }: { coach: CoachProfile }) {
           <ShieldCheck className="size-5 text-moss" />
           <div>
             <p className="text-[13px] font-medium text-moss">{t('coach.approvedNote')}</p>
-            <p className="text-[12px] text-steel">Your profile is listed in the coach directory.</p>
+            <p className="text-[12px] text-steel">{t('coach.listedInDirectory')}</p>
           </div>
         </div>
         <Link to={`/coaches/${coach.slug}`} className="inline-flex items-center gap-1 text-[12px] font-medium hover:underline">
@@ -33,7 +33,7 @@ function VerificationBanner({ coach }: { coach: CoachProfile }) {
         <Clock className="size-5 text-[#8a6416]" />
         <div>
           <p className="text-[13px] font-medium text-[#8a6416]">{t('coach.pendingNote')}</p>
-          <p className="text-[12px] text-steel">An admin reviews your profile. You can still edit it while you wait.</p>
+          <p className="text-[12px] text-steel">{t('coach.pendingDetail')}</p>
         </div>
       </div>
     )
@@ -43,7 +43,7 @@ function VerificationBanner({ coach }: { coach: CoachProfile }) {
       <X className="size-5 text-ember" />
       <div>
         <p className="text-[13px] font-medium text-ember">{t('coach.rejectedNote')}</p>
-        <p className="text-[12px] text-steel">Update your details and submit again.</p>
+                  <p className="text-[12px] text-steel">{t('coach.rejectedDetail')}</p>
       </div>
     </div>
   )
@@ -168,7 +168,7 @@ export function CoachApply() {
           <Button type="submit" size="lg" loading={state.sending}>
             {t('common.send')}
           </Button>
-          <p className="text-[12px] text-steel">Approval takes two working days. The badge appears only after an admin checks your details.</p>
+          <p className="text-[12px] text-steel">{t('coach.approvalNote')}</p>
         </div>
       </form>
     </CoachShell>
@@ -190,9 +190,9 @@ export function CoachProfileEditor() {
   if (!coach) {
     return (
       <CoachShell title={t('coach.title')}>
-        <EmptyState
-          title="You do not have a coach profile yet."
-          body="Apply with your certifications, experience and services. An admin reviews every application by hand."
+                  <EmptyState
+          title={t('coach.noProfileTitle')}
+          body={t('coach.noProfileBody')}
           action={<LinkButton to="/coach/apply">{t('coach.apply')}</LinkButton>}
         />
       </CoachShell>
