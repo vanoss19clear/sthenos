@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "dz.sthenos.app",
+    "sha256_cert_fingerprints": ["F0:AD:61:38:8F:28:F6:58:9D:1C:B0:FD:03:D2:7E:AC:3B:F7:60:34:F6:8D:12:E8:11:BA:0D:F3:F7:2F:D3:8C"]
+  }
+}]

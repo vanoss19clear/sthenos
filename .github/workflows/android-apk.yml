@@ -1,0 +1,55 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Update TWA project
+        working-directory: android
+        run: bubblewrap update
+
+      - name: Build signed APK
+        working-directory: android
+        run: bubblewrap build
+
+      - name: Find APK
+        id: apk
+        run: |
+          APK=$(find android -name '*.apk' -type f | head -1)
+          echo "path=$APK" >> $GITHUB_OUTPUT
+          echo "APK: $APK"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sthenos-apk
+          path: ${{ steps.apk.outputs.path }}
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1
+          name: STHENOS Android v1
+          files: ${{ steps.apk.outputs.path }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
