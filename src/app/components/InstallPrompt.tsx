@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Download, X } from 'lucide-react'
+import { useI18n } from '../lib/i18n'
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -7,6 +8,7 @@ type BeforeInstallPromptEvent = Event & {
 }
 
 export function InstallPrompt() {
+  const { t } = useI18n()
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null)
   const [visible, setVisible] = useState(false)
 
@@ -59,6 +61,14 @@ export function InstallPrompt() {
         >
           <Download className="size-3.5" /> Install
         </button>
+        <a
+          href="https://github.com/vanoss19clear/sthenos/releases/download/android-v1/app-release-signed.apk"
+          target="_blank"
+          rel="noopener"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[12px] font-medium text-ink transition-colors hover:bg-bone-2"
+        >
+          <Download className="size-3.5" /> {t('common.androidApp')}
+        </a>
         <button type="button" onClick={dismiss} aria-label="Dismiss" className="shrink-0 text-steel">
           <X className="size-4" />
         </button>

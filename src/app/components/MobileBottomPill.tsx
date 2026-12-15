@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar,
   Compass,
+  Download,
   CreditCard,
   Dumbbell,
   Flame,
@@ -218,6 +219,16 @@ export function MobileBottomPill() {
                   </div>
 
                   <div className="mt-4 border-t border-white/12 pt-4">
+                    <a
+                      href="https://github.com/vanoss19clear/sthenos/releases/download/android-v1/app-release-signed.apk"
+                      target="_blank"
+                      rel="noopener"
+                      onClick={() => setMenuOpen(false)}
+                      className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/80 transition-colors hover:text-bone"
+                    >
+                      <Download className="size-3.5 text-ember" />
+                      {t('common.getTheApp')}
+                    </a>
                     {user ? (
                       <div className="space-y-2">
                         <div className="grid grid-cols-2 gap-2">

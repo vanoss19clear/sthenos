@@ -98,6 +98,8 @@ const strings: Record<string, Entry> = {
   'common.sending': ['Sending', 'Envoi', 'جار الإرسال'],
   'common.signIn': ['Sign in', 'Se connecter', 'تسجيل الدخول'],
   'common.download': ['Download', 'Télécharger', 'تحميل'],
+  'common.androidApp': ['Android app (APK)', 'Application Android (APK)', 'تطبيق Android (APK)'],
+  'common.getTheApp': ['Get the app', 'Obtenir l’application', 'احصل على التطبيق'],
   'common.week': ['Week', 'Semaine', 'الأسبوع'],
   'common.total': ['Total', 'Total', 'المجموع'],
   'home.kicker': ['Calisthenics, structured', 'La callisthénie, structurée', 'الكاليستينكس بمنهجية'],

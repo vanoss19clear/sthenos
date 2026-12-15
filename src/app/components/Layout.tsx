@@ -371,6 +371,15 @@ export function Footer() {
             © {new Date().getFullYear()} STHENOS. {t('footer.rights')}
           </p>
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-bone/60">
+            <a
+              href="https://github.com/vanoss19clear/sthenos/releases/download/android-v1/app-release-signed.apk"
+              target="_blank"
+              rel="noopener"
+              className="text-[12px] text-bone/75 transition-colors hover:text-bone"
+            >
+              {t('common.androidApp')}
+            </a>
+            <span aria-hidden>·</span>
             <span>CCP</span>
             <span aria-hidden>·</span>
             <span>BaridiMob</span>
