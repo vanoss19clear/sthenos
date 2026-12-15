@@ -9,6 +9,11 @@ import { hashPassword } from './auth'
 export type Env = {
   ASSETS: Fetcher
   DB: D1Database
+  GOOGLE_CLIENT_ID?: string
+  GOOGLE_CLIENT_SECRET?: string
+  RESEND_API_KEY?: string
+  MAIL_FROM?: string
+  DEMO_ACCOUNTS_ENABLED?: string
 }
 
 const SCHEMA = [
@@ -36,6 +41,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS coach_plans (id TEXT PRIMARY KEY, doc TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS coach_subscriptions (id TEXT PRIMARY KEY, coach_id TEXT NOT NULL, plan_id TEXT NOT NULL, period TEXT NOT NULL, amount INTEGER NOT NULL, currency TEXT NOT NULL DEFAULT 'DZD', payment_method TEXT NOT NULL, receipt_url TEXT NOT NULL DEFAULT '', status TEXT NOT NULL, started_at TEXT NOT NULL DEFAULT '', expires_at TEXT NOT NULL DEFAULT '', admin_notes TEXT NOT NULL DEFAULT '', founding INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS coach_views (id TEXT PRIMARY KEY, coach_id TEXT NOT NULL, viewer_key TEXT NOT NULL, view_date TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(coach_id, viewer_key, view_date))`,
+  `CREATE TABLE IF NOT EXISTS email_codes (id TEXT PRIMARY KEY, email TEXT NOT NULL, code_hash TEXT NOT NULL, purpose TEXT NOT NULL, expires_at TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, attempts INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_email_codes_email ON email_codes(email, purpose)`,
+  `CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'update', title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', link TEXT NOT NULL DEFAULT '', read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS announcements (id TEXT PRIMARY KEY, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, link TEXT NOT NULL DEFAULT '', audience TEXT NOT NULL, sent_by TEXT NOT NULL DEFAULT '', recipients INTEGER NOT NULL DEFAULT 0, emails_sent INTEGER NOT NULL DEFAULT 0, emails_failed INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS email_outbox (id TEXT PRIMARY KEY, to_email TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL, error TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_coach_subscriptions_coach ON coach_subscriptions(coach_id)`,
   `CREATE INDEX IF NOT EXISTS idx_coach_views_coach ON coach_views(coach_id)`,
 ]
@@ -80,10 +91,18 @@ export function ensureDb(db: D1Database): Promise<void> {
   return task
 }
 
+async function hasColumn(db: D1Database, table: string, column: string) {
+  const rows = await db.prepare(`PRAGMA table_info(${table})`).all<{ name: string }>()
+  return rows.results.some((row) => row.name === column)
+}
+
 async function migrateAndSeed(db: D1Database) {
   await db.batch(SCHEMA.map((sql) => db.prepare(sql)))
+  if (!(await hasColumn(db, 'users', 'email_verified'))) {
+    await db.prepare(`ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0`).run()
+  }
   const seeded = await db.prepare(`SELECT value FROM meta WHERE key = 'seed_version'`).first<{ value: string }>()
-  if (seeded?.value === '2') return
+  if (seeded?.value === '3') return
 
   const password = await hashPassword('Athlete2026')
   const adminPassword = await hashPassword('SthenosAdmin2026')
@@ -91,7 +110,7 @@ async function migrateAndSeed(db: D1Database) {
 
   await insertRows(db, `INSERT OR IGNORE INTO users (id, email, password_hash, name, role, created_at) VALUES (?, ?, ?, ?, ?, ?)`, [
     ['u-admin', 'admin@sthenos.dz', adminPassword, 'Adam Admin', 'admin', '2025-01-05T09:00:00.000Z'],
-    ['u-coach', 'coach@sthenos.dz', coachPassword, 'Adam Mehri', 'coach', '2025-01-06T09:00:00.000Z'],
+    ['u-coach', 'coach@sthenos.dz', coachPassword, 'Moussaab Mehri', 'coach', '2025-01-06T09:00:00.000Z'],
     ['u-athlete', 'athlete@sthenos.dz', password, 'Yacine Belkacem', 'athlete', '2026-08-14T18:20:00.000Z'],
   ])
 
@@ -187,7 +206,24 @@ async function migrateAndSeed(db: D1Database) {
     orders.map((o) => [o.id, o.user_id, o.program_id, o.program_title, o.amount, o.currency, o.payment_method, o.status, o.client_name, o.client_email, o.client_phone, o.receipt_url, o.notes, o.admin_notes, o.stripe_session_id, o.created_at]),
   )
 
-  await db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', '2')`).run()
+  await db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', '3')`).run()
+  await applyBrand(db)
+}
+
+/** Keeps the live database in line with the Sétif brand and the head coach name. */
+async function applyBrand(db: D1Database) {
+  const head = coaches.find((coach) => coach.id === 'coach-adam')
+  if (head) {
+    const row = await db.prepare(`SELECT doc FROM coaches WHERE id = ?`).bind(head.id).first<{ doc: string }>()
+    if (row) {
+      const doc = { ...(JSON.parse(row.doc) as CoachProfile), full_name: head.full_name, slug: head.slug, city: head.city, account_type: head.account_type, social_media: head.social_media, bio: head.bio }
+      await db.prepare(`UPDATE coaches SET slug = ?, doc = ? WHERE id = ?`).bind(doc.slug, JSON.stringify(doc), head.id).run()
+    }
+  }
+  await db.prepare(`UPDATE users SET name = 'Moussaab Mehri' WHERE id = 'u-coach'`).run()
+  await db.prepare(`UPDATE users SET email_verified = 1 WHERE id IN ('u-admin', 'u-coach', 'u-athlete')`).run()
+  await db.prepare(`UPDATE coach_reviews SET content = replace(content, 'Adam', 'Moussaab') WHERE coach_id = 'coach-adam'`).run()
+  await db.prepare(`UPDATE meta SET value = '3' WHERE key = 'seed_version'`).run()
 }
 
 export async function getPlatformSettings(db: D1Database) {

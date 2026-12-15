@@ -12,13 +12,13 @@ export function About() {
   const { t } = useI18n()
   useSeo({
     title: t('about.title'),
-    description: 'STHENOS is a calisthenics training system built in Algiers by coaches and athletes. Programs, a real exercise library, progress tracking and verified coaching.',
+    description: 'STHENOS is a calisthenics training system built in Sétif by coaches and athletes. Programs, a real exercise library, progress tracking and verified coaching.',
     path: '/about',
   })
 
   return (
     <>
-      <PageHead eyebrow={`06 / ${t('nav.about')}`} title={t('about.title')} lead="STHENOS started on the seafront bars of Algiers, where good athletes were training without structure and good coaches had no verified place to be found." />
+      <PageHead eyebrow={`06 / ${t('nav.about')}`} title={t('about.title')} lead="STHENOS started on the outdoor bars of Sétif, where good athletes were training without structure and good coaches had no verified place to be found." />
       <Container className="py-12 sm:py-16">
         <div className="grid gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
           <div className="prose-sthenos max-w-[680px]">
@@ -38,7 +38,7 @@ export function About() {
             </p>
             <h2>{t('about.whereTrain')}</h2>
             <p>
-              Algiers is home. Events run in Algiers, Oran and Constantine, and coaches on the platform work in all three. If you organise an event or run a gym and want to host a STHENOS workshop, write to us.
+              Sétif is home. Moussaab Mehri, known online as Adam_sw19, coaches from here. Events run in Sétif, Algiers and Oran, and coaches on the platform work across Algeria. If you organise an event or run a gym and want to host a STHENOS workshop, write to us.
             </p>
             <h2>Who this is for</h2>
             <p>
@@ -64,15 +64,15 @@ export function About() {
             </div>
             <div className="bg-ink p-6 text-bone">
               <p className="label text-bone/40">{t('about.basedIn')}</p>
-              <p className="font-display mt-2 text-[30px]">Algiers, Algeria</p>
-              <p className="mt-2 text-[13px] text-bone/60">Events in Algiers, Oran and Constantine. Coaching online across the region.</p>
+              <p className="font-display mt-2 text-[30px]">Sétif, Algeria</p>
+              <p className="mt-2 text-[13px] text-bone/60">Events in Sétif, Algiers and Oran. Coaching online across the region.</p>
               <a href="mailto:hello@sthenos.dz" className="mt-4 inline-flex items-center gap-1 text-[13px] text-bone hover:text-ember">
                 hello@sthenos.dz <ArrowUpRight className="size-3.5" />
               </a>
             </div>
             <div className="border border-line bg-paper p-6">
               <p className="label">Team</p>
-              <p className="mt-3 text-[13px] leading-relaxed text-steel">Programs by Adam Mehri. Coaching directory includes Lina Haddad in Oran and Karim Belkacem in Constantine.</p>
+              <p className="mt-3 text-[13px] leading-relaxed text-steel">Programs by head coach Moussaab Mehri (Adam_sw19) in Sétif. The directory also lists Lina Haddad in Oran and Karim Belkacem in Constantine.</p>
               <Link to="/coaches" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium hover:text-ember">
                 Meet the coaches <ArrowUpRight className="size-3.5" />
               </Link>
@@ -232,7 +232,7 @@ export function Contact() {
   const { t } = useI18n()
   const [form, setForm] = useState({ name: '', email: '', subject: 'Training', message: '' })
   const [state, setState] = useState({ sending: false, message: '', error: '' })
-  useSeo({ title: t('contact.title'), description: 'Contact STHENOS about programs, coaching or events. Algiers, Algeria.' })
+  useSeo({ title: t('contact.title'), description: 'Contact STHENOS about programs, coaching or events. Sétif, Algeria.' })
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -293,9 +293,9 @@ export function Contact() {
             <div className="border border-line bg-paper p-6">
               <p className="label">{t('about.whereWeAre')}</p>
               <p className="mt-2 flex items-center gap-2 text-[15px] font-medium">
-                <MapPin className="size-4" /> Algiers, Algeria
+                <MapPin className="size-4" /> Sétif, Algeria
               </p>
-              <p className="mt-3 text-[12px] leading-relaxed text-steel">Coaching directory covers Algiers, Oran and Constantine. Events run in all three cities.</p>
+              <p className="mt-3 text-[12px] leading-relaxed text-steel">Coaching directory covers Algeria. Events start in Sétif, then Algiers and Oran.</p>
             </div>
             <div className="bg-ink p-6 text-bone">
               <p className="label text-bone/40">{t('about.support')}</p>

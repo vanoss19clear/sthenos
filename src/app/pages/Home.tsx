@@ -24,7 +24,7 @@ export function Home() {
   useSeo({
     title: 'Structured calisthenics training',
     description:
-      'STHENOS is a calisthenics training system from Algiers: structured programs, a deep exercise library, progress tracking and verified coaches. Prices in DZD.',
+      'STHENOS is a calisthenics training system from Sétif: structured programs, a deep exercise library, progress tracking and verified coaches. Prices in DZD.',
   })
 
   const counts = data?.counts
@@ -43,7 +43,7 @@ export function Home() {
         <Container className="relative flex flex-col justify-between gap-10 pb-8 pt-28 sm:pt-32 lg:min-h-[88svh] lg:gap-14">
           <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
             <div>
-              <p className="label text-bone/50">{t('home.kicker')} · Algiers</p>
+              <p className="label text-bone/50">{t('home.kicker')} · Sétif</p>
               <h1 className="font-display mt-6 whitespace-pre-line text-balance text-[clamp(44px,8.4vw,108px)] text-bone">
                 {t('home.title')}
                 {locale !== 'ar' ? <span className="text-ember">.</span> : null}

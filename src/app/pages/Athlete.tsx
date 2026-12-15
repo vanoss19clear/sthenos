@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import type { CommunityPost, PaymentOrder, Program, ProgressRecord } from '../../shared/types'
 import { AccountShell } from '../components/AppShell'
 import { ProgressChart } from '../components/ProgressChart'
+import { VerifyEmail } from '../components/VerifyEmail'
 import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, Textarea } from '../components/ui'
 import { api, formatDate, formatDzd, relativeDays } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -65,6 +66,7 @@ export function Dashboard() {
     >
       {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-6">
+          {user && user.email_verified === false ? <VerifyEmail compact /> : null}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { label: t('dashboard.activePrograms'), value: String(data.enrollments.length), numeric: false },

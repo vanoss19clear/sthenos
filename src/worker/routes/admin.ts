@@ -4,6 +4,7 @@ import { requireAuth } from '../auth'
 import { getPlatformSettings, slugify, uid } from '../db'
 import type { Env } from '../db'
 import { intOrNull, str, totalSessions } from '../helpers'
+import { deliverEmail, notifyAll } from '../mail'
 import { addMonths, daysBetween, expireDue, FOUNDING_LIMIT, foundingUsed, getPlans } from '../subscriptions'
 
 type Vars = { user: AuthUser | null }
@@ -42,6 +43,65 @@ adminRoutes.get('/stats', async (c) => {
     recent_orders: recentOrders.results,
     recent_users: recentUsers.results,
   })
+})
+
+/* ------------------------------- notifications ------------------------------ */
+
+adminRoutes.get('/notifications', async (c) => {
+  const [announcements, emails, counts] = await Promise.all([
+    c.env.DB.prepare(`SELECT * FROM announcements ORDER BY created_at DESC LIMIT 50`).all(),
+    c.env.DB.prepare(`SELECT id, to_email, subject, kind, status, error, created_at FROM email_outbox ORDER BY created_at DESC LIMIT 50`).all(),
+    c.env.DB.prepare(
+      `SELECT (SELECT count(*) FROM users) AS users,
+              (SELECT count(*) FROM users WHERE email_verified = 1) AS verified,
+              (SELECT count(*) FROM email_outbox WHERE status = 'sent') AS sent,
+              (SELECT count(*) FROM email_outbox WHERE status != 'sent') AS not_sent`,
+    ).first<Record<string, number>>(),
+  ])
+  return c.json({ announcements: announcements.results, emails: emails.results, counts: counts ?? {}, email_configured: Boolean(c.env.RESEND_API_KEY) })
+})
+
+adminRoutes.post('/notifications', async (c) => {
+  const user = c.get('user') as AuthUser
+  const body = await c.req.json().catch(() => null)
+  const kind = str(body?.kind, 20)
+  const title = str(body?.title, 120).trim()
+  const text = str(body?.body, 2000).trim()
+  const link = str(body?.link, 300).trim()
+  const audience = str(body?.audience, 20) || 'all'
+  const sendEmail = body?.send_email === true
+  if (!['offer', 'event', 'update', 'account'].includes(kind)) return c.json({ error: 'Choose a notification type.' }, 400)
+  if (title.length < 3) return c.json({ error: 'Write a title.' }, 400)
+  if (text.length < 3) return c.json({ error: 'Write the message.' }, 400)
+  if (!['all', 'athletes', 'coaches'].includes(audience)) return c.json({ error: 'Choose who receives it.' }, 400)
+
+  const rows = await c.env.DB.prepare(
+    audience === 'all' ? `SELECT id, email FROM users` : `SELECT id, email FROM users WHERE role = ?`,
+  )
+    .bind(...(audience === 'all' ? [] : [audience === 'coaches' ? 'coach' : 'athlete']))
+    .all<{ id: string; email: string }>()
+  const recipients = rows.results
+  if (!recipients.length) return c.json({ error: 'No accounts in this group yet.' }, 400)
+
+  const id = `ann-${crypto.randomUUID().slice(0, 12)}`
+  await notifyAll(c.env.DB, recipients.map((row) => row.id), kind, title, text, link)
+
+  let sent = 0
+  let failed = 0
+  if (sendEmail) {
+    for (const recipient of recipients.slice(0, 100)) {
+      const result = await deliverEmail(c.env, c.env.DB, { to: recipient.email, subject: title, text: `${text}\n\n${link ? `${new URL(c.req.url).origin}${link}` : ''}\n\nSTHENOS · Sétif, Algeria`, kind: kind === 'offer' ? 'offer' : 'event' })
+      if (result.status === 'sent') sent += 1
+      else if (result.status === 'failed') failed += 1
+    }
+  }
+
+  await c.env.DB.prepare(
+    `INSERT INTO announcements (id, kind, title, body, link, audience, sent_by, recipients, emails_sent, emails_failed, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+    .bind(id, kind, title, text, link, audience, user.email, recipients.length, sent, failed, new Date().toISOString())
+    .run()
+  return c.json({ ok: true, id, recipients: recipients.length, emails_sent: sent, emails_failed: failed, email_configured: Boolean(c.env.RESEND_API_KEY) }, 201)
 })
 
 adminRoutes.get('/users', async (c) => {

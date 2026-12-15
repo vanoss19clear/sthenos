@@ -4,6 +4,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { authContext } from './auth'
 import { ensureDb, type Env } from './db'
 import { athleteRoutes, authRoutes } from './routes/account'
+import { identityRoutes } from './routes/identity'
 import { adminRoutes } from './routes/admin'
 import { coachRoutes } from './routes/coach'
 import { publicRoutes } from './routes/public'
@@ -27,6 +28,7 @@ app.use('/api/*', async (c, next) => {
 })
 
 app.route('/api/auth', authRoutes)
+app.route('/api/auth', identityRoutes)
 app.route('/api', publicRoutes)
 app.route('/api/me', athleteRoutes)
 app.route('/api', coachRoutes)

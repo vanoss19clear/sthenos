@@ -5,6 +5,7 @@ import { AuthProvider, RequireAuth } from './lib/auth'
 import { I18nProvider } from './lib/i18n'
 import { AdminCoaches, AdminCommunity, AdminOrders, AdminOverview, AdminSettings } from './pages/Admin'
 import { AdminArticles, AdminEvents, AdminExercises, AdminPrograms } from './pages/AdminContent'
+import { AdminNotifications } from './pages/AdminNotifications'
 import { Community, Dashboard, MyPrograms, OrderDetail, Orders, Progress, Today } from './pages/Athlete'
 import { ForgotPassword, Login, ResetPassword, Signup } from './pages/Auth'
 import { ArticleDetail, Blog } from './pages/Blog'
@@ -89,6 +90,7 @@ export function App() {
               <Route path="/admin/coaches" element={<RequireAuth roles={['admin']}><AdminCoaches /></RequireAuth>} />
               <Route path="/admin/subscriptions" element={<RequireAuth roles={['admin']}><AdminSubscriptions /></RequireAuth>} />
               <Route path="/admin/community" element={<RequireAuth roles={['admin']}><AdminCommunity /></RequireAuth>} />
+              <Route path="/admin/notifications" element={<RequireAuth roles={['admin']}><AdminNotifications /></RequireAuth>} />
               <Route path="/admin/settings" element={<RequireAuth roles={['admin']}><AdminSettings /></RequireAuth>} />
 
               <Route path="/home" element={<Navigate to="/" replace />} />

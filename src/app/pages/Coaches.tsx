@@ -21,7 +21,7 @@ export function Coaches() {
 
   useSeo({
     title: t('coaches.title'),
-    description: 'Verified calisthenics coaches in Algiers, Oran and Constantine. Statics, handstand, mobility and weighted work.',
+    description: 'Verified calisthenics coaches in Sétif, Algiers and Oran. Statics, handstand, mobility and weighted work.',
     path: '/coaches',
   })
 

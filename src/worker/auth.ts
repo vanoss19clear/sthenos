@@ -81,14 +81,14 @@ export async function loadUser(c: AnyContext): Promise<AuthUser | null> {
   if (!token) return null
   const row = await dbOf(c)
     .prepare(
-      `SELECT u.id, u.email, u.name, u.role, u.created_at,
+      `SELECT u.id, u.email, u.name, u.role, u.created_at, u.email_verified,
               (SELECT c.id FROM coaches c WHERE json_extract(c.doc, '$.user_id') = u.id LIMIT 1) AS coach_id,
               (SELECT json_extract(c.doc, '$.verified') FROM coaches c WHERE json_extract(c.doc, '$.user_id') = u.id LIMIT 1) AS coach_status
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token = ? AND s.expires_at > ?`,
     )
     .bind(token, new Date().toISOString())
-    .first<{ id: string; email: string; name: string; role: Role; created_at: string; coach_id: string | null; coach_status: string | null }>()
+    .first<{ id: string; email: string; name: string; role: Role; created_at: string; email_verified: number; coach_id: string | null; coach_status: string | null }>()
   if (!row) return null
   return {
     id: row.id,
@@ -96,6 +96,7 @@ export async function loadUser(c: AnyContext): Promise<AuthUser | null> {
     name: row.name,
     role: row.role,
     created_at: row.created_at,
+    email_verified: Boolean(row.email_verified),
     coach_id: row.coach_id,
     coach_status: (row.coach_status as AuthUser['coach_status']) ?? null,
   }

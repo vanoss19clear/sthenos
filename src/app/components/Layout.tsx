@@ -5,6 +5,7 @@ import type { Locale } from '../../shared/types'
 import { useAuth } from '../lib/auth'
 import { cx } from '../lib/cx'
 import { useI18n } from '../lib/i18n'
+import { NotificationsBell } from './NotificationsBell'
 import { Avatar, Container } from './ui'
 
 const navItems = [
@@ -126,6 +127,7 @@ function AccountMenu() {
 
 export function Header() {
   const { t } = useI18n()
+  const { user, logout } = useAuth()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
@@ -174,6 +176,9 @@ export function Header() {
             <div className="hidden sm:block">
               <AccountMenu />
             </div>
+            <div className="hidden sm:block">
+              <NotificationsBell />
+            </div>
             <button type="button" onClick={() => setOpen(true)} className="grid size-9 place-items-center border border-line lg:hidden" aria-label={t('nav.menu')}>
               <Menu className="size-4" />
             </button>
@@ -200,13 +205,32 @@ export function Header() {
                 </li>
               ))}
             </ul>
-            <div className="mt-8 grid gap-2">
-              <Link to="/dashboard" onClick={() => setOpen(false)} className="border border-line px-4 py-3 text-[14px]">
-                {t('nav.dashboard')}
-              </Link>
-              <Link to="/signup" onClick={() => setOpen(false)} className="bg-ink px-4 py-3 text-[14px] text-bone">
-                {t('nav.signup')}
-              </Link>
+            <div className="mt-8 grid gap-2 sm:hidden">
+              {user ? (
+                <>
+                  <Link to="/dashboard" onClick={() => setOpen(false)} className="border border-line px-4 py-3 text-[14px]">
+                    {t('nav.dashboard')}
+                  </Link>
+                  <Link to="/my-programs" onClick={() => setOpen(false)} className="border border-line px-4 py-3 text-[14px]">
+                    {t('nav.myPrograms')}
+                  </Link>
+                  <button type="button" onClick={() => { void logout(); setOpen(false) }} className="border border-line px-4 py-3 text-start text-[14px] text-steel">
+                    {t('nav.logout')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setOpen(false)} className="border border-line px-4 py-3 text-[14px]">
+                    {t('nav.login')}
+                  </Link>
+                  <Link to="/signup" onClick={() => setOpen(false)} className="bg-ink px-4 py-3 text-[14px] text-bone">
+                    {t('nav.signup')}
+                  </Link>
+                </>
+              )}
+            </div>
+            <div className="mt-6 sm:hidden">
+              <NotificationsBell />
             </div>
             <div className="mt-8">
               <LocaleSwitch />

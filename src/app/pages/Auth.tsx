@@ -1,11 +1,24 @@
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Mail } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Badge, Button, Field, Input } from '../components/ui'
+import { Badge, Button, Field, Input, buttonClass } from '../components/ui'
+import { VerifyEmail } from '../components/VerifyEmail'
 import { api } from '../lib/api'
-import { useAuth } from '../lib/auth'
+import { useAuth, type SignupVerification } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
+import { useApi } from '../lib/useApi'
 import { useSeo } from '../lib/useSeo'
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4" aria-hidden>
+      <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.4a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8Z" />
+      <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3a7.2 7.2 0 0 1-10.8-3.8H1.2v3.1A12 12 0 0 0 12 24Z" />
+      <path fill="#FBBC05" d="M5.2 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.2a12 12 0 0 0 0 10.8l4-3.1Z" />
+      <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5A12 12 0 0 0 1.2 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8Z" />
+    </svg>
+  )
+}
 
 function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer?: ReactNode }) {
   return (
@@ -14,12 +27,12 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
         <div className="relative hidden overflow-hidden bg-ink p-12 text-bone lg:flex lg:flex-col lg:justify-between">
           <div className="grid-lines pointer-events-none absolute inset-0" aria-hidden />
           <div className="relative">
-            <p className="label text-bone/40">STHENOS · Algiers</p>
+            <p className="label text-bone/40">STHENOS · Sétif</p>
             <h2 className="font-display mt-6 max-w-md text-balance text-[clamp(40px,5vw,64px)]">
               Structured training. Measured progress.
             </h2>
             <ul className="mt-10 space-y-3 text-[13px] text-bone/65">
-              {['Programs from first pull-up to full planche', 'Progress records and charts that read your data', 'Verified coaches in Algiers, Oran and Constantine', 'Local payment: CCP, BaridiMob, Chargily'].map((item) => (
+              {['Programs from first pull-up to full planche', 'Progress records and charts that read your data', 'Verified coaches in Sétif, Algiers and Oran', 'Local payment: CCP, BaridiMob, Chargily'].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 text-ember" /> {item}
                 </li>
@@ -30,7 +43,7 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
             <blockquote className="text-[13px] leading-relaxed text-bone/55">
               “No hype. No shortcuts. Just the next clean rep.”
             </blockquote>
-            <p className="mt-3 label text-bone/35">Adam Mehri, head coach</p>
+            <p className="mt-3 label text-bone/35">Moussaab Mehri (Adam_sw19), head coach</p>
           </div>
         </div>
         <div className="flex items-center bg-bone px-5 py-14 sm:px-10 lg:px-16">
@@ -55,14 +68,24 @@ function useNext() {
   return next && next.startsWith('/') ? next : '/dashboard'
 }
 
+type Providers = { google: boolean; email_code: boolean; email_configured: boolean }
+
 export function Login() {
   const { t } = useI18n()
-  const { login } = useAuth()
+  const { login, refresh } = useAuth()
   const navigate = useNavigate()
   const next = useNext()
+  const [params] = useSearchParams()
+  const providers = useApi<Providers>('/auth/providers')
   const [form, setForm] = useState({ email: '', password: '' })
-  const [error, setError] = useState('')
+  const [error, setError] = useState(params.get('error') === 'google' ? t('auth.googleFailed') : '')
   const [loading, setLoading] = useState(false)
+
+  const [mode, setMode] = useState<'password' | 'code'>('password')
+  const [codeEmail, setCodeEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [codeInfo, setCodeInfo] = useState<{ message: string; devCode?: string } | null>(null)
+
   useSeo({ title: t('auth.loginTitle'), description: 'Log in to STHENOS to open your programs, progress and orders.' })
 
   const submit = async (event: React.FormEvent) => {
@@ -79,6 +102,43 @@ export function Login() {
     }
   }
 
+  const requestCode = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      const data = await api<{ message: string; devCode?: string }>('/auth/code/request', { method: 'POST', body: { email: codeEmail } })
+      setCodeInfo(data)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not send the code.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const verifyCode = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      await api('/auth/code/verify', { method: 'POST', body: { email: codeEmail, code } })
+      await refresh()
+      navigate(next, { replace: true })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not sign in.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const startGoogle = () => {
+    if (!providers.data?.google) {
+      setError(t('auth.googleUnavailable'))
+      return
+    }
+    window.location.href = `/api/auth/google/start?next=${encodeURIComponent(next)}`
+  }
+
   return (
     <AuthShell
       title={t('auth.loginTitle')}
@@ -92,23 +152,82 @@ export function Login() {
         </>
       }
     >
-      <form onSubmit={submit} className="space-y-4">
-        <Field label={t('common.email')} htmlFor="email">
-          <Input id="email" type="email" autoComplete="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-        </Field>
-        <Field label={t('common.password')} htmlFor="password">
-          <Input id="password" type="password" autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
-        </Field>
-        <div className="flex justify-between text-[12px]">
-          <Link to="/forgot-password" className="text-steel underline hover:text-ink">
-            {t('auth.forgotLink')}
-          </Link>
+      {mode === 'password' ? (
+        <form onSubmit={submit} className="space-y-4">
+          <Field label={t('common.email')} htmlFor="email">
+            <Input id="email" type="email" autoComplete="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+          </Field>
+          <Field label={t('common.password')} htmlFor="password">
+            <Input id="password" type="password" autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+          </Field>
+          <div className="flex justify-between text-[12px]">
+            <Link to="/forgot-password" className="text-steel underline hover:text-ink">
+              {t('auth.forgotLink')}
+            </Link>
+            <button type="button" onClick={() => setMode('code')} className="text-steel underline hover:text-ink">
+              {t('auth.emailCode')}
+            </button>
+          </div>
+          {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+          <Button type="submit" size="lg" className="w-full" loading={loading}>
+            {t('nav.login')} <ArrowRight className="size-4 rtl:rotate-180" />
+          </Button>
+        </form>
+      ) : (
+        <div className="space-y-4">
+          {codeInfo ? (
+            <form onSubmit={verifyCode} className="space-y-4">
+              <p role="status" className="border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss">{codeInfo.message}</p>
+              {codeInfo.devCode ? (
+                <p className="font-mono text-[13px]">
+                  {t('auth.codeDev')} <bdi>{codeInfo.devCode}</bdi>
+                </p>
+              ) : null}
+              <Field label={t('auth.codeField')} htmlFor="signin-code">
+                <Input
+                  id="signin-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  required
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+                  className="font-mono tracking-[0.3em]"
+                />
+              </Field>
+              {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+              <Button type="submit" size="lg" className="w-full" loading={loading} disabled={code.length !== 6}>
+                {t('auth.codeVerify')} <ArrowRight className="size-4 rtl:rotate-180" />
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={requestCode} className="space-y-4">
+              <p className="text-[13px] leading-relaxed text-steel">{t('auth.codeLead')}</p>
+              <Field label={t('common.email')} htmlFor="code-email">
+                <Input id="code-email" type="email" autoComplete="email" required value={codeEmail} onChange={(event) => setCodeEmail(event.target.value)} />
+              </Field>
+              {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+              <Button type="submit" size="lg" className="w-full" loading={loading}>
+                <Mail className="size-4" /> {t('auth.codeSend')}
+              </Button>
+            </form>
+          )}
+          <button type="button" onClick={() => { setMode('password'); setError('') }} className="text-[12px] text-steel underline hover:text-ink">
+            {t('auth.usePassword')}
+          </button>
         </div>
-        {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
-        <Button type="submit" size="lg" className="w-full" loading={loading}>
-          {t('nav.login')} <ArrowRight className="size-4 rtl:rotate-180" />
-        </Button>
-      </form>
+      )}
+
+      {mode === 'password' ? (
+        <div className="mt-6">
+          <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-faint">
+            <span className="h-px flex-1 bg-line" /> {t('auth.or')} <span className="h-px flex-1 bg-line" />
+          </div>
+          <button type="button" onClick={startGoogle} className={buttonClass('outline', 'lg', 'mt-4 w-full')}>
+            <GoogleMark /> {t('auth.google')}
+          </button>
+        </div>
+      ) : null}
 
       <div className="mt-8 border border-line bg-paper p-4">
         <p className="label">Test accounts</p>
@@ -137,6 +256,7 @@ export function Signup() {
   const navigate = useNavigate()
   const next = useNext()
   const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [verification, setVerification] = useState<SignupVerification | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   useSeo({ title: t('auth.signupTitle'), description: 'Create a free STHENOS account and start a free program today.' })
@@ -146,13 +266,29 @@ export function Signup() {
     setError('')
     setLoading(true)
     try {
-      await signup(form.name, form.email, form.password)
-      navigate(next, { replace: true })
+      const result = await signup(form.name, form.email, form.password)
+      setVerification(result.verification ?? {})
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not create the account.')
     } finally {
       setLoading(false)
     }
+  }
+
+  if (verification) {
+    return (
+      <AuthShell
+        title={t('auth.verifyTitle')}
+        subtitle={t('auth.verifyLead')}
+        footer={
+          <button type="button" onClick={() => navigate(next, { replace: true })} className="font-medium text-ink underline">
+            {t('common.continueProgram')} · {t('nav.dashboard')}
+          </button>
+        }
+      >
+        <VerifyEmail initialMessage={verification.message} initialDevCode={verification.devCode} onDone={() => navigate(next, { replace: true })} />
+      </AuthShell>
+    )
   }
 
   return (
@@ -186,6 +322,14 @@ export function Signup() {
           By creating an account you accept the training disclaimer: STHENOS programs are not medical advice. Stop a movement if it hurts.
         </p>
       </form>
+      <div className="mt-6">
+        <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-faint">
+          <span className="h-px flex-1 bg-line" /> {t('auth.or')} <span className="h-px flex-1 bg-line" />
+        </div>
+        <a href={`/api/auth/google/start?next=${encodeURIComponent(next)}`} className={buttonClass('outline', 'lg', 'mt-4 w-full')}>
+          <GoogleMark /> {t('auth.google')}
+        </a>
+      </div>
     </AuthShell>
   )
 }
@@ -193,7 +337,7 @@ export function Signup() {
 export function ForgotPassword() {
   const { t } = useI18n()
   const [email, setEmail] = useState('')
-  const [result, setResult] = useState<{ message: string; resetPath?: string } | null>(null)
+  const [result, setResult] = useState<{ message: string; resetPath?: string; email_configured?: boolean } | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   useSeo({ title: t('auth.forgotTitle'), description: 'Reset your STHENOS password.' })
@@ -203,7 +347,7 @@ export function ForgotPassword() {
     setError('')
     setLoading(true)
     try {
-      const data = await api<{ message: string; resetPath?: string }>('/auth/forgot', { method: 'POST', body: { email } })
+      const data = await api<{ message: string; resetPath?: string; email_configured?: boolean }>('/auth/forgot', { method: 'POST', body: { email } })
       setResult(data)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not send the reset link.')

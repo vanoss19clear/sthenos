@@ -20,6 +20,7 @@ const accountNav = [
   { to: '/admin/coaches', key: 'nav.coaches' },
   { to: '/admin/subscriptions', key: 'admin.subsNav' },
   { to: '/admin/community', key: 'admin.community' },
+  { to: '/admin/notifications', key: 'admin.notifyNav' },
   { to: '/admin/settings', key: 'admin.settings' },
 ]
 

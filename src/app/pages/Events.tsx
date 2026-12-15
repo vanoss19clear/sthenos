@@ -20,7 +20,7 @@ export function Events() {
 
   useSeo({
     title: t('events.title'),
-    description: 'STHENOS meetups, workshops, camps and street workout competitions in Algiers, Oran and Constantine.',
+    description: 'STHENOS meetups, workshops, camps and street workout competitions in Sétif, Algiers and Oran.',
     path: '/events',
   })
 

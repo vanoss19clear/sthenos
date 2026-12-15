@@ -4,12 +4,14 @@ import type { AuthUser, Role } from '../../shared/types'
 import { api } from './api'
 import { useI18n } from './i18n'
 
+export type SignupVerification = { message?: string; devCode?: string; email_configured?: boolean }
+
 type AuthValue = {
   user: AuthUser | null
   loading: boolean
   refresh: () => Promise<void>
   login: (email: string, password: string) => Promise<AuthUser>
-  signup: (name: string, email: string, password: string) => Promise<AuthUser>
+  signup: (name: string, email: string, password: string) => Promise<{ user: AuthUser; verification?: SignupVerification }>
   logout: () => Promise<void>
 }
 
@@ -41,9 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const signup = useCallback(async (name: string, email: string, password: string) => {
-    const data = await api<{ user: AuthUser }>('/auth/signup', { method: 'POST', body: { name, email, password } })
+    const data = await api<{ user: AuthUser; verification?: SignupVerification }>('/auth/signup', { method: 'POST', body: { name, email, password } })
     setUser(data.user)
-    return data.user
+    return data
   }, [])
 
   const logout = useCallback(async () => {

@@ -92,13 +92,11 @@ bun run flows      # end-to-end API checks; needs the dev server running
 bun run build
 ```
 
-## Test accounts
+## Demo accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Athlete | `athlete@sthenos.dz` | `Athlete2026` |
-| Coach | `coach@sthenos.dz` | `Coach2026` |
-| Admin | `admin@sthenos.dz` | `SthenosAdmin2026` |
+Demo accounts exist only for local development and staging. They are disabled by
+default in production. See `docs/development.md` for the local credentials and
+`docs/security.md` for the demo-access policy.
 
 The seeded coach is a founding Pro member with 5 days left, so the renewal
 warning is visible. The admin screen has one pending Pro payment from a second
@@ -121,6 +119,13 @@ every pull request: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
   no console errors, no failed requests and no horizontal overflow.
 - Motion stays under 240 ms with ease-out curves, and the whole app respects
   `prefers-reduced-motion`. No animation library is added.
+
+## Documentation
+
+- [`docs/architecture.md`](docs/architecture.md) — stack, data model and routes.
+- [`docs/development.md`](docs/development.md) — local setup and demo accounts.
+- [`docs/security.md`](docs/security.md) — demo-account and production policy.
+- [`docs/portfolio.md`](docs/portfolio.md) — product vision, status and roadmap.
 
 ## What is inside
 

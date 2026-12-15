@@ -2,7 +2,8 @@ import { Hono } from 'hono'
 import type { AuthUser, CommunityPost, Program, ProgressRecord } from '../../shared/types'
 import { clearSession, createSession, currentUser, hashPassword, randomToken, requireAuth, verifyPassword } from '../auth'
 import type { Env } from '../db'
-import { hasProgramAccess, intOrNull, isEmail, str, totalSessions } from '../helpers'
+import { demoAccountsEnabled, hasProgramAccess, intOrNull, isDemoAccount, isEmail, str, totalSessions } from '../helpers'
+import { deliverEmail, isLocalOrigin, issueCode, mailConfigured, notifyUser } from '../mail'
 
 type Vars = { user: AuthUser | null }
 type Ctx = { Bindings: Env; Variables: Vars }
@@ -14,17 +15,37 @@ authRoutes.post('/signup', async (c) => {
   const name = str(body?.name, 80).trim()
   const email = str(body?.email, 200).trim().toLowerCase()
   const password = str(body?.password, 200)
+  if (isDemoAccount(email) && !demoAccountsEnabled(c.env, c.req.url)) return c.json({ error: 'Demo accounts are disabled in this environment.' }, 403)
   if (name.length < 2) return c.json({ error: 'Enter your name.' }, 400)
   if (!isEmail(email)) return c.json({ error: 'Enter a valid email address.' }, 400)
   if (password.length < 8) return c.json({ error: 'Use at least 8 characters for the password.' }, 400)
   const existing = await c.env.DB.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first()
   if (existing) return c.json({ error: 'An account with this email already exists. Log in instead.' }, 409)
   const id = `u-${crypto.randomUUID().slice(0, 12)}`
-  await c.env.DB.prepare(`INSERT INTO users (id, email, password_hash, name, role, created_at) VALUES (?, ?, ?, ?, 'athlete', ?)`)
+  await c.env.DB.prepare(`INSERT INTO users (id, email, password_hash, name, role, created_at, email_verified) VALUES (?, ?, ?, ?, 'athlete', ?, 0)`)
     .bind(id, email, await hashPassword(password), name, new Date().toISOString())
     .run()
+  await notifyUser(
+    c.env.DB,
+    id,
+    'welcome',
+    'Welcome to STHENOS',
+    'Your account is ready. Start with a free program. STHENOS trains out of Sétif, Algeria.',
+    '/programs',
+  )
   await createSession(c, id)
-  return c.json({ user: { id, email, name, role: 'athlete' } }, 201)
+  const { code, delivery } = await issueCode(c.env, c.env.DB, email, 'verify')
+  return c.json(
+    {
+      user: { id, email, name, role: 'athlete', email_verified: false },
+      verification: {
+        message: delivery.status === 'sent' ? 'We sent a six-digit code to your email.' : 'Email sending is not connected yet, so the code is shown here.',
+        email_configured: mailConfigured(c.env),
+        devCode: !mailConfigured(c.env) && isLocalOrigin(c.req.url) ? code : undefined,
+      },
+    },
+    201,
+  )
 })
 
 authRoutes.post('/login', async (c) => {
@@ -32,6 +53,7 @@ authRoutes.post('/login', async (c) => {
   const email = str(body?.email, 200).trim().toLowerCase()
   const password = str(body?.password, 200)
   if (!email || !password) return c.json({ error: 'Enter your email and password.' }, 400)
+  if (isDemoAccount(email) && !demoAccountsEnabled(c.env, c.req.url)) return c.json({ error: 'Demo accounts are disabled in this environment.' }, 403)
   const user = await c.env.DB.prepare(`SELECT id, email, name, role, password_hash FROM users WHERE email = ?`).bind(email).first<{
     id: string
     email: string
@@ -39,7 +61,7 @@ authRoutes.post('/login', async (c) => {
     role: 'athlete' | 'coach' | 'admin'
     password_hash: string
   }>()
-  if (!user || !(await verifyPassword(password, user.password_hash))) return c.json({ error: 'Email or password is not correct.' }, 401)
+  if (!user || !user.password_hash || !(await verifyPassword(password, user.password_hash))) return c.json({ error: 'Email or password is not correct.' }, 401)
   await createSession(c, user.id)
   const coach = await c.env.DB.prepare(`SELECT id, json_extract(doc, '$.verified') AS status FROM coaches WHERE json_extract(doc, '$.user_id') = ?`).bind(user.id).first<{ id: string; status: string }>()
   return c.json({
@@ -62,14 +84,20 @@ authRoutes.post('/forgot', async (c) => {
   const body = await c.req.json().catch(() => null)
   const email = str(body?.email, 200).trim().toLowerCase()
   const user = await c.env.DB.prepare(`SELECT id FROM users WHERE email = ?`).bind(email).first<{ id: string }>()
-  const generic = { ok: true, message: 'If an account exists for this email, a reset link is ready.' }
+  const generic = { ok: true, message: 'If an account exists for this email, a reset link is sent.' }
   if (!user) return c.json(generic)
   const token = randomToken()
   const expires = new Date(Date.now() + 30 * 60 * 1000).toISOString()
   await c.env.DB.prepare(`INSERT INTO password_resets (token, user_id, expires_at, used) VALUES (?, ?, ?, 0)`).bind(token, user.id, expires).run()
-  // Email delivery is not connected yet. The reset link is returned so the flow
-  // stays testable; connect an email provider before launch.
-  return c.json({ ...generic, resetPath: `/reset-password?token=${token}` })
+  const link = `${new URL(c.req.url).origin}/reset-password?token=${token}`
+  const delivery = await deliverEmail(c.env, c.env.DB, {
+    to: email,
+    subject: 'Reset your STHENOS password',
+    text: ['Use this link to choose a new password:', '', link, '', 'The link works once and expires in 30 minutes.', '', 'STHENOS · Sétif, Algeria'].join('\n'),
+    kind: 'welcome',
+  })
+  if (delivery.status !== 'sent') return c.json({ ...generic, resetPath: `/reset-password?token=${token}`, email_configured: false })
+  return c.json(generic)
 })
 
 authRoutes.post('/reset', async (c) => {
@@ -241,6 +269,27 @@ athleteRoutes.post('/progress', async (c) => {
     .bind(record.id, record.user_id, record.body_weight, record.planche_level, record.front_lever_level, record.pullup_max, record.dip_max, record.muscleup_max, record.weighted_pullup_max, record.weighted_dip_max, record.notes, record.record_date)
     .run()
   return c.json({ record }, 201)
+})
+
+athleteRoutes.get('/notifications', async (c) => {
+  const user = currentUser(c)
+  const [rows, unread] = await Promise.all([
+    c.env.DB.prepare(`SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 30`).bind(user.id).all(),
+    c.env.DB.prepare(`SELECT count(*) AS n FROM notifications WHERE user_id = ? AND read = 0`).bind(user.id).first<{ n: number }>(),
+  ])
+  return c.json({ notifications: rows.results, unread: unread?.n ?? 0 })
+})
+
+athleteRoutes.post('/notifications/:id/read', async (c) => {
+  const user = currentUser(c)
+  await c.env.DB.prepare(`UPDATE notifications SET read = 1 WHERE id = ? AND user_id = ?`).bind(c.req.param('id'), user.id).run()
+  return c.json({ ok: true })
+})
+
+athleteRoutes.post('/notifications/read-all', async (c) => {
+  const user = currentUser(c)
+  await c.env.DB.prepare(`UPDATE notifications SET read = 1 WHERE user_id = ?`).bind(user.id).run()
+  return c.json({ ok: true })
 })
 
 athleteRoutes.get('/orders', async (c) => {

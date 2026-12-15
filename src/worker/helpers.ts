@@ -1,6 +1,7 @@
 import type { Hono } from 'hono'
 import type { AuthUser, Program } from '../shared/types'
 import type { Env } from './db'
+import { isLocalOrigin } from './mail'
 
 export type App = Hono<{ Bindings: Env; Variables: { user: AuthUser | null } }>
 
@@ -47,4 +48,16 @@ export async function getProgram(db: D1Database, slugOrId: string) {
 
 export function difficultyRank(value: string) {
   return value === 'Beginner' ? 0 : value === 'Intermediate' ? 1 : 2
+}
+
+export const DEMO_ACCOUNT_EMAILS = new Set(['admin@sthenos.dz', 'coach@sthenos.dz', 'athlete@sthenos.dz'])
+
+export function isDemoAccount(email: string) {
+  return DEMO_ACCOUNT_EMAILS.has(email.trim().toLowerCase())
+}
+
+export function demoAccountsEnabled(env: Env, requestUrl: string) {
+  if (env.DEMO_ACCOUNTS_ENABLED === 'true') return true
+  if (env.DEMO_ACCOUNTS_ENABLED === 'false') return false
+  return isLocalOrigin(requestUrl)
 }

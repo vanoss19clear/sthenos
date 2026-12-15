@@ -282,4 +282,30 @@ export type CoachEnquiry = {
 export type AuthUser = User & {
   coach_status?: 'pending' | 'approved' | 'rejected' | null
   coach_id?: string | null
+  email_verified?: boolean
+}
+
+export type Notification = {
+  id: string
+  user_id: string
+  kind: string
+  title: string
+  body: string
+  link: string
+  read: number
+  created_at: string
+}
+
+export type Announcement = {
+  id: string
+  kind: string
+  title: string
+  body: string
+  link: string
+  audience: string
+  sent_by: string
+  recipients: number
+  emails_sent: number
+  emails_failed: number
+  created_at: string
 }
