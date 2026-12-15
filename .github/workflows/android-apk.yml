@@ -34,7 +34,7 @@ jobs:
 
       - name: Update TWA project
         working-directory: android
-        run: bubblewrap update
+        run: bubblewrap update --skipVersionUpgrade
 
       - name: Build signed APK
         working-directory: android
