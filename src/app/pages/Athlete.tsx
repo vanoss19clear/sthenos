@@ -67,22 +67,6 @@ export function Dashboard() {
       {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-6">
           {user && user.email_verified === false ? <VerifyEmail compact /> : null}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { label: t('dashboard.activePrograms'), value: String(data.enrollments.length), numeric: false },
-              { label: t('dashboard.latestPullups'), value: data.latest_progress?.pullup_max != null ? `${data.latest_progress.pullup_max}` : '—', numeric: true },
-              { label: t('dashboard.latestWeighted'), value: data.latest_progress?.weighted_pullup_max != null ? `${data.latest_progress.weighted_pullup_max} kg` : '—', numeric: true },
-              { label: t('dashboard.checkinsWeek'), value: String(data.checkins.length), numeric: false },
-            ].map((item) => (
-              <div key={item.label} className="border border-line bg-paper p-5">
-                <p className="label">{item.label}</p>
-                <p className="font-display mt-2 text-[34px] tabular-nums">
-                  {item.numeric ? <bdi>{item.value}</bdi> : item.value}
-                </p>
-              </div>
-            ))}
-          </div>
-
           <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
             <section className="border border-ink bg-ink p-6 text-bone">
               <div className="flex items-center justify-between">
@@ -129,11 +113,11 @@ export function Dashboard() {
                   <p className="mt-2 text-[12px] text-steel">{formatDate(data.latest_progress.record_date, locale)}</p>
                   <dl className="mt-4 divide-y divide-line">
                     {[
-                      { label: 'Body weight', value: data.latest_progress.body_weight ? `${data.latest_progress.body_weight} kg` : '—' },
-                      { label: 'Pull-ups', value: data.latest_progress.pullup_max ?? '—' },
-                      { label: 'Dips', value: data.latest_progress.dip_max ?? '—' },
-                      { label: 'Planche', value: data.latest_progress.planche_level },
-                      { label: 'Front lever', value: data.latest_progress.front_lever_level },
+                      { label: t('progress.bodyWeight'), value: data.latest_progress.body_weight ? `${data.latest_progress.body_weight} kg` : '—' },
+                      { label: t('progress.pullups'), value: data.latest_progress.pullup_max ?? '—' },
+                      { label: t('progress.dips'), value: data.latest_progress.dip_max ?? '—' },
+                      { label: t('progress.planche'), value: data.latest_progress.planche_level },
+                      { label: t('progress.frontLever'), value: data.latest_progress.front_lever_level },
                     ].map((item) => (
                       <div key={item.label} className="flex items-baseline justify-between gap-4 py-2 text-[13px]">
                         <dt className="text-steel">{item.label}</dt>
@@ -149,6 +133,22 @@ export function Dashboard() {
                 <p className="mt-4 text-[13px] text-steel">No records yet. Add the first one to start the chart.</p>
               )}
             </section>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: t('dashboard.activePrograms'), value: String(data.enrollments.length), numeric: false },
+              { label: t('dashboard.latestPullups'), value: data.latest_progress?.pullup_max != null ? `${data.latest_progress.pullup_max}` : '—', numeric: true },
+              { label: t('dashboard.latestWeighted'), value: data.latest_progress?.weighted_pullup_max != null ? `${data.latest_progress.weighted_pullup_max} kg` : '—', numeric: true },
+              { label: t('dashboard.checkinsWeek'), value: String(data.checkins.length), numeric: false },
+            ].map((item) => (
+              <div key={item.label} className="border border-line bg-paper p-5">
+                <p className="label">{item.label}</p>
+                <p className="font-display mt-2 text-[34px] tabular-nums">
+                  {item.numeric ? <bdi>{item.value}</bdi> : item.value}
+                </p>
+              </div>
+            ))}
           </div>
 
           <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
@@ -427,10 +427,10 @@ export function Progress() {
                 <Field label={t('progress.weightedPullup')} htmlFor="weighted_pullup_max">
                   <Input id="weighted_pullup_max" type="number" min="0" max="150" value={form.weighted_pullup_max} onChange={(event) => update('weighted_pullup_max', event.target.value)} />
                 </Field>
-                <Field label="Weighted dip (kg)" htmlFor="weighted_dip_max">
+                <Field label={t('progress.weightedDip')} htmlFor="weighted_dip_max">
                   <Input id="weighted_dip_max" type="number" min="0" max="200" value={form.weighted_dip_max} onChange={(event) => update('weighted_dip_max', event.target.value)} />
                 </Field>
-                <Field label="Muscle-ups" htmlFor="muscleup_max">
+                <Field label={t('progress.muscleUps')} htmlFor="muscleup_max">
                   <Input id="muscleup_max" type="number" min="0" max="50" value={form.muscleup_max} onChange={(event) => update('muscleup_max', event.target.value)} />
                 </Field>
                 <Field label={t('progress.planche')} htmlFor="planche_level">
@@ -673,13 +673,13 @@ export function OrderDetail() {
   }
 
   return (
-    <AccountShell eyebrow={t('nav.athleteArea')} title="Order details" lead={`${order.id} · ${order.program_title}`}>
+          <AccountShell eyebrow={t('nav.athleteArea')} title={t('orders.title')} lead={`${order.id} · ${order.program_title}`}>
       <div className="grid gap-6 lg:grid-cols-[1.3fr_0.9fr] [&>*]:min-w-0">
         <div className="space-y-5">
           <div className="border border-line bg-paper p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <p className="label">Status</p>
+                <p className="label">{t('common.status')}</p>
                 {statusBadge(order.status, t)}
               </div>
               <p className="text-[12px] text-steel">{formatDate(order.created_at, locale, true)}</p>
@@ -697,14 +697,14 @@ export function OrderDetail() {
             )}
             <dl className="mt-5 divide-y divide-line text-[13px]">
               {[
-                { label: 'Program', value: order.program_title },
-                { label: 'Amount', value: formatDzd(order.amount, locale) },
-                { label: 'Method', value: order.payment_method.toUpperCase() },
-                { label: 'Name', value: order.client_name },
-                { label: 'Email', value: order.client_email },
-                { label: 'Phone', value: order.client_phone },
-                { label: 'Notes', value: order.notes || '—' },
-                ...(order.admin_notes ? [{ label: 'Admin', value: order.admin_notes }] : []),
+                { label: t('common.program'), value: order.program_title },
+                { label: t('admin.amount'), value: formatDzd(order.amount, locale) },
+                { label: t('admin.method'), value: order.payment_method.toUpperCase() },
+                { label: t('common.name'), value: order.client_name },
+                { label: t('common.email'), value: order.client_email },
+                { label: t('common.phone'), value: order.client_phone },
+                { label: t('common.notes'), value: order.notes || '—' },
+                ...(order.admin_notes ? [{ label: t('orders.adminNote'), value: order.admin_notes }] : []),
               ].map((item) => (
                 <div key={item.label} className="flex justify-between gap-6 py-2.5">
                   <dt className="shrink-0 text-steel">{item.label}</dt>
@@ -724,7 +724,7 @@ export function OrderDetail() {
             <p className="mt-2 text-[13px] leading-relaxed text-steel">Upload a photo or a screenshot of the transfer. An admin checks it within one working day.</p>
             <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 border border-dashed border-line-2 bg-bone p-6 text-[13px] hover:border-ink">
               <Upload className="size-4" />
-              {uploading ? t('common.loading') : 'Choose an image of the receipt'}
+              {uploading ? t('common.loading') : t('orders.chooseImage')}
               <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file) }} />
             </label>
             {message ? <p className={`mt-3 text-[12px] ${message.includes('uploaded') ? 'text-moss' : 'text-ember'}`}>{message}</p> : null}
@@ -738,10 +738,10 @@ export function OrderDetail() {
                 <img src={order.receipt_url} alt="Payment receipt" className="max-h-80 w-full object-contain bg-bone" />
               </a>
             ) : (
-              <div className="mt-3 grid h-48 place-items-center border border-dashed border-line-2 bg-bone text-[12px] text-steel">No receipt uploaded yet.</div>
+              <div className="mt-3 grid h-48 place-items-center border border-dashed border-line-2 bg-bone text-[12px] text-steel">{t('admin.noReceipt')}</div>
             )}
             <div className="mt-4 border-t border-line pt-3">
-              <p className="label">Verification steps</p>
+              <p className="label">{t('orders.steps')}</p>
               <ol className="mt-3 space-y-3 text-[12px]">
                 {[
                   { label: 'Order created', done: true },

@@ -85,9 +85,9 @@ export function AdminOverview() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               { label: t('admin.revenue'), value: formatDzd(data.revenue.total, locale), note: `${data.revenue.n} paid orders` },
-              { label: t('admin.pendingOrders'), value: String(data.pending_orders), note: 'Need a receipt check' },
-              { label: t('admin.pendingCoaches'), value: String(data.pending_coaches), note: 'Waiting for approval' },
-              { label: 'Athletes', value: String(data.counts.athletes ?? 0), note: 'Registered accounts' },
+              { label: t('admin.pendingOrders'), value: String(data.pending_orders), note: t('admin.needReceipt') },
+              { label: t('admin.pendingCoaches'), value: String(data.pending_coaches), note: t('admin.waitingApproval') },
+              { label: t('admin.athletes'), value: String(data.counts.athletes ?? 0), note: t('admin.registeredAccounts') },
             ].map((card) => (
               <div key={card.label} className="border border-line bg-paper p-5">
                 <p className="label">{card.label}</p>
@@ -99,10 +99,10 @@ export function AdminOverview() {
 
           <div className="grid gap-4 sm:grid-cols-4">
             {[
-              ['Programs', data.counts.programs],
-              ['Exercises', data.counts.exercises],
-              ['Articles', data.counts.articles],
-              ['Community posts', data.counts.posts],
+              [t('admin.programs'), data.counts.programs],
+              [t('admin.exercises'), data.counts.exercises],
+              [t('admin.articles'), data.counts.articles],
+              [t('admin.posts'), data.counts.posts],
             ].map(([label, value]) => (
               <div key={String(label)} className="flex items-baseline justify-between border border-line bg-paper px-4 py-3">
                 <span className="label">{label}</span>
@@ -186,10 +186,10 @@ export function AdminOrders() {
     <AdminShell title={t('admin.orders')} lead="Compare the receipt with the statement, then unlock or reject. A paid order creates the enrollment automatically.">
       <div className="flex flex-wrap items-center gap-2">
         {[
-          { value: '', label: 'All' },
-          { value: 'pending', label: 'Pending' },
-          { value: 'paid', label: 'Verified' },
-          { value: 'rejected', label: 'Rejected' },
+          { value: '', label: t('common.all') },
+          { value: 'pending', label: t('common.pending') },
+          { value: 'paid', label: t('common.paid') },
+          { value: 'rejected', label: t('common.rejected') },
         ].map((item) => (
           <button key={item.value} type="button" onClick={() => setStatus(item.value)} className={`border px-3 py-1.5 text-[12px] ${status === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink'}`}>
             {item.label}
@@ -212,15 +212,15 @@ export function AdminOrders() {
                   </div>
                   <h2 className="font-display mt-2 text-[26px]">{order.program_title}</h2>
                   <div className="mt-2 grid gap-x-8 gap-y-1 text-[12px] text-steel sm:grid-cols-2">
-                    <p>Client: <span className="text-ink">{order.client_name}</span></p>
-                    <p>Email: <span className="text-ink">{order.client_email}</span></p>
-                    <p>Phone: <span className="text-ink">{order.client_phone}</span></p>
-                    <p>Amount: <span className="text-ink">{formatDzd(order.amount, locale)}</span></p>
-                    <p>Method: <span className="text-ink uppercase">{order.payment_method}</span></p>
+                    <p>{t('common.client')}: <span className="text-ink">{order.client_name}</span></p>
+                    <p>{t('common.email')}: <span className="text-ink">{order.client_email}</span></p>
+                    <p>{t('common.phone')}: <span className="text-ink">{order.client_phone}</span></p>
+                    <p>{t('admin.amount')}: <span className="text-ink">{formatDzd(order.amount, locale)}</span></p>
+                    <p>{t('admin.method')}: <span className="text-ink uppercase">{order.payment_method}</span></p>
                     <p>{order.user_id ? t('admin.account') : t('admin.guest')}</p>
                   </div>
-                  {order.notes ? <p className="mt-3 border-t border-line pt-2 text-[12px] text-steel">Client note: {order.notes}</p> : null}
-                  {order.admin_notes ? <p className="mt-1 text-[12px] text-moss">Admin note: {order.admin_notes}</p> : null}
+                  {order.notes ? <p className="mt-3 border-t border-line pt-2 text-[12px] text-steel">{t('admin.clientNote')}: {order.notes}</p> : null}
+                  {order.admin_notes ? <p className="mt-1 text-[12px] text-moss">{t('orders.adminNote')}: {order.admin_notes}</p> : null}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     <Input placeholder="Admin note (optional)" value={notes[order.id] ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [order.id]: event.target.value }))} className="h-9 max-w-xs text-[12px]" />
                     <Button size="sm" loading={busy === order.id} onClick={() => void update(order.id, 'paid')}>
@@ -230,7 +230,7 @@ export function AdminOrders() {
                       <X className="size-3.5" /> {t('admin.reject')}
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => void update(order.id, 'pending')}>
-                      Reset to pending
+                      {t('admin.resetPending')}
                     </Button>
                   </div>
                 </div>
@@ -241,7 +241,7 @@ export function AdminOrders() {
                       <img src={order.receipt_url} alt={`Receipt for ${order.id}`} className="max-h-56 w-full object-contain" />
                     </a>
                   ) : (
-                    <p className="mt-2 border border-dashed border-line-2 p-6 text-center text-[12px] text-steel">No receipt</p>
+                    <p className="mt-2 border border-dashed border-line-2 p-6 text-center text-[12px] text-steel">{t('admin.noReceipt')}</p>
                   )}
                 </div>
               </article>

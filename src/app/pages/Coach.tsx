@@ -22,7 +22,7 @@ function VerificationBanner({ coach }: { coach: CoachProfile }) {
           </div>
         </div>
         <Link to={`/coaches/${coach.slug}`} className="inline-flex items-center gap-1 text-[12px] font-medium hover:underline">
-          View public profile <ArrowUpRight className="size-3.5" />
+          {t('coach.viewProfile')} <ArrowUpRight className="size-3.5" />
         </Link>
       </div>
     )
@@ -112,7 +112,7 @@ export function CoachApply() {
               ))}
             </Select>
           </Field>
-          <Field label="Role / title" htmlFor="account_type">
+          <Field label={t('coach.roleTitle')} htmlFor="account_type">
             <Input id="account_type" value={form.account_type} onChange={(event) => setForm({ ...form, account_type: event.target.value })} />
           </Field>
           <Field label={t('coaches.experience')} htmlFor="experience" hint="Years, certifications, competition record.">
