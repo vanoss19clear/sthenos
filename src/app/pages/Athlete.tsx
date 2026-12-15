@@ -718,7 +718,7 @@ export function OrderDetail() {
             <p className="label">{t('orders.receipt')}</p>
             {order.receipt_url ? (
               <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-3 block overflow-hidden rounded-xl border border-line">
-                <img src={order.receipt_url} alt="Payment receipt" className="max-h-80 w-full object-contain bg-bone" />
+                <img src={order.receipt_url} alt="Payment receipt" loading="lazy" decoding="async" className="max-h-80 w-full object-contain bg-bone" />
               </a>
             ) : (
               <div className="mt-3 grid h-48 place-items-center rounded-xl border border-dashed border-line-2 bg-bone text-[12px] text-steel">{t('admin.noReceipt')}</div>

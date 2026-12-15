@@ -287,7 +287,7 @@ export function AdminOrders() {
                   <p className="label">{t('orders.receipt')}</p>
                   {order.receipt_url ? (
                     <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-2 block overflow-hidden rounded-xl border border-line bg-bone p-1.5 transition-colors hover:border-ink">
-                      <img src={order.receipt_url} alt={`Receipt for ${order.id}`} className="max-h-56 w-full rounded-lg object-contain" />
+                      <img src={order.receipt_url} alt={`Receipt for ${order.id}`} loading="lazy" decoding="async" className="max-h-56 w-full rounded-lg object-contain" />
                     </a>
                   ) : (
                     <p className="mt-2 rounded-xl border border-dashed border-line-2 p-6 text-center text-[12px] text-steel">{t('admin.noReceipt')}</p>
@@ -321,7 +321,7 @@ export function AdminCoaches() {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex gap-4">
                   <div className="size-16 shrink-0 overflow-hidden rounded-2xl border border-line bg-bone-2">
-                    {coach.image_url ? <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" className="h-full w-full object-cover object-top" /> : null}
+                    {coach.image_url ? <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="h-full w-full object-cover object-top" /> : null}
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">

@@ -53,6 +53,10 @@ export function LiquidGlass({
   const [mode, setMode] = useState<"pending" | "simple" | "opaque">("pending");
 
   useEffect(() => {
+    if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+      setMode('simple')
+      return
+    }
     if (prefersReducedTransparency()) setMode("opaque");
     else if (isSafariLike() || !supportsUrlBackdropFilter()) setMode("simple");
   }, []);

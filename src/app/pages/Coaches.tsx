@@ -256,7 +256,7 @@ export function CoachProfilePage() {
       {/* Full-bleed portrait hero */}
       <section className="relative h-[70svh] min-h-[480px] overflow-hidden bg-midnight">
         {coach.image_url ? (
-          <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover object-top" />
+          <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
         ) : (
           <div className="absolute inset-0 bg-ink" />
         )}

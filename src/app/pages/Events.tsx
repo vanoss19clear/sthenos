@@ -139,7 +139,7 @@ export function EventDetail() {
   return (
     <>
       <div className="relative h-[60svh] min-h-[420px] overflow-hidden bg-midnight">
-        {event.image_url ? <img src={event.image_url} alt={event.title} referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /> : null}
+        {event.image_url ? <img src={event.image_url} alt={event.title} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : null}
         <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/50 to-transparent" />
         <div className="relative flex h-full flex-col justify-end p-6 sm:p-10 lg:p-16">
           <Link to="/events" className="inline-flex items-center gap-1 text-[12px] text-bone/60 hover:text-bone">

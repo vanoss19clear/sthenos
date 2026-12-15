@@ -286,7 +286,6 @@ html[dir='rtl'] .label {
 }
 
 @utility parallax {
-  will-change: transform;
   transition: transform 60ms linear;
 }
 

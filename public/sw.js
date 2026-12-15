@@ -1,5 +1,5 @@
 /* STHENOS service worker */
-const VERSION = 'sthenos-v1'
+const VERSION = 'sthenos-v2'
 const SHELL_CACHE = VERSION + '-shell'
 const ASSET_CACHE = VERSION + '-assets'
 const OFFLINE_URL = '/offline.html'
@@ -99,15 +99,22 @@ async function networkFirst(request, cacheName) {
 }
 
 async function networkFirstNavigation(request) {
+  const url = new URL(request.url)
   const cache = await caches.open(SHELL_CACHE)
+  const privatePath = /^\/(dashboard|today|progress|my-programs|community|orders|coach|admin|checkout)(\/|$)/.test(url.pathname)
   try {
     const controller = new AbortController()
     const timeoutId = setTimeout(() => controller.abort(), 4000)
     const response = await fetch(request, { signal: controller.signal })
     clearTimeout(timeoutId)
-    if (response && response.ok) cache.put(request, response.clone())
+    if (response && response.ok && !privatePath) cache.put(request, response.clone())
     return response
   } catch (e) {
+    if (privatePath) {
+      const fallback = await cache.match(OFFLINE_URL)
+      if (fallback) return fallback
+      return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } })
+    }
     const cached = await cache.match(request)
     if (cached) return cached
     const fallback = await cache.match(OFFLINE_URL)
