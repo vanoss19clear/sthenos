@@ -47,31 +47,33 @@ export function InstallPrompt() {
   }
 
   return (
-    <div className="fixed inset-x-3 bottom-[calc(max(88px,env(safe-area-inset-bottom)+80px))] z-[60] md:bottom-6 md:left-auto md:right-6 md:w-80">
-      <div className="flex items-center gap-3 rounded-2xl border border-line bg-paper p-3 shadow-menu">
-        <img src="/brand/logo-badge-512.png" alt="" aria-hidden width={40} height={40} className="size-10 shrink-0 rounded-lg" />
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-ink">Install STHENOS</p>
-          <p className="text-[11.5px] text-steel">Add to home screen for quick access.</p>
+    <div className="fixed inset-x-3 bottom-[calc(max(96px,env(safe-area-inset-bottom)+88px))] z-[60] md:bottom-6 md:left-auto md:right-6 md:w-80">
+      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-3 shadow-menu">
+        <div className="flex items-center gap-3">
+          <img src="/brand/logo-badge-512.png" alt="" aria-hidden width={40} height={40} className="size-10 shrink-0 rounded-lg" />
+          <p className="flex-1 min-w-0 text-[13px] font-medium text-ink">Install STHENOS</p>
+          <button type="button" onClick={dismiss} aria-label="Dismiss" className="shrink-0 text-steel">
+            <X className="size-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => void install()}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-medium text-bone"
-        >
-          <Download className="size-3.5" /> Install
-        </button>
-        <a
-          href="https://github.com/vanoss19clear/sthenos/releases/download/android-v1/app-release-signed.apk"
-          target="_blank"
-          rel="noopener"
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line px-3 text-[12px] font-medium text-ink transition-colors hover:bg-bone-2"
-        >
-          <Download className="size-3.5" /> {t('common.androidApp')}
-        </a>
-        <button type="button" onClick={dismiss} aria-label="Dismiss" className="shrink-0 text-steel">
-          <X className="size-4" />
-        </button>
+        <p className="text-[11.5px] text-steel">Add to home screen for quick access.</p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void install()}
+            className="inline-flex min-h-9 min-w-[120px] flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-3 text-[12px] font-medium text-bone sm:flex-none sm:min-w-[112px]"
+          >
+            <Download className="size-3.5" /> Install
+          </button>
+          <a
+            href="https://github.com/vanoss19clear/sthenos/releases/download/android-v1/app-release-signed.apk"
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-9 min-w-[120px] flex-1 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-[12px] font-medium text-ink transition-colors hover:bg-bone-2 sm:flex-none sm:min-w-[112px]"
+          >
+            <Download className="size-3.5" /> {t('common.androidApp')}
+          </a>
+        </div>
       </div>
     </div>
   )
