@@ -51,12 +51,12 @@ export function InstallPrompt() {
       <div className="flex flex-col gap-3 rounded-2xl border border-line bg-paper p-3 shadow-menu">
         <div className="flex items-center gap-3">
           <img src="/brand/logo-badge-512.png" alt="" aria-hidden width={40} height={40} className="size-10 shrink-0 rounded-lg" />
-          <p className="flex-1 min-w-0 text-[13px] font-medium text-ink">Install STHENOS</p>
+          <p className="flex-1 min-w-0 text-[13px] font-medium text-ink">{t('install.title')}</p>
           <button type="button" onClick={dismiss} aria-label="Dismiss" className="shrink-0 text-steel">
             <X className="size-4" />
           </button>
         </div>
-        <p className="text-[11.5px] text-steel">Add to home screen for quick access.</p>
+        <p dir="auto" className="text-[11.5px] text-steel">{t('install.description')}</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
