@@ -21,7 +21,7 @@ clean(new URL('../dist', import.meta.url).pathname)
 const bundle = new URL('../dist/sthenos/index.js', import.meta.url)
 try {
   const text = readFileSync(bundle, 'utf8')
-  const cleaned = text.replace(/\n\/\/# sourceMappingURL=.*$/m, '')
+  const cleaned = text.replace(/\/\/# sourceMappingURL=[^\n]*/g, '').replace(/\n{3,}/g, '\n\n')
   writeFileSync(bundle, cleaned)
 } catch {
   // Worker bundle not present; nothing to do.

@@ -71,9 +71,9 @@ export function ProgramDetail() {
 
   return (
     <>
-      <div className="border-b border-line bg-paper pb-10 pt-24 sm:pb-14 sm:pt-32">
+      <div className="border-b border-line bg-midnight pb-10 pt-24 text-bone sm:pb-14 sm:pt-32">
         <Container>
-          <Link to="/programs" className="inline-flex items-center gap-1 text-[12px] text-steel hover:text-ink">
+                        <Link to="/programs" className="inline-flex items-center gap-1 text-[12px] text-bone/60 hover:text-bone">
             <ArrowLeft className="size-3.5 rtl:rotate-180" /> {t('nav.programs')}
           </Link>
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">

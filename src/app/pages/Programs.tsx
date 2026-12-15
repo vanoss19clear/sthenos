@@ -57,7 +57,7 @@ export function Programs() {
 
   return (
     <>
-      <PageHead eyebrow={`01 / ${t('nav.programs')}`} title={t('programs.title')} lead={t('programs.lead')}>
+      <PageHead dark eyebrow={`01 / ${t('nav.programs')}`} title={t('programs.title')} lead={t('programs.lead')}>
         <p className="label">
           {data ? `${data.total} ${t('programs.resultCount')}` : '—'}
         </p>

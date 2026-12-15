@@ -53,7 +53,7 @@ export function ExerciseLibrary() {
 
   return (
     <>
-      <PageHead eyebrow={`02 / ${t('nav.exercises')}`} title={t('exercise.title')} lead={t('exercise.lead')}>
+      <PageHead dark eyebrow={`02 / ${t('nav.exercises')}`} title={t('exercise.title')} lead={t('exercise.lead')}>
         <p className="label">
           {data ? `${data.total} ${t('exercise.count')}` : '—'}
         </p>

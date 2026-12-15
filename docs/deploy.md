@@ -56,10 +56,10 @@ This writes the SPA to `dist/client` and the worker bundle to `dist/sthenos`.
 ## 5. Deploy
 
 ```bash
-wrangler deploy
+wrangler deploy ./dist/sthenos/index.js --assets ./dist/client
 ```
 
-Wrangler bundles the worker, uploads the static assets, and prints the live URL.
+This deploys the already-built worker bundle (so the source map strip in postbuild applies) and uploads the static assets. Wrangler prints the live URL.
 
 ## Environment variables
 

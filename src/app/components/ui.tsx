@@ -103,15 +103,15 @@ export function SectionHead({ eyebrow, title, note, action }: { eyebrow?: string
   )
 }
 
-export function PageHead({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead?: string; children?: ReactNode }) {
+export function PageHead({ eyebrow, title, lead, children, dark = false }: { eyebrow: string; title: string; lead?: string; children?: ReactNode; dark?: boolean }) {
   return (
-    <header className="border-b border-line bg-bone pb-10 pt-28 sm:pb-14 sm:pt-36">
+    <header className={cx('border-b pb-10 pt-28 sm:pb-14 sm:pt-36', dark ? 'border-midnight-line bg-midnight text-bone' : 'border-line bg-bone')}>
       <Container>
-        <p className="label">{eyebrow}</p>
+        <p className={cx('label', dark && 'text-bone/50')}>{eyebrow}</p>
         <div className="mt-5 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div>
             <h1 className="font-display text-balance max-w-3xl text-[clamp(40px,6.4vw,76px)]">{title}</h1>
-            {lead ? <p className="mt-5 max-w-2xl text-pretty text-[15px] leading-relaxed text-steel sm:text-[17px]">{lead}</p> : null}
+            {lead ? <p className={cx('mt-5 max-w-2xl text-pretty text-[15px] leading-relaxed sm:text-[17px]', dark ? 'text-bone/60' : 'text-steel')}>{lead}</p> : null}
           </div>
           {children ? <div className="shrink-0">{children}</div> : null}
         </div>

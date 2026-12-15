@@ -24,7 +24,7 @@ export function Blog() {
 
   return (
     <>
-      <PageHead eyebrow={`05 / ${t('nav.blog')}`} title={t('blog.title')} lead={t('blog.lead')} />
+      <PageHead dark eyebrow={`05 / ${t('nav.blog')}`} title={t('blog.title')} lead={t('blog.lead')} />
       <Container className="py-8 sm:py-12">
         <div className="flex flex-wrap gap-2 border-b border-line pb-6">
           <button type="button" onClick={() => setCategory('')} className={`border px-3 py-1.5 text-[12px] ${!category ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}>

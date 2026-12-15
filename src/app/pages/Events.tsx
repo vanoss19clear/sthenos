@@ -26,7 +26,7 @@ export function Events() {
 
   return (
     <>
-      <PageHead eyebrow={`04 / ${t('nav.events')}`} title={t('events.title')} lead={t('events.lead')} />
+      <PageHead dark eyebrow={`04 / ${t('nav.events')}`} title={t('events.title')} lead={t('events.lead')} />
       <Container className="py-8 sm:py-12">
         <div className="flex flex-wrap gap-2 border-b border-line pb-6">
           <Link to="/events" className={`border px-3 py-1.5 text-[12px] ${!status ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}>

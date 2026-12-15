@@ -53,7 +53,7 @@ export function Coaches() {
 
   return (
     <>
-      <PageHead eyebrow={`03 / ${t('nav.coaches')}`} title={t('coaches.title')} lead={t('coaches.lead')}>
+      <PageHead dark eyebrow={`03 / ${t('nav.coaches')}`} title={t('coaches.title')} lead={t('coaches.lead')}>
         <div className="flex items-center gap-2 border border-line bg-paper px-3 py-2">
           <ShieldCheck className="size-4 text-moss" />
           <span className="text-[12px] text-steel">{t('coaches.verifiedBadge')}</span>
