@@ -51,6 +51,9 @@ jobs:
 
       - name: Build signed APK
         working-directory: android
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: sthenos123
+          BUBBLEWRAP_KEY_PASSWORD: sthenos123
         run: bubblewrap build
 
       - name: Find APK
