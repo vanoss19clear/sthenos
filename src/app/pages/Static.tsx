@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { PaymentSettings, Program } from '../../shared/types'
 import { Badge, Button, Container, Field, Input, LinkButton, PageHead, Select, Textarea } from '../components/ui'
+import { Reveal } from '../components/motion'
 import { api, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -18,32 +19,43 @@ export function About() {
 
   return (
     <>
-      <PageHead eyebrow={`06 / ${t('nav.about')}`} title={t('about.title')} lead="STHENOS started on the outdoor bars of Sétif, where good athletes were training without structure and good coaches had no verified place to be found." />
-      <Container className="py-12 sm:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-20">
-          <div className="prose-sthenos max-w-[680px]">
-            <p>
-              The name comes from the Greek word for strength. Not size. Not aesthetics. Strength you can use: a pull-up you own, a handstand you can hold, a planche you built without hurting your elbows.
-            </p>
-            <p>
-              We built STHENOS for athletes in Algeria and the wider Arabic- and French-speaking market. That fact shapes the product. Prices are in dinar. Payment runs on CCP, BaridiMob and Chargily because that is how people actually pay here. The interface works in English, French and Arabic, with a real right-to-left layout, not a translated afterthought.
-            </p>
-            <h2>What we will not do</h2>
-            <p>
-              We will not sell you a shortcut. There is no 30-day planche. We will not use hype language, fake transformations or a supplement shop. Every program states its level, its prerequisites and its test day. Every coach is checked by hand before a badge appears.
-            </p>
-            <h2>How the training is built</h2>
-            <p>
-              Programs are written as blocks of four to six weeks. Each block has a clear focus, two to four sessions a week and a standard for moving on. The exercise library holds the technique: cues, mistakes, progressions and regressions. When a program says “advanced tuck front lever”, the library explains exactly what that means.
-            </p>
-            <h2>{t('about.whereTrain')}</h2>
-            <p>
-              Sétif is home. Moussaab Mehri, known online as Adam_sw19, coaches from here. Events run in Sétif, Algiers and Oran, and coaches on the platform work across Algeria. If you organise an event or run a gym and want to host a STHENOS workshop, write to us.
-            </p>
-            <h2>Who this is for</h2>
-            <p>
-              Beginners chasing a first pull-up. Intermediates chasing a handstand, a muscle-up or a heavier weighted pull-up. Advanced athletes chasing statics. Coaches who want a verified profile and serious clients. If you train, you belong here.
-            </p>
+      <section className="border-b border-line bg-midnight pb-16 pt-28 text-bone sm:pb-24 sm:pt-36">
+        <Container>
+          <p className="label text-bone/50">06 / {t('nav.about')}</p>
+          <h1 className="font-display mt-6 max-w-4xl text-[clamp(44px,8vw,96px)] leading-[0.9]">
+            Strength you can use. Built in Sétif, for the people who train.
+          </h1>
+          <p className="mt-8 max-w-2xl text-[17px] leading-relaxed text-bone/65">
+            STHENOS started on the outdoor bars of Sétif, where good athletes were training without structure and good coaches had no verified place to be found.
+          </p>
+        </Container>
+      </section>
+
+      <Container className="py-16 sm:py-24">
+        <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
+          <div className="space-y-8 text-[17px] leading-[1.8] text-ink/85">
+            <Reveal>
+              <p>
+                The name comes from the Greek word for strength. Not size. Not aesthetics. Strength you can use: a pull-up you own, a handstand you can hold, a planche you built without hurting your elbows.
+              </p>
+            </Reveal>
+            <Reveal>
+              <p>
+                We built STHENOS for athletes in Algeria and the wider Arabic- and French-speaking market. That fact shapes the product. Prices are in dinar. Payment runs on CCP, BaridiMob and Chargily because that is how people actually pay here. The interface works in English, French and Arabic, with a real right-to-left layout, not a translated afterthought.
+              </p>
+            </Reveal>
+            <Reveal>
+              <h2 className="font-display mt-4 text-[clamp(26px,3vw,36px)]">What we will not do</h2>
+              <p className="mt-4">
+                We will not sell you a shortcut. There is no 30-day planche. We will not use hype language, fake transformations or a supplement shop. Every program states its level, its prerequisites and its test day. Every coach is checked by hand before a badge appears.
+              </p>
+            </Reveal>
+            <Reveal>
+              <h2 className="font-display mt-4 text-[clamp(26px,3vw,36px)]">How the training is built</h2>
+              <p className="mt-4">
+                Programs are written as blocks of four to six weeks. Each block has a clear focus, two to four sessions a week and a standard for moving on. The exercise library holds the technique: cues, mistakes, progressions and regressions. When a program says “advanced tuck front lever”, the library explains exactly what that means.
+              </p>
+            </Reveal>
           </div>
           <aside className="space-y-5">
             <div className="border border-line bg-paper p-6">
@@ -70,15 +82,49 @@ export function About() {
                 hello@sthenos.dz <ArrowUpRight className="size-3.5" />
               </a>
             </div>
-            <div className="border border-line bg-paper p-6">
-              <p className="label">Team</p>
-              <p className="mt-3 text-[13px] leading-relaxed text-steel">Programs by head coach Moussaab Mehri (Adam_sw19) in Sétif. The directory also lists Lina Haddad in Oran and Karim Belkacem in Constantine.</p>
-              <Link to="/coaches" className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium hover:text-ember">
-                Meet the coaches <ArrowUpRight className="size-3.5" />
-              </Link>
-            </div>
           </aside>
         </div>
+
+        {/* Full-bleed image band */}
+        <Reveal>
+          <div className="mt-20 overflow-hidden border border-line">
+            <img src="/images/sthenos/hero.jpg" alt="Calisthenics training in Sétif" loading="lazy" className="aspect-[21/9] w-full object-cover" />
+          </div>
+        </Reveal>
+
+        {/* Numbers row */}
+        <Reveal>
+          <div className="mt-20 grid grid-cols-2 gap-8 border-t border-line pt-12 sm:grid-cols-4">
+            {[
+              { value: '12', label: 'Programs' },
+              { value: '50', label: 'Exercises' },
+              { value: '3', label: 'Verified coaches' },
+              { value: '6', label: 'Articles' },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <p className="font-display text-[clamp(48px,7vw,80px)] leading-none tabular-nums">{stat.value}</p>
+                <p className="label mt-3">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+
+        <Reveal>
+          <div className="mt-20 grid gap-12 lg:grid-cols-2">
+            <div>
+              <h2 className="font-display text-[clamp(26px,3vw,36px)]">{t('about.whereTrain')}</h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-steel">
+                Sétif is home. Moussaab Mehri, known online as Adam_sw19, coaches from here. Events run in Sétif, Algiers and Oran, and coaches on the platform work across Algeria. If you organise an event or run a gym and want to host a STHENOS workshop, write to us.
+              </p>
+            </div>
+            <div>
+              <h2 className="font-display text-[clamp(26px,3vw,36px)]">Who this is for</h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-steel">
+                Beginners chasing a first pull-up. Intermediates chasing a handstand, a muscle-up or a heavier weighted pull-up. Advanced athletes chasing statics. Coaches who want a verified profile and serious clients. If you train, you belong here.
+              </p>
+            </div>
+          </div>
+        </Reveal>
       </Container>
     </>
   )
@@ -99,59 +145,83 @@ export function Pricing() {
 
   return (
     <>
-      <PageHead eyebrow={`07 / ${t('nav.pricing')}`} title={t('pricing.title')} lead={t('pricing.lead')} />
+      <PageHead dark eyebrow={`07 / ${t('nav.pricing')}`} title={t('pricing.title')} lead={t('pricing.lead')} />
       <Container className="py-12 sm:py-16">
+        {/* Three large columns */}
         <div className="grid gap-5 lg:grid-cols-3">
-          <div className="border border-line bg-paper p-6">
+          <div className="border border-line bg-paper p-8">
             <p className="label">{t('pricing.freePlan')}</p>
-            <p className="font-display mt-3 text-[38px] tabular-nums">0 DZD</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-steel">{t('pricing.freeBody')}</p>
-            <ul className="mt-5 space-y-2 text-[13px]">
+            <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">0 <span className="text-[24px] text-steel">DZD</span></p>
+            <p className="mt-4 text-[14px] leading-relaxed text-steel">{t('pricing.freeBody')}</p>
+            <ul className="mt-6 space-y-2 text-[13px]">
               {[t('pricing.f1'), t('pricing.f2'), t('pricing.f3'), t('pricing.f4')].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 text-ember" /> {item}
                 </li>
               ))}
             </ul>
-            <LinkButton to="/signup" className="mt-6 w-full">
+            <LinkButton to="/signup" className="mt-8 w-full">
               {t('nav.signup')}
             </LinkButton>
           </div>
-          <div className="border border-ink bg-ink p-6 text-bone lg:-mt-3 lg:mb-3">
+          <div className="border border-ink bg-ink p-8 text-bone lg:-mt-4 lg:mb-4">
             <div className="flex items-center justify-between">
               <p className="label text-bone/50">{t('pricing.paidPlan')}</p>
               <Badge tone="premium">{t('pricing.mostAthletes')}</Badge>
             </div>
-            <p className="font-display mt-3 text-[38px] tabular-nums">3,500+ DZD</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-bone/65">{t('pricing.paidBody')}</p>
-            <ul className="mt-5 space-y-2 text-[13px] text-bone/85">
+            <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">3,500<span className="text-[20px] text-bone/50">+</span> <span className="text-[20px] text-bone/50">DZD</span></p>
+            <p className="mt-4 text-[14px] leading-relaxed text-bone/65">{t('pricing.paidBody')}</p>
+            <ul className="mt-6 space-y-2 text-[13px] text-bone/85">
               {[t('pricing.p1'), t('pricing.p2'), t('pricing.p3'), t('pricing.p4')].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 text-ember" /> {item}
                 </li>
               ))}
             </ul>
-            <LinkButton to="/programs" variant="paper" className="mt-6 w-full">
+            <LinkButton to="/programs" variant="paper" className="mt-8 w-full">
               {t('nav.programs')}
             </LinkButton>
           </div>
-          <div className="border border-line bg-paper p-6">
+          <div className="border border-line bg-paper p-8">
             <p className="label">{t('pricing.coachPlan')}</p>
-            <p className="font-display mt-3 text-[38px]">{t('pricing.byCoach')}</p>
-            <p className="mt-2 text-[13px] leading-relaxed text-steel">{t('pricing.coachBody')}</p>
-            <ul className="mt-5 space-y-2 text-[13px]">
+            <p className="font-display mt-4 text-[clamp(36px,5vw,52px)] leading-none">{t('pricing.byCoach')}</p>
+            <p className="mt-4 text-[14px] leading-relaxed text-steel">{t('pricing.coachBody')}</p>
+            <ul className="mt-6 space-y-2 text-[13px]">
               {[t('pricing.c1'), t('pricing.c2'), t('pricing.c3'), t('pricing.c4')].map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 text-ember" /> {item}
                 </li>
               ))}
             </ul>
-            <LinkButton to="/coaches" variant="outline" className="mt-6 w-full">
+            <LinkButton to="/coaches" variant="outline" className="mt-8 w-full">
               {t('nav.coaches')}
             </LinkButton>
           </div>
         </div>
 
+        {/* Founding coach offer — full-width band */}
+        <Reveal>
+          <div className="mt-16 border border-acid bg-midnight p-8 text-bone sm:p-12">
+            <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+              <div>
+                <p className="label text-acid">Founding coach offer</p>
+                <h2 className="font-display mt-3 text-[clamp(32px,5vw,52px)] leading-[0.95]">
+                  First 20 coaches: 6 months free, then Pro.
+                </h2>
+                <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-bone/65">
+                  Apply with your certifications and competition record. Approved coaches get a verified badge and a profile in the directory.
+                </p>
+              </div>
+              <div className="flex lg:justify-end">
+                <LinkButton to="/coach/apply" variant="paper" size="lg">
+                  {t('coach.apply')} <ArrowUpRight className="size-4" />
+                </LinkButton>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Comparison table with hairlines */}
         <div className="mt-16">
           <h2 className="font-display border-b border-line pb-4 text-[30px]">{t('pricing.programPrices')}</h2>
           <div className="mt-2 overflow-x-auto">
@@ -171,7 +241,7 @@ export function Pricing() {
                     <td className="py-3 pe-4 font-medium">{program.title}</td>
                     <td className="py-3 pe-4 text-steel">{program.difficulty}</td>
                     <td className="py-3 pe-4 text-steel">{program.duration}</td>
-                    <td className="py-3 text-end tabular-nums">{formatDzd(program.price, locale)}</td>
+                    <td className="py-3 text-end font-mono tabular-nums">{formatDzd(program.price, locale)}</td>
                     <td className="py-3 text-end">
                       <Link to={`/programs/${program.slug}`} className="text-ember hover:underline">
                         {t('common.view')}
@@ -184,7 +254,7 @@ export function Pricing() {
           </div>
         </div>
 
-        <div className="mt-16 grid gap-6 lg:grid-cols-[1fr_1fr]">
+        <div className="mt-16 grid gap-6 lg:grid-cols-2">
           <div>
             <h2 className="font-display text-[30px]">{t('pricing.paymentMethods')}</h2>
             <div className="mt-5 space-y-3">
@@ -247,64 +317,59 @@ export function Contact() {
   }
 
   return (
-    <>
-      <PageHead eyebrow={`08 / ${t('nav.contact')}`} title={t('contact.title')} lead={t('contact.lead')} />
-      <Container className="py-12 sm:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
-          <form onSubmit={submit} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t('common.name')} htmlFor="name">
-                <Input id="name" required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} autoComplete="name" />
-              </Field>
-              <Field label={t('common.email')} htmlFor="email">
-                <Input id="email" type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} autoComplete="email" />
-              </Field>
+    <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-[1fr_1.1fr]">
+        <div className="relative hidden overflow-hidden bg-midnight p-12 text-bone lg:flex lg:flex-col lg:justify-between">
+          <div className="grid-lines pointer-events-none absolute inset-0" aria-hidden />
+          <div className="relative">
+            <p className="label text-bone/40">08 / {t('nav.contact')}</p>
+            <h1 className="font-display mt-6 text-[clamp(40px,5vw,64px)] leading-[0.9]">{t('contact.title')}</h1>
+            <p className="mt-4 max-w-md text-[14px] leading-relaxed text-bone/60">{t('contact.lead')}</p>
+            <div className="mt-10 space-y-4 text-[13px] text-bone/70">
+              <p className="flex items-center gap-2"><Mail className="size-4 text-acid" /> hello@sthenos.dz</p>
+              <p className="flex items-center gap-2"><MapPin className="size-4 text-acid" /> Sétif, Algeria</p>
             </div>
-            <Field label={t('contact.subject')} htmlFor="subject">
-              <Select
-                id="subject"
-                value={form.subject}
-                onChange={(event) => setForm({ ...form, subject: event.target.value })}
-              >
-                <option>{t('contact.subjectTraining')}</option>
-                <option>{t('contact.subjectProgram')}</option>
-                <option>{t('contact.subjectCoaching')}</option>
-                <option>{t('contact.subjectEvents')}</option>
-                <option>{t('contact.subjectPayments')}</option>
-              </Select>
-            </Field>
-            <Field label={t('contact.message')} htmlFor="message">
-              <Textarea id="message" required minLength={10} rows={7} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} />
-            </Field>
-            {state.message ? <p role="status" className="flex items-center gap-2 border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss"><Check className="size-4" /> {state.message}</p> : null}
-            {state.error ? <p className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{state.error}</p> : null}
-            <Button type="submit" size="lg" loading={state.sending}>
-              <Send className="size-4" /> {t('common.send')}
-            </Button>
-          </form>
-          <aside className="space-y-5">
-            <div className="border border-line bg-paper p-6">
-              <p className="label">Email</p>
-              <a href="mailto:hello@sthenos.dz" className="mt-2 flex items-center gap-2 text-[15px] font-medium hover:text-ember">
-                <Mail className="size-4" /> hello@sthenos.dz
-              </a>
-              <p className="mt-3 text-[12px] leading-relaxed text-steel">We reply within two working days, in English, French or Arabic.</p>
-            </div>
-            <div className="border border-line bg-paper p-6">
-              <p className="label">{t('about.whereWeAre')}</p>
-              <p className="mt-2 flex items-center gap-2 text-[15px] font-medium">
-                <MapPin className="size-4" /> Sétif, Algeria
-              </p>
-              <p className="mt-3 text-[12px] leading-relaxed text-steel">Coaching directory covers Algeria. Events start in Sétif, then Algiers and Oran.</p>
-            </div>
-            <div className="bg-ink p-6 text-bone">
-              <p className="label text-bone/40">{t('about.support')}</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-bone/75">For an order that is still pending, include the order number in your message. It starts with STH-.</p>
-            </div>
-          </aside>
+          </div>
+          <div className="relative border-t border-bone/15 pt-5">
+            <p className="text-[12px] text-bone/50">We reply within two working days, in English, French or Arabic.</p>
+          </div>
         </div>
-      </Container>
-    </>
+        <div className="flex items-center bg-bone px-5 py-14 sm:px-10 lg:px-16">
+          <div className="mx-auto w-full max-w-md">
+            <Link to="/" className="inline-flex items-center gap-1 text-[12px] text-steel hover:text-ink">
+              <ArrowUpRight className="size-3.5" /> {t('nav.home')}
+            </Link>
+            <h2 className="font-display mt-6 text-[clamp(32px,4vw,44px)]">{t('contact.title')}</h2>
+            <p className="mt-2 text-[14px] text-steel">{t('contact.lead')}</p>
+            <form onSubmit={submit} className="mt-8 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={t('common.name')} htmlFor="name">
+                  <Input id="name" required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} autoComplete="name" />
+                </Field>
+                <Field label={t('common.email')} htmlFor="email">
+                  <Input id="email" type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} autoComplete="email" />
+                </Field>
+              </div>
+              <Field label={t('contact.subject')} htmlFor="subject">
+                <Select id="subject" value={form.subject} onChange={(event) => setForm({ ...form, subject: event.target.value })}>
+                  <option>{t('contact.subjectTraining')}</option>
+                  <option>{t('contact.subjectProgram')}</option>
+                  <option>{t('contact.subjectCoaching')}</option>
+                  <option>{t('contact.subjectEvents')}</option>
+                  <option>{t('contact.subjectPayments')}</option>
+                </Select>
+              </Field>
+              <Field label={t('contact.message')} htmlFor="message">
+                <Textarea id="message" required minLength={10} rows={7} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} />
+              </Field>
+              {state.message ? <p role="status" className="flex items-center gap-2 border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss"><Check className="size-4" /> {state.message}</p> : null}
+              {state.error ? <p className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{state.error}</p> : null}
+              <Button type="submit" size="lg" loading={state.sending} className="w-full">
+                <Send className="size-4" /> {t('common.send')}
+              </Button>
+                         </form>
+          </div>
+        </div>
+      </div>
   )
 }
 
