@@ -42,6 +42,7 @@ export function MobileBottomPill() {
   const [scrubIndex, setScrubIndex] = useState<number | null>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const isScrubbingRef = useRef(false)
+  const skipClickRef = useRef(false)
 
   useEffect(() => {
     setMenuOpen(false)
@@ -128,8 +129,10 @@ export function MobileBottomPill() {
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const idx = indexFromPointer(e.clientX)
     setScrubIndex(null)
-    if (isScrubbingRef.current && idx !== null) {
+    if (idx !== null) {
+      // A tap (no scrub) must activate just like a scrubbed selection.
       handleTabActivate(tabs[idx])
+      skipClickRef.current = true
     }
     isScrubbingRef.current = false
   }
@@ -239,7 +242,7 @@ export function MobileBottomPill() {
                             <Link
                               to="/coach"
                               onClick={() => setMenuOpen(false)}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/80"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/80"
                             >
                               <Shield className="size-3.5 text-acid" />
                               {t('nav.coachArea')}
@@ -249,7 +252,7 @@ export function MobileBottomPill() {
                             <Link
                               to="/admin"
                               onClick={() => setMenuOpen(false)}
-                              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/80"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/80"
                             >
                               {t('nav.admin')}
                             </Link>
@@ -260,7 +263,7 @@ export function MobileBottomPill() {
                               void logout()
                               setMenuOpen(false)
                             }}
-                            className="ms-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/75 hover:text-bone"
+                            className="ms-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/75 hover:text-bone"
                           >
                             <LogOut className="size-3.5" />
                             {t('nav.logout')}
@@ -325,12 +328,18 @@ export function MobileBottomPill() {
                     key={tab.id}
                     type="button"
                     whileTap={reduceMotion ? undefined : { scale: 0.92 }}
-                    onClick={() => handleTabActivate(tab)}
+                    onClick={() => {
+                      if (skipClickRef.current) {
+                        skipClickRef.current = false
+                        return
+                      }
+                      handleTabActivate(tab)
+                    }}
                     aria-current={isActive && tab.id !== 'menu' ? 'page' : undefined}
                     aria-expanded={tab.id === 'menu' ? menuOpen : undefined}
                     aria-label={tab.label}
                     className={cx(
-                      'relative z-10 flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-medium tracking-tight transition-colors',
+                      'relative z-10 flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-medium tracking-tight transition-colors touch-manipulation',
                       isActive ? 'text-ink' : 'text-bone/75 hover:text-bone',
                     )}
                   >
