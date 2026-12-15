@@ -62,6 +62,8 @@ export type Program = {
   price: number
 }
 
+export type ProgramSummary = Program & { total_sessions?: number }
+
 export type Article = {
   id: string
   slug: string

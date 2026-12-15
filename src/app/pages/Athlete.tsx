@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, CheckCircle2, Clock, Flame, Heart, Lock, Send, Trash2, Upload } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { CommunityPost, PaymentOrder, Program, ProgressRecord } from '../../shared/types'
 import { AccountShell } from '../components/AppShell'
@@ -9,6 +9,7 @@ import { VerifyEmail } from '../components/VerifyEmail'
 import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, Stat, Textarea } from '../components/ui'
 import { api, formatDate, formatDzd, relativeDays } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { calculateStreakDays, computeMetricDelta } from '../lib/trainingMath'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
@@ -56,17 +57,7 @@ export function Dashboard() {
     }
   }
 
-  const streak = (() => {
-    if (!data) return 0
-    const set = new Set(data.checkins)
-    let count = 0
-    const cursor = new Date()
-    for (let i = 0; i < 365; i++) {
-      const key = cursor.toISOString().slice(0, 10)
-      if (set.has(key)) { count++; cursor.setDate(cursor.getDate() - 1) } else break
-    }
-    return count
-  })()
+  const streak = data ? calculateStreakDays(data.checkins) : 0
 
   const sessionsWeek = data ? data.checkins.filter((key) => {
     const d = new Date(key)
@@ -74,10 +65,12 @@ export function Dashboard() {
     return now.getTime() - d.getTime() < 7 * 24 * 60 * 60 * 1000
   }).length : 0
 
-  const bestLift = data?.latest_progress?.weighted_pullup_max != null
-    ? `${data.latest_progress.weighted_pullup_max} kg`
+  const weightedPull = progressData?.records ? computeMetricDelta(progressData.records, 'weighted_pullup_max') : { latest: null, delta: null }
+
+  const bestLift = weightedPull.latest != null
+    ? `+${weightedPull.latest} kg`
     : data?.latest_progress?.pullup_max != null
-      ? `${data.latest_progress.pullup_max}`
+      ? `${data.latest_progress.pullup_max} reps`
       : '—'
 
   const estimatedMinutes = data?.next_session
@@ -90,7 +83,7 @@ export function Dashboard() {
       title={`${t('dashboard.welcome')}, ${user?.name.split(' ')[0] ?? ''}`}
       lead={t('dashboard.lead')}
       action={
-        <Button variant={data?.checked_in_today ? 'outline' : 'primary'} onClick={() => void checkIn()} loading={checking} disabled={data?.checked_in_today}>
+        <Button variant={data?.checked_in_today ? 'outline' : 'ember'} onClick={() => void checkIn()} loading={checking} disabled={data?.checked_in_today}>
           <Flame className="size-4" /> {data?.checked_in_today ? t('dashboard.checkedIn') : t('dashboard.checkin')}
         </Button>
       }
@@ -112,28 +105,27 @@ export function Dashboard() {
               startLabel={t('dashboard.startSession')}
             />
           ) : (
-            <section className="border border-ink bg-ink p-6 text-bone">
-              <h2 className="font-display text-[28px] text-bone">{t('dashboard.noPrograms')}</h2>
-              <p className="mt-2 text-[13px] text-bone/60">Start with First Pull-Up or Handstand Basics. Both are free.</p>
-              <Link to="/programs" className="mt-5 inline-flex items-center gap-1 text-[13px] text-bone hover:text-ember">
+            <section className="rounded-2xl border border-midnight-line bg-midnight p-7 text-bone">
+              <h2 className="font-display text-[30px] text-bone">{t('dashboard.noPrograms')}</h2>
+              <p className="mt-2 text-[13.5px] text-bone/65">Start with First Pull-Up or Handstand Basics. Both are free.</p>
+              <Link to="/programs" className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-bone hover:text-ember">
                 {t('dashboard.findProgram')} <ArrowRight className="size-3.5 rtl:rotate-180" />
               </Link>
             </section>
           )}
 
-          <div className="grid grid-cols-3 gap-4 border border-line bg-paper p-5">
+          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-line bg-paper p-6 sm:grid-cols-4">
             <Stat value={String(streak)} label={t('dashboard.streak')} />
             <Stat value={String(sessionsWeek)} label={t('dashboard.sessionsWeek')} />
             <Stat value={bestLift} label={t('dashboard.bestLift')} />
+            <Stat value={data.latest_progress?.planche_level ?? '—'} label="Planche stage" />
           </div>
 
-          <div className="border border-line bg-paper">
-            {progressData?.records && progressData.records.length > 0 ? (
-              <ProgressChart records={progressData.records} />
-            ) : (
-              <div className="p-6 text-center text-[13px] text-steel">{t('chart.empty')}</div>
-            )}
-          </div>
+          {progressData?.records && progressData.records.length > 0 ? (
+            <ProgressChart records={progressData.records} />
+          ) : (
+            <div className="rounded-2xl border border-line bg-paper p-6 text-center text-[13px] text-steel">{t('chart.empty')}</div>
+          )}
 
           {data.enrollments.length > 0 ? (
             <ProgressTrack
@@ -145,7 +137,7 @@ export function Dashboard() {
           ) : null}
 
           {data.recent_orders.length > 0 ? (
-            <Link to={`/orders/${data.recent_orders[0].id}`} className="flex items-center justify-between gap-3 border border-line bg-paper px-5 py-4 text-[13px] hover:border-ink">
+            <Link to={`/orders/${data.recent_orders[0].id}`} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-paper px-5 py-4 text-[13px] transition-colors hover:border-ink">
               <span className="truncate">
                 <span className="text-steel">{t('dashboard.membershipLine')} · </span>
                 <span className="font-medium">{data.recent_orders[0].program_title}</span>
@@ -171,7 +163,7 @@ export function MyPrograms() {
       ) : (
         <div className="space-y-4">
           {data?.programs.map((program) => (
-            <article key={program.id} className="grid gap-4 border border-line bg-paper p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+            <article key={program.id} className="grid gap-4 rounded-2xl border border-line bg-paper p-6 sm:grid-cols-[1fr_auto] sm:items-center">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={program.premium ? 'premium' : 'free'}>{program.premium ? t('common.premium') : t('common.free')}</Badge>
@@ -182,10 +174,10 @@ export function MyPrograms() {
                 </h2>
                 <p className="mt-1 text-[13px] text-steel">{program.subtitle}</p>
                 <div className="mt-4 flex items-center gap-3">
-                  <div className="h-1.5 flex-1 bg-bone-2">
-                    <div className="h-full bg-ember" style={{ width: `${program.progress}%` }} />
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-bone-2">
+                    <div className="h-full rounded-full bg-ember" style={{ width: `${program.progress}%` }} />
                   </div>
-                  <span className="text-[11px] tabular-nums text-steel">{program.progress}%</span>
+                  <span className="text-[11px] font-medium tabular-nums text-steel">{program.progress}%</span>
                 </div>
                 <p className="mt-2 text-[11px] text-steel">
                   {program.completed_sessions} / {program.total_sessions} {t('common.sessions')} · started {formatDate(program.started_at, locale)}
@@ -211,7 +203,45 @@ export function Today() {
   const [finished, setFinished] = useState(false)
   const [currentIdx, setCurrentIdx] = useState(0)
   const [loggedSets, setLoggedSets] = useState(0)
+  const [hydratedKey, setHydratedKey] = useState('')
   useSeo({ title: t('today.title'), description: 'Your next STHENOS training session.' })
+
+  const draftKey = data?.next_session
+    ? `sthenos_session_draft_${data.next_session.program_id ?? data.next_session.program_slug}_${data.next_session.index}`
+    : ''
+
+  useEffect(() => {
+    if (!draftKey || hydratedKey === draftKey) return
+    try {
+      const raw = localStorage.getItem(draftKey)
+      if (raw) {
+        const parsed = JSON.parse(raw) as { currentIdx?: number; loggedSets?: number }
+        if (typeof parsed.currentIdx === 'number') setCurrentIdx(parsed.currentIdx)
+        if (typeof parsed.loggedSets === 'number') setLoggedSets(parsed.loggedSets)
+      }
+    } catch {
+      // ignore storage errors
+    }
+    setHydratedKey(draftKey)
+  }, [draftKey, hydratedKey])
+
+  const saveDraft = (nextIdx: number, nextLogged: number) => {
+    if (!draftKey) return
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ currentIdx: nextIdx, loggedSets: nextLogged }))
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const clearDraft = () => {
+    if (!draftKey) return
+    try {
+      localStorage.removeItem(draftKey)
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const complete = async () => {
     if (!data?.next_session?.program_id) return
@@ -219,6 +249,7 @@ export function Today() {
     setMessage('')
     try {
       await api(`/me/programs/${data.next_session.program_id}/session`, { method: 'POST' })
+      clearDraft()
       setMessage(t('today.done'))
       setFinished(true)
       reload()
@@ -242,20 +273,25 @@ export function Today() {
   }))
   const totalSets = items.reduce((sum, item) => sum + item.sets, 0)
   const progress = totalSets > 0 ? (loggedSets / totalSets) * 100 : 0
-  const current = items[currentIdx]
+  const safeIdx = Math.min(currentIdx, Math.max(0, items.length - 1))
+  const current = items[safeIdx]
   const allExercisesDone = currentIdx >= items.length
+  const priorSets = items.slice(0, safeIdx).reduce((sum, item) => sum + item.sets, 0)
+  const setsDoneInCurrent = Math.max(0, loggedSets - priorSets)
+  const initialSet = current ? Math.min(current.sets, setsDoneInCurrent + 1) : 1
+  const initialDone = current ? setsDoneInCurrent >= current.sets : false
 
   if (finished) {
     return (
       <AccountShell eyebrow={t('nav.athleteArea')} title={t('session.finished')} lead={data.next_session.program_title}>
         <div className="space-y-6">
-          <section className="border border-moss/30 bg-moss/5 p-6">
+          <section className="rounded-2xl border border-moss/30 bg-moss/5 p-6">
             <p className="label text-moss">{t('session.finished')}</p>
             <p className="mt-2 text-[13px] text-steel">{t('session.logged')}: {loggedSets} sets</p>
             {message ? <p className="mt-1 text-[12px] text-moss">{message}</p> : null}
           </section>
-          <div className="h-2 w-full bg-bone-2">
-            <div className="h-full bg-moss" style={{ width: '100%' }} />
+          <div className="h-2 w-full overflow-hidden rounded-full bg-bone-2">
+            <div className="h-full rounded-full bg-moss" style={{ width: '100%' }} />
           </div>
           <Link to="/dashboard" className="inline-flex items-center gap-1 text-[13px] font-medium hover:text-ember">
             {t('session.nextSession')} <ArrowUpRight className="size-3.5" />
@@ -271,29 +307,37 @@ export function Today() {
         <div>
           <div className="flex items-center justify-between gap-3">
             <p className="label">{t('session.progress')}</p>
-            <span className="text-[11px] tabular-nums text-steel">{loggedSets} / {totalSets}</span>
+            <span className="text-[11px] font-medium tabular-nums text-steel">{loggedSets} / {totalSets}</span>
           </div>
-          <div className="mt-2 h-2 w-full bg-bone-2">
-            <div className="h-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${progress}%` }} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} />
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-bone-2">
+            <div className="h-full rounded-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${progress}%` }} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} />
           </div>
         </div>
 
-        <div className="border border-line bg-paper p-6">
+        <div className="rounded-2xl border border-line bg-paper p-6">
           <p className="label">{data.next_session.program_title} · {data.next_session.weeks}</p>
           {current && !allExercisesDone ? (
             <SetLogger
-              key={currentIdx}
+              key={`${safeIdx}-${hydratedKey}`}
               exercise={current.exercise}
               sets={current.sets}
               reps={current.reps}
               rest={current.rest}
               notes={current.notes}
-              onSetLogged={() => setLoggedSets((value) => value + 1)}
+              initialSet={initialSet}
+              initialDone={initialDone}
+              onSetLogged={() => {
+                const nextLogged = loggedSets + 1
+                setLoggedSets(nextLogged)
+                saveDraft(safeIdx, nextLogged)
+              }}
               onExerciseComplete={() => {
-                if (currentIdx + 1 >= items.length) {
+                if (safeIdx + 1 >= items.length) {
                   void complete()
                 } else {
-                  setCurrentIdx((value) => value + 1)
+                  const nextIdx = safeIdx + 1
+                  setCurrentIdx(nextIdx)
+                  saveDraft(nextIdx, loggedSets)
                 }
               }}
               allDone={false}
@@ -348,7 +392,7 @@ export function Progress() {
           <ProgressChart records={data?.records ?? []} />
 
           <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
-            <form onSubmit={submit} className="min-w-0 border border-line bg-paper p-5">
+            <form onSubmit={submit} className="min-w-0 rounded-2xl border border-line bg-paper p-6">
               <h2 className="font-display text-[26px]">{t('progress.add')}</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <Field label={t('common.date')} htmlFor="record_date">
@@ -397,7 +441,7 @@ export function Progress() {
               </div>
             </form>
 
-            <div className="min-w-0 border border-line bg-paper">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-paper">
               <div className="flex items-center justify-between border-b border-line p-5">
                 <h2 className="font-display text-[26px]">{t('progress.records')}</h2>
                 <span className="label">{data?.records.length ?? 0}</span>
@@ -483,7 +527,7 @@ export function Community() {
   return (
     <AccountShell eyebrow={t('nav.athleteArea')} title={t('community.title')} lead={t('community.lead')}>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr] [&>*]:min-w-0">
-        <form onSubmit={post} className="h-fit border border-line bg-paper p-5 lg:sticky lg:top-24">
+        <form onSubmit={post} className="h-fit rounded-2xl border border-line bg-paper p-6 lg:sticky lg:top-24">
           <h2 className="font-display text-[26px]">{t('community.newPost')}</h2>
           <Field label="Type" htmlFor="post_type" className="mt-4">
             <Select id="post_type" value={composer.post_type} onChange={(event) => setComposer((current) => ({ ...current, post_type: event.target.value }))}>
@@ -509,7 +553,7 @@ export function Community() {
           ) : (
             <ul className="space-y-4">
               {data?.posts.map((item) => (
-                <li key={item.id} className="border border-line bg-paper p-5">
+                <li key={item.id} className="rounded-2xl border border-line bg-paper p-6">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-[14px] font-medium">{item.author_name}</p>
@@ -553,7 +597,7 @@ export function Orders() {
       ) : (
         <div className="space-y-3">
           {data?.orders.map((order) => (
-            <Link key={order.id} to={`/orders/${order.id}`} className="card-hover flex flex-wrap items-center justify-between gap-4 border border-line bg-paper p-5">
+            <Link key={order.id} to={`/orders/${order.id}`} className="card-hover flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-paper p-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="label">{order.id}</span>
@@ -615,7 +659,7 @@ export function OrderDetail() {
           <AccountShell eyebrow={t('nav.athleteArea')} title={t('orders.title')} lead={`${order.id} · ${order.program_title}`}>
       <div className="grid gap-6 lg:grid-cols-[1.3fr_0.9fr] [&>*]:min-w-0">
         <div className="space-y-5">
-          <div className="border border-line bg-paper p-5">
+          <div className="rounded-2xl border border-line bg-paper p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <p className="label">{t('common.status')}</p>
@@ -624,15 +668,15 @@ export function OrderDetail() {
               <p className="text-[12px] text-steel">{formatDate(order.created_at, locale, true)}</p>
             </div>
             {order.status === 'paid' ? (
-              <p className="mt-4 flex items-center gap-2 border border-moss/25 bg-moss/5 p-3 text-[13px] text-moss">
+              <p className="mt-4 flex items-center gap-2 rounded-xl border border-moss/25 bg-moss/5 p-3 text-[13px] text-moss">
                 <CheckCircle2 className="size-4" /> {t('orders.verifiedNote')}
               </p>
             ) : order.status === 'pending' ? (
-              <p className="mt-4 flex items-center gap-2 border border-[#b98a2c]/30 bg-[#b98a2c]/5 p-3 text-[13px] text-[#8a6416]">
+              <p className="mt-4 flex items-center gap-2 rounded-xl border border-[#b98a2c]/30 bg-[#b98a2c]/5 p-3 text-[13px] text-[#8a6416]">
                 <Clock className="size-4" /> {t('orders.awaiting')} — admin checks it within one working day.
               </p>
             ) : (
-              <p className="mt-4 border border-ember/25 bg-ember/5 p-3 text-[13px] text-ember">This order was not approved. Contact support with the order number.</p>
+              <p className="mt-4 rounded-xl border border-ember/25 bg-ember/5 p-3 text-[13px] text-ember">This order was not approved. Contact support with the order number.</p>
             )}
             <dl className="mt-5 divide-y divide-line text-[13px]">
               {[
@@ -658,10 +702,10 @@ export function OrderDetail() {
             ) : null}
           </div>
 
-          <div className="border border-line bg-paper p-5">
+          <div className="rounded-2xl border border-line bg-paper p-6">
             <p className="label">{t('orders.uploadReceipt')}</p>
             <p className="mt-2 text-[13px] leading-relaxed text-steel">Upload a photo or a screenshot of the transfer. An admin checks it within one working day.</p>
-            <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 border border-dashed border-line-2 bg-bone p-6 text-[13px] hover:border-ink">
+            <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line-2 bg-bone p-6 text-[13px] hover:border-ink">
               <Upload className="size-4" />
               {uploading ? t('common.loading') : t('orders.chooseImage')}
               <input type="file" accept="image/*" className="sr-only" disabled={uploading} onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file) }} />
@@ -670,14 +714,14 @@ export function OrderDetail() {
           </div>
         </div>
         <aside>
-          <div className="border border-line bg-paper p-5">
+          <div className="rounded-2xl border border-line bg-paper p-6">
             <p className="label">{t('orders.receipt')}</p>
             {order.receipt_url ? (
-              <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-3 block border border-line">
+              <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-3 block overflow-hidden rounded-xl border border-line">
                 <img src={order.receipt_url} alt="Payment receipt" className="max-h-80 w-full object-contain bg-bone" />
               </a>
             ) : (
-              <div className="mt-3 grid h-48 place-items-center border border-dashed border-line-2 bg-bone text-[12px] text-steel">{t('admin.noReceipt')}</div>
+              <div className="mt-3 grid h-48 place-items-center rounded-xl border border-dashed border-line-2 bg-bone text-[12px] text-steel">{t('admin.noReceipt')}</div>
             )}
             <div className="mt-4 border-t border-line pt-3">
               <p className="label">{t('orders.steps')}</p>
@@ -689,7 +733,7 @@ export function OrderDetail() {
                   { label: 'Program unlocked', done: order.status === 'paid' },
                 ].map((step, index) => (
                   <li key={step.label} className="flex items-center gap-2">
-                    <span className={`grid size-5 shrink-0 place-items-center border text-[10px] ${step.done ? 'border-moss bg-moss text-white' : 'border-line text-faint'}`}>{step.done ? '✓' : index + 1}</span>
+                    <span className={`grid size-5 shrink-0 place-items-center rounded-full border text-[10px] ${step.done ? 'border-moss bg-moss text-white' : 'border-line text-faint'}`}>{step.done ? '✓' : index + 1}</span>
                     <span className={step.done ? 'text-ink' : 'text-steel'}>{step.label}</span>
                   </li>
                 ))}

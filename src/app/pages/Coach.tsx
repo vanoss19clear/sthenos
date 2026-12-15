@@ -13,7 +13,7 @@ function VerificationBanner({ coach }: { coach: CoachProfile }) {
   const { t } = useI18n()
   if (coach.verified === 'approved') {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-moss/30 bg-moss/5 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-moss/30 bg-moss/5 p-5">
         <div className="flex items-center gap-3">
           <ShieldCheck className="size-5 text-moss" />
           <div>
@@ -29,7 +29,7 @@ function VerificationBanner({ coach }: { coach: CoachProfile }) {
   }
   if (coach.verified === 'pending') {
     return (
-      <div className="flex items-center gap-3 border border-[#b98a2c]/30 bg-[#b98a2c]/5 p-4">
+      <div className="flex items-center gap-3 rounded-2xl border border-[#b98a2c]/30 bg-[#b98a2c]/5 p-5">
         <Clock className="size-5 text-[#8a6416]" />
         <div>
           <p className="text-[13px] font-medium text-[#8a6416]">{t('coach.pendingNote')}</p>
@@ -39,11 +39,11 @@ function VerificationBanner({ coach }: { coach: CoachProfile }) {
     )
   }
   return (
-    <div className="flex items-center gap-3 border border-ember/30 bg-ember/5 p-4">
+    <div className="flex items-center gap-3 rounded-2xl border border-ember/30 bg-ember/5 p-5">
       <X className="size-5 text-ember" />
       <div>
         <p className="text-[13px] font-medium text-ember">{t('coach.rejectedNote')}</p>
-                  <p className="text-[12px] text-steel">{t('coach.rejectedDetail')}</p>
+        <p className="text-[12px] text-steel">{t('coach.rejectedDetail')}</p>
       </div>
     </div>
   )
@@ -240,7 +240,7 @@ export function CoachProfileEditor() {
           {data?.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
           {data?.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
           {coach.verified === 'approved' ? <Badge tone="verified"><ShieldCheck className="size-3" /> {t('common.verified')}</Badge> : <Badge tone="pending">{coach.verified}</Badge>}
-          {coach.verified === 'approved' ? <LinkButton to={`/coaches/${coach.slug}`} variant="outline" size="sm">{t('coach.viewProfile')}</LinkButton> : null}
+          {coach.verified === 'approved' ? <LinkButton to={`/coaches/${coach.slug}`} variant="glass" size="sm">{t('coach.viewProfile')}</LinkButton> : null}
         </div>
       }
     >
@@ -248,10 +248,10 @@ export function CoachProfileEditor() {
         <VerificationBanner coach={coach} />
 
         <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-          <div className="border border-line bg-paper p-5">
+          <div className="rounded-2xl border border-line bg-paper p-6">
             <p className="label">{t('coach.profileCompletion') ?? 'Profile completion'}</p>
-            <div className="mt-3 h-2 w-full bg-bone-2">
-              <div className="h-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${completion}%` }} />
+            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-bone-2">
+              <div className="h-full rounded-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${completion}%` }} />
             </div>
             <p className="mt-2 text-[12px] tabular-nums text-steel">{completion}%</p>
             {missing.length > 0 ? (
@@ -265,24 +265,20 @@ export function CoachProfileEditor() {
             )}
           </div>
 
-          <div className="border border-line bg-paper p-5 lg:sticky lg:top-20">
+          <div className="rounded-2xl border border-line bg-paper p-6 lg:sticky lg:top-20">
             <p className="label">{t('coach.publicCard') ?? 'Public card preview'}</p>
-            <div className="mt-3 border border-line bg-bone p-4">
+            <div className="mt-3 rounded-xl border border-line bg-bone p-4">
               <p className="text-[14px] font-medium">{current.full_name || '—'}</p>
               <p className="text-[11px] text-steel">{current.city} · {current.experience}</p>
               <p className="mt-2 text-[12.5px] text-steel line-clamp-2">{current.bio || '—'}</p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {(current.specialties ?? []).map((specialty) => (
-                  <span key={specialty} className="border border-line bg-paper px-2 py-0.5 text-[10px]">{specialty}</span>
-                ))}
-              </div>
+              <p className="mt-3 text-[11px] text-steel">{(current.specialties ?? []).join(' · ')}</p>
               <p className="mt-3 font-display text-[20px] tabular-nums">{formatDzd(Number(current.hourly_rate ?? 0), locale)}/hr</p>
             </div>
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="border border-line bg-paper p-4">
+          <div className="rounded-2xl border border-line bg-paper p-5">
             <p className="label">{t('coach.rating')}</p>
             <div className="mt-2 flex items-center gap-2">
               <Stars value={coach.rating} />
@@ -290,17 +286,17 @@ export function CoachProfileEditor() {
             </div>
             <p className="mt-1 text-[11px] text-steel">{coach.review_count} reviews</p>
           </div>
-          <div className="border border-line bg-paper p-4">
+          <div className="rounded-2xl border border-line bg-paper p-5">
             <p className="label">{t('coach.hourlyRate')}</p>
             <p className="font-display mt-1 text-[26px] tabular-nums">{formatDzd(coach.hourly_rate, locale)}</p>
           </div>
-          <div className="border border-line bg-paper p-4">
+          <div className="rounded-2xl border border-line bg-paper p-5">
             <p className="label">{t('coach.memberSince')}</p>
             <p className="mt-2 text-[14px]">{formatDate(coach.created_at, locale)}</p>
           </div>
         </div>
 
-        <form onSubmit={save} className="border border-line bg-paper p-5">
+        <form onSubmit={save} className="rounded-2xl border border-line bg-paper p-6">
           <h2 className="font-display text-[22px]">{t('coach.profile')}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label={t('common.name')} htmlFor="coach-name">
@@ -411,7 +407,7 @@ export function CoachReviews() {
     <CoachShell title={t('common.reviews')} lead={t('coach.reviewsLead')}>
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
-          <div className="h-fit border border-line bg-paper p-5">
+          <div className="h-fit rounded-2xl border border-line bg-paper p-6">
             <p className="label">{t('coach.averageRating')}</p>
             <p className="font-display mt-2 text-[56px] leading-none">{data?.rating.toFixed(1) ?? '—'}</p>
             <div className="mt-2"><Stars value={data?.rating ?? 0} size={16} /></div>

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, Mail } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { LiquidGlass } from '../../components/ui/liquid-glass'
 import { Badge, Button, Field, Input, buttonClass } from '../components/ui'
 import { VerifyEmail } from '../components/VerifyEmail'
 import { api } from '../lib/api'
@@ -22,36 +23,50 @@ function GoogleMark() {
 
 function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="pt-16 sm:pt-18">
-      <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="relative hidden overflow-hidden bg-ink p-12 text-bone lg:flex lg:flex-col lg:justify-between">
-          <div className="grid-lines pointer-events-none absolute inset-0" aria-hidden />
+    <div className="pt-14 sm:pt-16">
+      <div className="grid min-h-[calc(100svh-4rem)] lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="relative hidden overflow-hidden bg-midnight p-12 text-bone lg:flex lg:flex-col lg:justify-between">
+          <img
+            src="/images/sthenos/program_muscle_up.jpg"
+            alt="Calisthenics athlete on gymnastic rings"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 size-full object-cover opacity-45"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-midnight via-midnight/75 to-midnight/50" aria-hidden />
+          <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" aria-hidden />
           <div className="relative">
-            <p className="label text-bone/40">STHENOS · Sétif</p>
-            <h2 className="font-display mt-6 max-w-md text-balance text-[clamp(40px,5vw,64px)]">
+            <p className="label text-bone/60">STHENOS · Sétif</p>
+            <h2 className="font-display mt-6 max-w-md text-balance text-[clamp(42px,5vw,68px)] leading-[0.9]">
               Structured training. Measured progress.
             </h2>
-            <ul className="mt-10 space-y-3 text-[13px] text-bone/65">
+            <ul className="mt-10 space-y-3 text-[13.5px] text-bone/80">
               {['Programs from first pull-up to full planche', 'Progress records and charts that read your data', 'Verified coaches in Sétif, Algiers and Oran', 'Local payment: CCP, BaridiMob, Chargily'].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-3.5 text-ember" /> {item}
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 size-4 shrink-0 text-ember" /> {item}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="relative border-t border-bone/15 pt-5">
-            <blockquote className="text-[13px] leading-relaxed text-bone/55">
+          <LiquidGlass
+            radius={18}
+            scale={32}
+            aberration={4}
+            frost={0.5}
+            tint={0.12}
+            className="relative border border-white/15 bg-midnight/60 p-5"
+          >
+            <blockquote className="text-[13.5px] leading-relaxed text-bone/85">
               “No hype. No shortcuts. Just the next clean rep.”
             </blockquote>
-            <p className="mt-3 label text-bone/35">Moussaab Mehri (Adam_sw19), head coach</p>
-          </div>
+            <p className="mt-2.5 label text-bone/50">Moussaab Mehri (Adam_sw19), head coach</p>
+          </LiquidGlass>
         </div>
-        <div className="flex items-center bg-bone px-5 py-14 sm:px-10 lg:px-16">
+        <div className="flex items-center bg-bone px-5 py-12 sm:px-10 lg:px-16">
           <div className="mx-auto w-full max-w-md">
-            <Link to="/" className="inline-flex items-center gap-1 text-[12px] text-steel hover:text-ink">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-steel hover:text-ink">
               <ArrowLeft className="size-3.5 rtl:rotate-180" /> Back to site
             </Link>
-            <h1 className="font-display mt-6 text-[clamp(32px,4vw,44px)]">{title}</h1>
+            <h1 className="font-display mt-6 text-[clamp(36px,4.2vw,48px)] leading-[0.94]">{title}</h1>
             <p className="mt-2 text-[14px] text-steel">{subtitle}</p>
             <div className="mt-8">{children}</div>
             {footer ? <div className="mt-6 text-[13px] text-steel">{footer}</div> : null}
@@ -95,6 +110,19 @@ export function Login() {
     try {
       await login(form.email, form.password)
       navigate(next, { replace: true })
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not log in.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const quickLogin = async (email: string, password: string, target: string) => {
+    setError('')
+    setLoading(true)
+    try {
+      await login(email, password)
+      navigate(target, { replace: true })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not log in.')
     } finally {
@@ -168,7 +196,7 @@ export function Login() {
               {t('auth.emailCode')}
             </button>
           </div>
-          {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+          {error ? <p role="alert" className="rounded-xl border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
           <Button type="submit" size="lg" className="w-full" loading={loading}>
             {t('nav.login')} <ArrowRight className="size-4 rtl:rotate-180" />
           </Button>
@@ -177,7 +205,7 @@ export function Login() {
         <div className="space-y-4">
           {codeInfo ? (
             <form onSubmit={verifyCode} className="space-y-4">
-              <p role="status" className="border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss">{codeInfo.message}</p>
+              <p role="status" className="rounded-xl border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss">{codeInfo.message}</p>
               {codeInfo.devCode ? (
                 <p className="font-mono text-[13px]">
                   {t('auth.codeDev')} <bdi>{codeInfo.devCode}</bdi>
@@ -195,7 +223,7 @@ export function Login() {
                   className="font-mono tracking-[0.3em]"
                 />
               </Field>
-              {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+              {error ? <p role="alert" className="rounded-xl border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
               <Button type="submit" size="lg" className="w-full" loading={loading} disabled={code.length !== 6}>
                 {t('auth.codeVerify')} <ArrowRight className="size-4 rtl:rotate-180" />
               </Button>
@@ -206,7 +234,7 @@ export function Login() {
               <Field label={t('common.email')} htmlFor="code-email">
                 <Input id="code-email" type="email" autoComplete="email" required value={codeEmail} onChange={(event) => setCodeEmail(event.target.value)} />
               </Field>
-              {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+              {error ? <p role="alert" className="rounded-xl border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
               <Button type="submit" size="lg" className="w-full" loading={loading}>
                 <Mail className="size-4" /> {t('auth.codeSend')}
               </Button>
@@ -229,19 +257,36 @@ export function Login() {
         </div>
       ) : null}
 
-      <div className="mt-8 border border-line bg-paper p-4">
-        <p className="label">Test accounts</p>
-        <dl className="mt-2 space-y-1.5 text-[12px]">
+      <div className="mt-8 rounded-2xl border border-line bg-paper p-5">
+        <p className="label">Quick demo access</p>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {[
+            { role: 'Athlete', email: 'athlete@sthenos.dz', pass: 'Athlete2026', target: '/dashboard' },
+            { role: 'Coach', email: 'coach@sthenos.dz', pass: 'Coach2026', target: '/coach' },
+            { role: 'Admin', email: 'admin@sthenos.dz', pass: 'SthenosAdmin2026', target: '/admin' },
+          ].map((demo) => (
+            <button
+              key={demo.role}
+              type="button"
+              disabled={loading}
+              onClick={() => void quickLogin(demo.email, demo.pass, demo.target)}
+              className="min-h-[40px] rounded-full border border-line bg-bone px-3 text-[12px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bone"
+            >
+              {demo.role}
+            </button>
+          ))}
+        </div>
+        <dl className="mt-4 space-y-1 border-t border-line pt-3 text-[11.5px] text-steel">
           <div className="flex justify-between gap-3">
-            <dt className="text-steel">Athlete</dt>
+            <dt>Athlete</dt>
             <dd className="font-mono">athlete@sthenos.dz / Athlete2026</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-steel">Coach</dt>
+            <dt>Coach</dt>
             <dd className="font-mono">coach@sthenos.dz / Coach2026</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-steel">Admin</dt>
+            <dt>Admin</dt>
             <dd className="font-mono">admin@sthenos.dz / SthenosAdmin2026</dd>
           </div>
         </dl>
@@ -314,7 +359,7 @@ export function Signup() {
         <Field label={t('common.password')} htmlFor="password" hint={t('auth.passwordHint')}>
           <Input id="password" type="password" autoComplete="new-password" minLength={8} required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
         </Field>
-        {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+        {error ? <p role="alert" className="rounded-xl border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
         <Button type="submit" size="lg" className="w-full" loading={loading}>
           {t('nav.signup')} <ArrowRight className="size-4 rtl:rotate-180" />
         </Button>
@@ -359,7 +404,7 @@ export function ForgotPassword() {
   return (
     <AuthShell title={t('auth.forgotTitle')} subtitle="Enter the email on your account." footer={<Link to="/login" className="font-medium text-ink underline">{t('nav.login')}</Link>}>
       {result ? (
-        <div className="space-y-3 border border-line bg-paper p-5 text-[13px]">
+        <div className="space-y-3 rounded-2xl border border-line bg-paper p-5 text-[13px]">
           <p className="flex items-center gap-2 font-medium">
             <Check className="size-4 text-moss" /> {t('auth.resetSent')}
           </p>
@@ -378,7 +423,7 @@ export function ForgotPassword() {
           <Field label={t('common.email')} htmlFor="email">
             <Input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
           </Field>
-          {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+          {error ? <p role="alert" className="rounded-xl border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
           <Button type="submit" className="w-full" loading={loading}>
             {t('common.send')}
           </Button>
@@ -417,14 +462,14 @@ export function ResetPassword() {
   return (
     <AuthShell title={t('auth.newPasswordTitle')} subtitle="The new password must be at least 8 characters.">
       {!token ? (
-        <div className="border border-ember/30 bg-ember/5 p-4 text-[13px] text-ember">
+        <div className="rounded-xl border border-ember/30 bg-ember/5 p-4 text-[13px] text-ember">
           This link has no token.{' '}
           <Link to="/forgot-password" className="underline">
             Request a new one.
           </Link>
         </div>
       ) : done ? (
-        <div className="flex items-center gap-2 border border-moss/30 bg-moss/5 p-4 text-[13px] text-moss">
+        <div className="flex items-center gap-2 rounded-xl border border-moss/30 bg-moss/5 p-4 text-[13px] text-moss">
           <Check className="size-4" /> Password changed. Redirecting to log in.
         </div>
       ) : (
@@ -432,7 +477,7 @@ export function ResetPassword() {
           <Field label={t('common.password')} htmlFor="password" hint={t('auth.passwordHint')}>
             <Input id="password" type="password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" />
           </Field>
-          {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+          {error ? <p role="alert" className="rounded-xl border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
           <Button type="submit" className="w-full" loading={loading}>
             {t('common.save')}
           </Button>

@@ -52,20 +52,20 @@ export function NotificationsBell() {
       <button
         type="button"
         onClick={openPanel}
-        className="relative grid size-9 place-items-center border border-line bg-paper text-ink hover:border-line-2"
+        className="relative grid size-9 place-items-center rounded-full border border-line bg-paper text-ink transition-colors hover:border-ink"
         aria-label={t('notifications.open')}
         aria-expanded={open}
         aria-haspopup="menu"
       >
         <Bell className="size-4" />
         {unread > 0 ? (
-          <span className="absolute -end-1.5 -top-1.5 grid min-w-4 place-items-center rounded-full bg-ember px-1 text-[10px] font-semibold leading-4 text-white">
+          <span className="absolute -end-1 -top-1 grid min-w-4 place-items-center rounded-full bg-ember px-1 text-[10px] font-semibold leading-4 text-white">
             {unread > 9 ? '9+' : unread}
           </span>
         ) : null}
       </button>
       {open ? (
-        <div className="absolute end-0 z-50 mt-2 w-[min(22rem,calc(100vw-2.5rem))] border border-line bg-paper shadow-menu animate-sheet" role="menu">
+        <div className="absolute end-0 z-50 mt-2 w-[min(22rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-line bg-paper shadow-menu animate-sheet" role="menu">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="label">{t('notifications.title')}</p>
             {unread > 0 ? (

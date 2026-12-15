@@ -26,14 +26,14 @@ export function Events() {
 
   return (
     <>
-      <PageHead dark eyebrow={`04 / ${t('nav.events')}`} title={t('events.title')} lead={t('events.lead')} />
+      <PageHead dark eyebrow={t('nav.events')} title={t('events.title')} lead={t('events.lead')} />
       <Container className="py-8 sm:py-12">
         <div className="flex flex-wrap gap-2 border-b border-line pb-6">
-          <Link to="/events" className={`border px-3 py-1.5 text-[12px] ${!status ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}>
+          <Link to="/events" className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${!status ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
             {t('common.all')}
           </Link>
           {statuses.map((item) => (
-            <Link key={item} to={`/events?status=${item}`} className={`border px-3 py-1.5 text-[12px] ${status === item ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}>
+            <Link key={item} to={`/events?status=${item}`} className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${status === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
               {t(item === 'upcoming' ? 'common.upcoming' : 'common.completed')}
             </Link>
           ))}
@@ -47,7 +47,7 @@ export function Events() {
           <>
             {featured ? (
               <Reveal>
-                <Link to={`/events/${featured.slug}`} className="group mt-10 grid gap-6 border border-line bg-paper lg:grid-cols-[220px_1fr]">
+                <Link to={`/events/${featured.slug}`} className="card-hover group mt-10 grid overflow-hidden rounded-2xl border border-line bg-paper lg:grid-cols-[220px_1fr]">
                   <div className="flex flex-col items-center justify-center border-b border-line bg-ink p-8 text-bone lg:border-b-0 lg:border-e">
                     <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-bone/50">
                       {new Intl.DateTimeFormat(locale === 'ar' ? 'ar-DZ' : locale === 'fr' ? 'fr-FR' : 'en-GB', { month: 'short' }).format(new Date(featured.event_date))}
@@ -139,7 +139,7 @@ export function EventDetail() {
   return (
     <>
       <div className="relative h-[60svh] min-h-[420px] overflow-hidden bg-midnight">
-        {event.image_url ? <img src={event.image_url} alt={event.title} className="absolute inset-0 h-full w-full object-cover" /> : null}
+        {event.image_url ? <img src={event.image_url} alt={event.title} referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /> : null}
         <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/50 to-transparent" />
         <div className="relative flex h-full flex-col justify-end p-6 sm:p-10 lg:p-16">
           <Link to="/events" className="inline-flex items-center gap-1 text-[12px] text-bone/60 hover:text-bone">
@@ -173,11 +173,11 @@ export function EventDetail() {
           </div>
           {event.status === 'upcoming' ? (
             isInternal ? (
-              <Link to={event.registration_link} className="inline-flex h-11 items-center justify-center bg-ember px-6 text-[14px] font-medium text-white hover:bg-ember-2">
+              <Link to={event.registration_link} className="inline-flex h-11 items-center justify-center rounded-full bg-ember px-6 text-[14px] font-medium text-white transition-colors hover:bg-ember-2">
                 Registration
               </Link>
             ) : (
-              <a href={event.registration_link} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-1 bg-ember px-6 text-[14px] font-medium text-white hover:bg-ember-2">
+              <a href={event.registration_link} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-ember px-6 text-[14px] font-medium text-white transition-colors hover:bg-ember-2">
                 Registration <ArrowUpRight className="size-4" />
               </a>
             )
@@ -192,7 +192,7 @@ export function EventDetail() {
           <div>
             <h2 className="font-display text-[30px]">{t('events.about')}</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-steel">{event.description}</p>
-            <div className="mt-8 border border-line bg-paper p-6">
+            <div className="mt-8 rounded-2xl border border-line bg-paper p-6">
               <p className="label">{t('events.schedule')}</p>
               <dl className="mt-3 space-y-3 text-[13px]">
                 <div className="flex justify-between gap-4"><dt className="text-steel">{t('events.starts')}</dt><dd className="font-mono tabular-nums">{formatDate(event.event_date, locale, true)}</dd></div>
@@ -203,7 +203,7 @@ export function EventDetail() {
             </div>
           </div>
           <aside className="space-y-5">
-            <div className="border border-line bg-paper p-5">
+            <div className="rounded-2xl border border-line bg-paper p-6">
               <p className="label">{t('events.organisedBy')}</p>
               <p className="mt-2 text-[16px] font-medium">{event.organizer}</p>
               <p className="mt-2 text-[12px] leading-relaxed text-steel">{t('events.staffNote')}</p>

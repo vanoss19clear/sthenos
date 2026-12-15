@@ -114,7 +114,7 @@ export function CoachPlans() {
     >
       <div className="space-y-8">
         {current ? (
-          <section className={`border bg-paper p-5 ${warning ? 'border-[#b98a2c]/50' : 'border-line'}`}>
+          <section className={`rounded-2xl border bg-paper p-6 ${warning ? 'border-[#b98a2c]/50' : 'border-line'}`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="label">{t('plans.active')}</p>
@@ -148,7 +148,7 @@ export function CoachPlans() {
             <p className="mt-3 text-[12px] leading-relaxed text-steel">{t('plans.renewNote')}</p>
           </section>
         ) : (
-          <section className="border border-line bg-paper p-5">
+          <section className="rounded-2xl border border-line bg-paper p-6">
             <div className="flex items-start gap-3">
               <Clock className="mt-0.5 size-5 text-steel" />
               <div>
@@ -160,7 +160,7 @@ export function CoachPlans() {
         )}
 
         {pending ? (
-          <section className="border border-[#b98a2c]/40 bg-[#b98a2c]/5 p-5">
+          <section className="rounded-2xl border border-[#b98a2c]/40 bg-[#b98a2c]/5 p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="label text-[#8a6416]">{t('plans.pendingTitle')}</p>
@@ -168,24 +168,24 @@ export function CoachPlans() {
                 <p className="mt-2 text-[13px] text-steel">{formatDzd(pending.amount, locale)} · {t('plans.pendingAmount')} · {formatDate(pending.created_at, locale)}</p>
                 <p className="mt-2 max-w-xl text-[12.5px] leading-relaxed text-steel">{t('plans.pendingBody')}</p>
               </div>
-              {pending.receipt_url ? <img src={pending.receipt_url} alt={t('plans.receipt')} width={96} height={128} className="h-32 w-24 border border-line bg-paper object-contain" /> : null}
+              {pending.receipt_url ? <img src={pending.receipt_url} alt={t('plans.receipt')} width={96} height={128} className="h-32 w-24 rounded-xl border border-line bg-paper object-contain" /> : null}
             </div>
           </section>
         ) : null}
 
-        {!pending ? <section className="border border-line bg-paper">
+        {!pending ? <section className="overflow-hidden rounded-2xl border border-line bg-paper">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-5">
             <div>
               <p className="label">{current ? t('plans.renew') : t('plans.choose')}</p>
               <p className="mt-1 text-[12px] text-steel">{t('plans.renewNote')}</p>
             </div>
-            <div className="inline-flex border border-line">
+            <div className="inline-flex overflow-hidden rounded-full border border-line p-0.5 bg-bone">
               {(['monthly', 'yearly'] as const).map((value) => (
                 <button
                   key={value}
                   type="button"
                   onClick={() => setPeriod(value)}
-                  className={`px-3 py-1.5 text-[12px] ${period === value ? 'bg-ink text-bone' : 'bg-paper text-steel hover:text-ink'}`}
+                  className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${period === value ? 'bg-ink text-bone' : 'text-steel hover:text-ink'}`}
                   aria-pressed={period === value}
                 >
                   {value === 'monthly' ? t('plans.monthly') : t('plans.yearly')}
@@ -238,7 +238,7 @@ export function CoachPlans() {
         </section> : null}
 
         {!pending && selected ? (
-          <form onSubmit={submit} className="grid gap-6 border border-line bg-paper p-5 lg:grid-cols-[1.1fr_1fr]">
+          <form onSubmit={submit} className="grid gap-6 rounded-2xl border border-line bg-paper p-6 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <p className="label">{t('plans.method')}</p>
               <div className="mt-2">
@@ -364,7 +364,7 @@ export function CoachStats() {
   return (
     <CoachShell title={t('coach.stats')} lead={t('stats.lead')}>
       {/* Midnight band: today at a glance */}
-      <section className="border border-line bg-midnight p-6 text-bone sm:p-8">
+      <section className="rounded-2xl border border-line bg-midnight p-6 text-bone sm:p-8">
         <p className="label text-bone/40">Today</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
@@ -384,17 +384,17 @@ export function CoachStats() {
 
       {/* Three large figures */}
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="border border-line bg-paper p-6">
+        <div className="rounded-2xl border border-line bg-paper p-6">
           <p className="label">{t('stats.enquiries')}</p>
           <p className="font-display mt-3 text-[clamp(40px,6vw,64px)] leading-none tabular-nums">{data.enquiries.total}</p>
           <p className="mt-2 text-[11px] text-steel">{conversion}% {t('stats.conversion')}</p>
         </div>
-        <div className="border border-line bg-paper p-6">
+        <div className="rounded-2xl border border-line bg-paper p-6">
           <p className="label">{t('stats.views')}</p>
           <p className="font-display mt-3 text-[clamp(40px,6vw,64px)] leading-none tabular-nums">{data.views}</p>
           <p className="mt-2 text-[11px] text-steel">{data.views_7d} {t('stats.views7')}</p>
         </div>
-        <div className="border border-line bg-paper p-6">
+        <div className="rounded-2xl border border-line bg-paper p-6">
           <p className="label">{t('stats.reviews')}</p>
           <p className="font-display mt-3 text-[clamp(40px,6vw,64px)] leading-none tabular-nums">{data.reviews.rating.toFixed(1)}</p>
           <p className="mt-2 text-[11px] text-steel">{data.reviews.count} reviews</p>
@@ -403,7 +403,7 @@ export function CoachStats() {
 
       {/* Membership progress track */}
       {current ? (
-        <section className="mt-6 border border-line bg-paper p-6">
+        <section className="mt-6 rounded-2xl border border-line bg-paper p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="label">{t('stats.subscription')}</p>
@@ -415,8 +415,8 @@ export function CoachStats() {
               <p className="label mt-1">{days === 1 ? t('plans.dayLeft') : t('plans.daysLeft')}</p>
             </div>
           </div>
-          <div className="mt-4 h-2 w-full bg-bone-2">
-            <div className="h-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${membershipPct}%` }} />
+          <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-bone-2">
+            <div className="h-full rounded-full bg-ember transition-[width] duration-[var(--dur-2)] motion-reduce:transition-none" style={{ width: `${membershipPct}%` }} />
           </div>
           <div className="mt-4 flex flex-wrap gap-3">
             <LinkButton to="/coach/plans" size="sm" variant="outline">{t('coach.plans')}</LinkButton>

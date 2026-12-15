@@ -53,7 +53,7 @@ export function ExerciseLibrary() {
 
   return (
     <>
-      <PageHead dark eyebrow={`02 / ${t('nav.exercises')}`} title={t('exercise.title')} lead={t('exercise.lead')}>
+      <PageHead dark eyebrow={t('nav.exercises')} title={t('exercise.title')} lead={t('exercise.lead')}>
         <p className="label">
           {data ? `${data.total} ${t('exercise.count')}` : '—'}
         </p>
@@ -73,7 +73,7 @@ export function ExerciseLibrary() {
             <button
               type="button"
               onClick={() => update('category', '')}
-              className={`border px-3 py-1.5 text-[12px] ${!category ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}
+              className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${!category ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
             >
               {t('common.all')}
             </button>
@@ -82,7 +82,7 @@ export function ExerciseLibrary() {
                 key={item}
                 type="button"
                 onClick={() => update('category', category === item ? '' : item)}
-                className={`border px-3 py-1.5 text-[12px] ${category === item ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}
+                className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${category === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
               >
                 {item}
               </button>
@@ -183,15 +183,11 @@ export function ExerciseDetail() {
               </div>
               <h1 className="font-display mt-4 text-[clamp(38px,6vw,72px)]">{exercise.name}</h1>
               <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-steel sm:text-[16px]">{exercise.description}</p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {exercise.target_muscles.map((muscle) => (
-                  <span key={muscle} className="border border-line px-2.5 py-1 text-[11px] text-steel">
-                    {muscle}
-                  </span>
-                ))}
+              <div className="mt-6 flex flex-wrap gap-2 text-[12px] text-steel">
+                {exercise.target_muscles.join(' · ')}
               </div>
             </div>
-            <div className="border border-line bg-bone p-5">
+            <div className="rounded-2xl border border-line bg-bone p-5">
               <p className="label">{t('common.equipment')}</p>
               <p className="mt-2 text-[14px]">{exercise.tags.join(' · ')}</p>
               {exercise.video_url ? (
@@ -207,7 +203,7 @@ export function ExerciseDetail() {
       <Container className="py-12 sm:py-16">
         <div className="grid gap-10 md:grid-cols-2">
           {lists.map((list) => (
-            <section key={list.title} className="border border-line bg-paper p-6">
+            <section key={list.title} className="rounded-2xl border border-line bg-paper p-6">
               <h2 className="font-display text-[26px]">{list.title}</h2>
               <ol className={`mt-5 space-y-3 ${list.numbered ? 'list-none' : ''}`}>
                 {list.items.map((item, index) => (
@@ -223,15 +219,15 @@ export function ExerciseDetail() {
 
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {[
-            { title: t('exercise.progressions'), items: exercise.progressions, tone: 'border-moss/20' },
+            { title: t('exercise.progressions'), items: exercise.progressions, tone: 'border-moss/25' },
             { title: t('exercise.regressions'), items: exercise.regressions, tone: 'border-line' },
           ].map((group) => (
-            <section key={group.title} className={`border bg-paper p-6 ${group.tone}`}>
+            <section key={group.title} className={`rounded-2xl border bg-paper p-6 ${group.tone}`}>
               <h2 className="font-display text-[22px]">{group.title}</h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {group.items.map((item) => (
                   <li key={item}>
-                    <Link to={`/exercises?q=${encodeURIComponent(item)}`} className="inline-flex items-center gap-1 border border-line px-2.5 py-1 text-[12px] text-steel hover:border-ink hover:text-ink">
+                    <Link to={`/exercises?q=${encodeURIComponent(item)}`} className="inline-flex items-center gap-1 rounded-full border border-line bg-bone px-3 py-1 text-[12px] text-steel transition-colors hover:border-ink hover:text-ink">
                       {item} <ArrowUpRight className="size-3" />
                     </Link>
                   </li>

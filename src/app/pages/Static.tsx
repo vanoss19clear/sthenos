@@ -21,7 +21,7 @@ export function About() {
     <>
       <section className="border-b border-line bg-midnight pb-16 pt-28 text-bone sm:pb-24 sm:pt-36">
         <Container>
-          <p className="label text-bone/50">06 / {t('nav.about')}</p>
+          <p className="label text-bone/50">{t('nav.about')}</p>
           <h1 className="font-display mt-6 max-w-4xl text-[clamp(44px,8vw,96px)] leading-[0.9]">
             Strength you can use. Built in Sétif, for the people who train.
           </h1>
@@ -58,7 +58,7 @@ export function About() {
             </Reveal>
           </div>
           <aside className="space-y-5">
-            <div className="border border-line bg-paper p-6">
+            <div className="rounded-2xl border border-line bg-paper p-6">
               <p className="label">Principles</p>
               <ul className="mt-4 space-y-3 text-[13px] leading-relaxed text-steel">
                 {[
@@ -74,7 +74,7 @@ export function About() {
                 ))}
               </ul>
             </div>
-            <div className="bg-ink p-6 text-bone">
+            <div className="rounded-2xl bg-ink p-6 text-bone">
               <p className="label text-bone/40">{t('about.basedIn')}</p>
               <p className="font-display mt-2 text-[30px]">Sétif, Algeria</p>
               <p className="mt-2 text-[13px] text-bone/60">Events in Sétif, Algiers and Oran. Coaching online across the region.</p>
@@ -87,8 +87,8 @@ export function About() {
 
         {/* Full-bleed image band */}
         <Reveal>
-          <div className="mt-20 overflow-hidden border border-line">
-            <img src="/images/sthenos/hero.jpg" alt="Calisthenics training in Sétif" loading="lazy" className="aspect-[21/9] w-full object-cover" />
+          <div className="mt-20 overflow-hidden rounded-2xl border border-line">
+            <img src="/images/sthenos/hero_calisthenics_athlete.jpg" alt="Calisthenics training in Sétif" referrerPolicy="no-referrer" loading="lazy" className="aspect-[21/9] w-full object-cover" />
           </div>
         </Reveal>
 
@@ -145,54 +145,60 @@ export function Pricing() {
 
   return (
     <>
-      <PageHead dark eyebrow={`07 / ${t('nav.pricing')}`} title={t('pricing.title')} lead={t('pricing.lead')} />
+      <PageHead dark eyebrow={t('nav.pricing')} title={t('pricing.title')} lead={t('pricing.lead')} />
       <Container className="py-12 sm:py-16">
         {/* Three large columns */}
         <div className="grid gap-5 lg:grid-cols-3">
-          <div className="border border-line bg-paper p-8">
-            <p className="label">{t('pricing.freePlan')}</p>
-            <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">0 <bdi dir="ltr" className="text-[24px] text-steel">DZD</bdi></p>
-            <p className="mt-4 text-[14px] leading-relaxed text-steel">{t('pricing.freeBody')}</p>
-            <ul className="mt-6 space-y-2 text-[13px]">
-              {[t('pricing.f1'), t('pricing.f2'), t('pricing.f3'), t('pricing.f4')].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-3.5 text-ember" /> {item}
-                </li>
-              ))}
-            </ul>
+          <div className="flex flex-col justify-between rounded-2xl border border-line bg-paper p-8">
+            <div>
+              <p className="label">{t('pricing.freePlan')}</p>
+              <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">0 <bdi dir="ltr" className="text-[24px] text-steel">DZD</bdi></p>
+              <p className="mt-4 text-[14px] leading-relaxed text-steel">{t('pricing.freeBody')}</p>
+              <ul className="mt-6 space-y-2 text-[13px]">
+                {[t('pricing.f1'), t('pricing.f2'), t('pricing.f3'), t('pricing.f4')].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 size-3.5 shrink-0 text-ember" /> {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
             <LinkButton to="/signup" className="mt-8 w-full">
               {t('nav.signup')}
             </LinkButton>
           </div>
-          <div className="border border-ink bg-ink p-8 text-bone lg:-mt-4 lg:mb-4">
-            <div className="flex items-center justify-between">
-              <p className="label text-bone/50">{t('pricing.paidPlan')}</p>
-              <Badge tone="premium">{t('pricing.mostAthletes')}</Badge>
+          <div className="flex flex-col justify-between rounded-2xl border border-ink bg-ink p-8 text-bone lg:-mt-4 lg:mb-4">
+            <div>
+              <div className="flex items-center justify-between">
+                <p className="label text-bone/50">{t('pricing.paidPlan')}</p>
+                <Badge tone="premium">{t('pricing.mostAthletes')}</Badge>
+              </div>
+              <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">3,500<span className="text-[20px] text-bone/50">+</span> <bdi dir="ltr" className="text-[20px] text-bone/50">DZD</bdi></p>
+              <p className="mt-4 text-[14px] leading-relaxed text-bone/65">{t('pricing.paidBody')}</p>
+              <ul className="mt-6 space-y-2 text-[13px] text-bone/85">
+                {[t('pricing.p1'), t('pricing.p2'), t('pricing.p3'), t('pricing.p4')].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 size-3.5 shrink-0 text-ember" /> {item}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="font-display mt-4 text-[clamp(48px,7vw,72px)] leading-none tabular-nums">3,500<span className="text-[20px] text-bone/50">+</span> <bdi dir="ltr" className="text-[20px] text-bone/50">DZD</bdi></p>
-            <p className="mt-4 text-[14px] leading-relaxed text-bone/65">{t('pricing.paidBody')}</p>
-            <ul className="mt-6 space-y-2 text-[13px] text-bone/85">
-              {[t('pricing.p1'), t('pricing.p2'), t('pricing.p3'), t('pricing.p4')].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-3.5 text-ember" /> {item}
-                </li>
-              ))}
-            </ul>
             <LinkButton to="/programs" variant="paper" className="mt-8 w-full">
               {t('nav.programs')}
             </LinkButton>
           </div>
-          <div className="border border-line bg-paper p-8">
-            <p className="label">{t('pricing.coachPlan')}</p>
-            <p className="font-display mt-4 text-[clamp(36px,5vw,52px)] leading-none">{t('pricing.byCoach')}</p>
-            <p className="mt-4 text-[14px] leading-relaxed text-steel">{t('pricing.coachBody')}</p>
-            <ul className="mt-6 space-y-2 text-[13px]">
-              {[t('pricing.c1'), t('pricing.c2'), t('pricing.c3'), t('pricing.c4')].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="mt-0.5 size-3.5 text-ember" /> {item}
-                </li>
-              ))}
-            </ul>
+          <div className="flex flex-col justify-between rounded-2xl border border-line bg-paper p-8">
+            <div>
+              <p className="label">{t('pricing.coachPlan')}</p>
+              <p className="font-display mt-4 text-[clamp(36px,5vw,52px)] leading-none">{t('pricing.byCoach')}</p>
+              <p className="mt-4 text-[14px] leading-relaxed text-steel">{t('pricing.coachBody')}</p>
+              <ul className="mt-6 space-y-2 text-[13px]">
+                {[t('pricing.c1'), t('pricing.c2'), t('pricing.c3'), t('pricing.c4')].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 size-3.5 shrink-0 text-ember" /> {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
             <LinkButton to="/coaches" variant="outline" className="mt-8 w-full">
               {t('nav.coaches')}
             </LinkButton>
@@ -201,7 +207,7 @@ export function Pricing() {
 
         {/* Founding coach offer — full-width band */}
         <Reveal>
-          <div className="mt-16 border border-acid bg-midnight p-8 text-bone sm:p-12">
+          <div className="mt-16 rounded-2xl border border-acid/60 bg-midnight p-8 text-bone sm:p-12">
             <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
               <div>
                 <p className="label text-acid">Founding coach offer</p>
@@ -263,7 +269,7 @@ export function Pricing() {
                 { name: 'BaridiMob', detail: settings.data?.settings.baridi_phone ?? t('pricing.baridiFallback'), note: t('pricing.methodBaridiNote') },
                 { name: 'Chargily', detail: settings.data?.settings.chargily_enabled ? t('pricing.chargilyFallback') : t('pricing.onRequest'), note: t('pricing.methodChargilyNote') },
               ].map((method) => (
-                <div key={method.name} className="flex items-start justify-between gap-4 border border-line bg-paper p-4">
+                <div key={method.name} className="flex items-start justify-between gap-4 rounded-2xl border border-line bg-paper p-5">
                   <div>
                     <p className="text-[14px] font-medium">{method.name}</p>
                     <p className="mt-1 text-[12px] text-steel">{method.note}</p>
@@ -321,7 +327,7 @@ export function Contact() {
         <div className="relative hidden overflow-hidden bg-midnight p-12 text-bone lg:flex lg:flex-col lg:justify-between">
           <div className="grid-lines pointer-events-none absolute inset-0" aria-hidden />
           <div className="relative">
-            <p className="label text-bone/40">08 / {t('nav.contact')}</p>
+            <p className="label text-bone/40">{t('nav.contact')}</p>
             <h1 className="font-display mt-6 text-[clamp(40px,5vw,64px)] leading-[0.9]">{t('contact.title')}</h1>
             <p className="mt-4 max-w-md text-[14px] leading-relaxed text-bone/60">{t('contact.lead')}</p>
             <div className="mt-10 space-y-4 text-[13px] text-bone/70">

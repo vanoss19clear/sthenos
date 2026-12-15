@@ -24,10 +24,10 @@ export function Blog() {
 
   return (
     <>
-      <PageHead dark eyebrow={`05 / ${t('nav.blog')}`} title={t('blog.title')} lead={t('blog.lead')} />
+      <PageHead dark eyebrow={t('nav.blog')} title={t('blog.title')} lead={t('blog.lead')} />
       <Container className="py-8 sm:py-12">
         <div className="flex flex-wrap gap-2 border-b border-line pb-6">
-          <button type="button" onClick={() => setCategory('')} className={`border px-3 py-1.5 text-[12px] ${!category ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}>
+          <button type="button" onClick={() => setCategory('')} className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${!category ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
             {t('common.all')}
           </button>
           {(data?.categories ?? []).map((item) => (
@@ -35,7 +35,7 @@ export function Blog() {
               key={item}
               type="button"
               onClick={() => setCategory(category === item ? '' : item)}
-              className={`border px-3 py-1.5 text-[12px] ${category === item ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}
+              className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${category === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
             >
               {item}
             </button>
@@ -50,9 +50,9 @@ export function Blog() {
           <>
             {featured ? (
               <Reveal>
-                <Link to={`/blog/${featured.slug}`} className="group relative mt-10 block overflow-hidden border border-line">
+                <Link to={`/blog/${featured.slug}`} className="group relative mt-10 block overflow-hidden rounded-2xl border border-line">
                   <CoverImage src={featured.image_url} alt={featured.title} seed={featured.slug} label={featured.category} className="aspect-[16/7] w-full" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
                     <Badge tone="category">{featured.category}</Badge>
                     <h2 className="font-display mt-3 max-w-3xl text-balance text-[clamp(30px,5vw,56px)] leading-[0.95] text-bone group-hover:text-acid">
@@ -167,10 +167,10 @@ export function ArticleDetail() {
         </div>
         <h1 className="font-display mt-6 text-balance text-[clamp(36px,6vw,64px)] leading-[0.95]">{article.title}</h1>
         <p className="mt-6 text-[19px] leading-[1.6] text-steel">{article.excerpt}</p>
-        <CoverImage src={article.image_url} alt={article.title} seed={article.slug} label={article.category} className="mt-8 aspect-[16/9] w-full border border-line" />
+        <CoverImage src={article.image_url} alt={article.title} seed={article.slug} label={article.category} className="mt-8 aspect-[16/9] w-full rounded-2xl border border-line" />
 
         {locked ? (
-          <div className="mt-10 border border-line bg-paper p-8 text-center">
+          <div className="mt-10 rounded-2xl border border-line bg-paper p-8 text-center">
             <Lock className="mx-auto size-5 text-ember" />
             <h2 className="font-display mt-4 text-[26px]">{t('blog.premiumNote')}</h2>
             <div className="mt-5 flex flex-wrap justify-center gap-3">

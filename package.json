@@ -13,14 +13,18 @@
     "flows": "bun scripts/flow-test.ts"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "clsx": "^2.1.1",
     "hono": "^4.13.0",
     "lucide-react": "^1.60.0",
+    "motion": "^12.23.24",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router": "^8.5.0"
+    "react-router": "^8.5.0",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.64.0",

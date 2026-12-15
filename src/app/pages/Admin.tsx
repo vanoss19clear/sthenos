@@ -29,24 +29,29 @@ export function AdminShell({ title, lead, action, children }: { title: string; l
   return (
     <div className="pt-16 sm:pt-18">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-bone">Skip to content</a>
-      <div className="border-b border-line bg-ink text-bone">
-        <Container className="flex flex-col gap-5 py-7">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="border-b border-bone/10 bg-ink text-bone">
+        <Container className="flex flex-col gap-5 py-8 sm:py-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="label text-bone/40">{t('nav.admin')}</p>
-              <h1 className="font-display mt-1 text-[clamp(28px,4vw,42px)] text-bone">{title}</h1>
-              {lead ? <p className="mt-1 text-[13px] text-bone/55">{lead}</p> : null}
+              <p className="label text-ember">{t('nav.admin')}</p>
+              <h1 className="font-display mt-1.5 text-[clamp(30px,4.5vw,48px)] leading-[1.02] tracking-tight text-bone">{title}</h1>
+              {lead ? <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-bone/65">{lead}</p> : null}
             </div>
             {action}
           </div>
-          <nav className="flex flex-wrap gap-1" aria-label="Admin">
+          <nav className="flex flex-wrap gap-1.5" aria-label="Admin">
             {accountNav.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/admin'}
                 className={({ isActive }) =>
-                  cx('shrink-0 border px-3 py-2 text-[12px] transition-colors', isActive ? 'border-bone bg-bone text-ink' : 'border-bone/20 text-bone/65 hover:border-bone/50 hover:text-bone')
+                  cx(
+                    'shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors',
+                    isActive
+                      ? 'border-bone bg-bone text-ink'
+                      : 'border-bone/15 bg-bone/[0.04] text-bone/70 hover:border-bone/40 hover:text-bone',
+                  )
                 }
               >
                 {t(item.key)}
@@ -55,7 +60,7 @@ export function AdminShell({ title, lead, action, children }: { title: string; l
           </nav>
         </Container>
       </div>
-      <Container className="py-8 sm:py-10">{children}</Container>
+      <Container className="py-8 pb-24 sm:py-10 md:pb-12">{children}</Container>
     </div>
   )
 }
@@ -83,38 +88,38 @@ export function AdminOverview() {
     <AdminShell title={t('admin.overview')} lead="The state of the platform. Verification first.">
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 border border-line bg-paper p-6 sm:grid-cols-3">
-            <div>
+          <div className="grid grid-cols-1 gap-4 rounded-2xl border border-line bg-paper p-6 sm:grid-cols-3 sm:divide-x sm:divide-line">
+            <div className="sm:pe-6">
               <p className="label">{t('admin.revenue')}</p>
-              <p className="font-display mt-2 text-[clamp(28px,5vw,44px)] tabular-nums">{formatDzd(data.revenue.total, locale)}</p>
-              <p className="mt-1 text-[11px] text-steel">{data.revenue.n} paid orders</p>
+              <p className="font-display mt-2 text-[clamp(28px,4.5vw,44px)] leading-none tabular-nums">{formatDzd(data.revenue.total, locale)}</p>
+              <p className="mt-2 text-[12px] text-steel">{data.revenue.n} paid orders</p>
             </div>
-            <div>
+            <div className="sm:px-6">
               <p className="label">{t('admin.pendingOrders')}</p>
-              <p className="font-display mt-2 text-[clamp(28px,5vw,44px)] tabular-nums">{data.pending_orders}</p>
-              <p className="mt-1 text-[11px] text-steel">{t('admin.needReceipt')}</p>
+              <p className="font-display mt-2 text-[clamp(28px,4.5vw,44px)] leading-none tabular-nums text-ember">{data.pending_orders}</p>
+              <p className="mt-2 text-[12px] text-steel">{t('admin.needReceipt')}</p>
             </div>
-            <div>
+            <div className="sm:ps-6">
               <p className="label">{t('admin.pendingCoaches')}</p>
-              <p className="font-display mt-2 text-[clamp(28px,5vw,44px)] tabular-nums">{data.pending_coaches}</p>
-              <p className="mt-1 text-[11px] text-steel">{t('admin.waitingApproval')}</p>
+              <p className="font-display mt-2 text-[clamp(28px,4.5vw,44px)] leading-none tabular-nums">{data.pending_coaches}</p>
+              <p className="mt-2 text-[12px] text-steel">{t('admin.waitingApproval')}</p>
             </div>
           </div>
 
-          <div className="border border-line bg-paper p-5">
+          <div className="rounded-2xl border border-line bg-paper p-6">
             <p className="label">{t('admin.needsYouNow') ?? 'Needs you now'}</p>
             <ul className="mt-3 divide-y divide-line">
-              <li className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-[13px]">{t('admin.pendingOrders')}</span>
-                <Link to="/admin/orders" className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[12px] hover:border-ink">{data.pending_orders} →</Link>
+              <li className="flex items-center justify-between gap-3 py-3">
+                <span className="text-[13.5px] font-medium">{t('admin.pendingOrders')}</span>
+                <Link to="/admin/orders" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2">{data.pending_orders} →</Link>
               </li>
-              <li className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-[13px]">{t('admin.pendingCoaches')}</span>
-                <Link to="/admin/coaches" className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[12px] hover:border-ink">{data.pending_coaches} →</Link>
+              <li className="flex items-center justify-between gap-3 py-3">
+                <span className="text-[13.5px] font-medium">{t('admin.pendingCoaches')}</span>
+                <Link to="/admin/coaches" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2">{data.pending_coaches} →</Link>
               </li>
-              <li className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-[13px]">{t('admin.expiringSubs')}</span>
-                <Link to="/admin/subscriptions?tab=expiring" className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[12px] hover:border-ink">→</Link>
+              <li className="flex items-center justify-between gap-3 py-3">
+                <span className="text-[13.5px] font-medium">{t('admin.expiringSubs')}</span>
+                <Link to="/admin/subscriptions?tab=expiring" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2">Review →</Link>
               </li>
             </ul>
           </div>
@@ -126,34 +131,34 @@ export function AdminOverview() {
               [t('admin.articles'), data.counts.articles],
               [t('admin.posts'), data.counts.posts],
             ].map(([label, value]) => (
-              <div key={String(label)} className="flex items-baseline justify-between border border-line bg-paper px-4 py-3">
+              <div key={String(label)} className="flex items-baseline justify-between rounded-2xl border border-line bg-paper px-5 py-4">
                 <span className="label">{label}</span>
-                <span className="text-[16px] font-medium tabular-nums">{value}</span>
+                <span className="font-display text-[22px] font-medium tabular-nums">{value}</span>
               </div>
             ))}
           </div>
 
           <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-            <section className="border border-line bg-paper">
-              <div className="flex items-center justify-between border-b border-line p-4">
+            <section className="overflow-hidden rounded-2xl border border-line bg-paper">
+              <div className="flex items-center justify-between border-b border-line px-5 py-4">
                 <h2 className="font-display text-[24px]">{t('admin.orders')}</h2>
-                <Link to="/admin/orders" className="text-[12px] text-steel hover:text-ink">{t('admin.allOrders')}</Link>
+                <Link to="/admin/orders" className="text-[12px] font-medium text-steel transition-colors hover:text-ink">{t('admin.allOrders')}</Link>
               </div>
               <ul className="divide-y divide-line">
                 {data.recent_orders.map((order) => (
-                  <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                     <div>
-                      <p className="text-[13px] font-medium">{order.program_title}</p>
-                      <p className="text-[11px] text-steel">{order.id} · {order.client_name} · {formatDzd(order.amount, locale)}</p>
+                      <p className="text-[13.5px] font-medium">{order.program_title}</p>
+                      <p className="text-[11.5px] text-steel">{order.id} · {order.client_name} · {formatDzd(order.amount, locale)}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       {statusBadge(order.status, t)}
                       {order.status === 'pending' ? (
                         <>
-                          <Button size="sm" variant="outline" onClick={() => void verify(order.id, 'paid')}>
+                          <Button size="sm" variant="outline" onClick={() => void verify(order.id, 'paid')} aria-label={`Approve ${order.id}`}>
                             <Check className="size-3.5" />
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => void verify(order.id, 'rejected')}>
+                          <Button size="sm" variant="ghost" onClick={() => void verify(order.id, 'rejected')} aria-label={`Reject ${order.id}`}>
                             <X className="size-3.5" />
                           </Button>
                         </>
@@ -163,16 +168,16 @@ export function AdminOverview() {
                 ))}
               </ul>
             </section>
-            <section className="border border-line bg-paper">
-              <div className="border-b border-line p-4">
+            <section className="overflow-hidden rounded-2xl border border-line bg-paper">
+              <div className="border-b border-line px-5 py-4">
                 <h2 className="font-display text-[24px]">{t('admin.newAccounts')}</h2>
               </div>
               <ul className="divide-y divide-line">
                 {data.recent_users.map((user) => (
-                  <li key={user.id} className="flex items-center justify-between gap-3 p-4">
-                    <div>
-                      <p className="text-[13px] font-medium">{user.name}</p>
-                      <p className="text-[11px] text-steel">{user.email}</p>
+                  <li key={user.id} className="flex items-center justify-between gap-3 px-5 py-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-[13.5px] font-medium">{user.name}</p>
+                      <p className="truncate text-[11.5px] text-steel">{user.email}</p>
                     </div>
                     <Badge tone={user.role === 'admin' ? 'ink' : user.role === 'coach' ? 'paid' : 'neutral'}>{user.role}</Badge>
                   </li>
@@ -193,11 +198,11 @@ export function AdminOrders() {
   const [notes, setNotes] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState('')
   const [flashed, setFlashed] = useState<Record<string, boolean>>({})
+  const [confirmAction, setConfirmAction] = useState<{ id: string; next: string } | null>(null)
   useSeo({ title: 'Orders', description: 'Verify STHENOS payment orders.' })
 
   const update = async (id: string, next: string) => {
-    const msg = next === 'paid' ? (t('admin.confirmApprove') ?? 'Approve?') : next === 'rejected' ? (t('admin.confirmReject') ?? 'Reject?') : (t('admin.confirmReset') ?? 'Reset to pending?')
-    if (!window.confirm(msg)) return
+    setConfirmAction(null)
     setBusy(id)
     try {
       await api(`/admin/orders/${id}`, { method: 'PATCH', body: { status: next, admin_notes: notes[id] ?? '' } })
@@ -218,7 +223,12 @@ export function AdminOrders() {
           { value: 'paid', label: t('common.paid') },
           { value: 'rejected', label: t('common.rejected') },
         ].map((item) => (
-          <button key={item.value} type="button" onClick={() => setStatus(item.value)} className={`border px-3 py-1.5 text-[12px] ${status === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink'}`}>
+          <button
+            key={item.value}
+            type="button"
+            onClick={() => setStatus(item.value)}
+            className={`rounded-full border px-4 py-1.5 text-[12px] font-medium transition-colors ${status === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
+          >
             {item.label}
           </button>
         ))}
@@ -230,7 +240,7 @@ export function AdminOrders() {
         ) : (
           <div className="space-y-4">
             {data?.orders.map((order) => (
-              <article key={order.id} className={`grid gap-5 border border-line bg-paper p-5 lg:grid-cols-[1fr_240px] ${flashed[order.id] ? 'row-flash' : ''}`}>
+              <article key={order.id} className={`grid gap-5 rounded-2xl border border-line bg-paper p-6 lg:grid-cols-[1fr_240px] ${flashed[order.id] ? 'row-flash' : ''}`}>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="label">{order.id}</span>
@@ -238,37 +248,49 @@ export function AdminOrders() {
                     <span className="text-[11px] text-steel">{formatDate(order.created_at, locale, true)}</span>
                   </div>
                   <h2 className="font-display mt-2 text-[26px]">{order.program_title}</h2>
-                  <div className="mt-2 grid gap-x-8 gap-y-1 text-[12px] text-steel sm:grid-cols-2">
-                    <p>{t('common.client')}: <span className="text-ink">{order.client_name}</span></p>
-                    <p>{t('common.email')}: <span className="text-ink">{order.client_email}</span></p>
-                    <p>{t('common.phone')}: <span className="text-ink">{order.client_phone}</span></p>
-                    <p>{t('admin.amount')}: <span className="text-ink">{formatDzd(order.amount, locale)}</span></p>
-                    <p>{t('admin.method')}: <span className="text-ink uppercase">{order.payment_method}</span></p>
+                  <div className="mt-3 grid gap-x-8 gap-y-1.5 text-[12.5px] text-steel sm:grid-cols-2">
+                    <p>{t('common.client')}: <span className="font-medium text-ink">{order.client_name}</span></p>
+                    <p>{t('common.email')}: <span className="font-medium text-ink">{order.client_email}</span></p>
+                    <p>{t('common.phone')}: <span className="font-medium text-ink">{order.client_phone}</span></p>
+                    <p>{t('admin.amount')}: <span className="font-medium text-ink">{formatDzd(order.amount, locale)}</span></p>
+                    <p>{t('admin.method')}: <span className="font-medium uppercase text-ink">{order.payment_method}</span></p>
                     <p>{order.user_id ? t('admin.account') : t('admin.guest')}</p>
                   </div>
-                  {order.notes ? <p className="mt-3 border-t border-line pt-2 text-[12px] text-steel">{t('admin.clientNote')}: {order.notes}</p> : null}
+                  {order.notes ? <p className="mt-3 border-t border-line pt-2.5 text-[12px] text-steel">{t('admin.clientNote')}: {order.notes}</p> : null}
                   {order.admin_notes ? <p className="mt-1 text-[12px] text-moss">{t('orders.adminNote')}: {order.admin_notes}</p> : null}
                   <div className="mt-4 flex flex-wrap items-center gap-2">
-                    <Input placeholder="Admin note (optional)" value={notes[order.id] ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [order.id]: event.target.value }))} className="h-9 max-w-xs text-[12px]" />
-                    <Button size="sm" className="h-11" loading={busy === order.id} onClick={() => void update(order.id, 'paid')}>
-                      <Check className="size-3.5" /> {t('admin.verify')}
-                    </Button>
-                    <Button size="sm" variant="outline" className="h-11" onClick={() => void update(order.id, 'rejected')}>
-                      <X className="size-3.5" /> {t('admin.reject')}
-                    </Button>
-                    <Button size="sm" variant="ghost" className="h-11" onClick={() => void update(order.id, 'pending')}>
-                      {t('admin.resetPending')}
-                    </Button>
+                    <Input placeholder="Admin note (optional)" value={notes[order.id] ?? ''} onChange={(event) => setNotes((current) => ({ ...current, [order.id]: event.target.value }))} className="h-10 max-w-xs text-[12px]" />
+                    {confirmAction?.id === order.id ? (
+                      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-ember/30 bg-ember/5 px-3 py-1.5">
+                        <span className="text-[12px] font-medium text-ink">
+                          {confirmAction.next === 'paid' ? (t('admin.confirmApprove') ?? 'Approve?') : confirmAction.next === 'rejected' ? (t('admin.confirmReject') ?? 'Reject?') : (t('admin.confirmReset') ?? 'Reset?')}
+                        </span>
+                        <Button size="sm" loading={busy === order.id} onClick={() => void update(order.id, confirmAction.next)}>Confirm</Button>
+                        <Button size="sm" variant="ghost" onClick={() => setConfirmAction(null)}>Cancel</Button>
+                      </div>
+                    ) : (
+                      <>
+                        <Button size="sm" className="h-10" loading={busy === order.id} onClick={() => setConfirmAction({ id: order.id, next: 'paid' })}>
+                          <Check className="size-3.5" /> {t('admin.verify')}
+                        </Button>
+                        <Button size="sm" variant="outline" className="h-10" onClick={() => setConfirmAction({ id: order.id, next: 'rejected' })}>
+                          <X className="size-3.5" /> {t('admin.reject')}
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-10" onClick={() => setConfirmAction({ id: order.id, next: 'pending' })}>
+                          {t('admin.resetPending')}
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
                 <div>
                   <p className="label">{t('orders.receipt')}</p>
                   {order.receipt_url ? (
-                    <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-2 block border border-line bg-bone p-1">
-                      <img src={order.receipt_url} alt={`Receipt for ${order.id}`} className="max-h-56 w-full object-contain" />
+                    <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-2 block overflow-hidden rounded-xl border border-line bg-bone p-1.5 transition-colors hover:border-ink">
+                      <img src={order.receipt_url} alt={`Receipt for ${order.id}`} className="max-h-56 w-full rounded-lg object-contain" />
                     </a>
                   ) : (
-                    <p className="mt-2 border border-dashed border-line-2 p-6 text-center text-[12px] text-steel">{t('admin.noReceipt')}</p>
+                    <p className="mt-2 rounded-xl border border-dashed border-line-2 p-6 text-center text-[12px] text-steel">{t('admin.noReceipt')}</p>
                   )}
                 </div>
               </article>
@@ -295,11 +317,11 @@ export function AdminCoaches() {
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="space-y-4">
           {data?.coaches.map((coach) => (
-            <article key={coach.id} className="border border-line bg-paper p-5">
+            <article key={coach.id} className="rounded-2xl border border-line bg-paper p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex gap-4">
-                  <div className="size-16 shrink-0 overflow-hidden border border-line bg-bone-2">
-                    {coach.image_url ? <img src={coach.image_url} alt={coach.full_name} className="h-full w-full object-cover" /> : null}
+                  <div className="size-16 shrink-0 overflow-hidden rounded-2xl border border-line bg-bone-2">
+                    {coach.image_url ? <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" className="h-full w-full object-cover object-top" /> : null}
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -322,12 +344,12 @@ export function AdminCoaches() {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {coach.verified !== 'approved' ? (
-                    <Button size="sm" className="h-11" onClick={() => void setStatus(coach.id, 'approved')}>
+                    <Button size="sm" className="h-10" onClick={() => void setStatus(coach.id, 'approved')}>
                       <ShieldCheck className="size-3.5" /> {t('admin.approve')}
                     </Button>
                   ) : null}
                   {coach.verified !== 'rejected' ? (
-                    <Button size="sm" variant="outline" className="h-11" onClick={() => void setStatus(coach.id, 'rejected')}>
+                    <Button size="sm" variant="outline" className="h-10" onClick={() => void setStatus(coach.id, 'rejected')}>
                       <X className="size-3.5" /> {t('admin.reject')}
                     </Button>
                   ) : null}
@@ -376,7 +398,7 @@ export function AdminSettings() {
   return (
     <AdminShell title={t('admin.settings')} lead="These details appear on the checkout page. Change them here, not in the code.">
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : settings ? (
-        <form onSubmit={save} className="max-w-3xl space-y-6">
+        <form onSubmit={save} className="max-w-3xl space-y-6 rounded-2xl border border-line bg-paper p-6 sm:p-8">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Account holder" htmlFor="holder">
               <Input id="holder" value={settings.account_holder_name} onChange={(event) => update('account_holder_name', event.target.value)} />
@@ -400,7 +422,7 @@ export function AdminSettings() {
           <Field label={t('common.notes')} htmlFor="payment_notes" hint="Instructions shown at checkout.">
             <Textarea id="payment_notes" rows={4} value={settings.payment_notes} onChange={(event) => update('payment_notes', event.target.value)} />
           </Field>
-          <div className="flex flex-wrap gap-6 border border-line bg-paper p-4">
+          <div className="flex flex-wrap gap-6 rounded-xl border border-line bg-bone p-4">
             <label className="flex items-center gap-2 text-[13px]">
               <input type="checkbox" checked={Boolean(settings.chargily_enabled)} onChange={(event) => update('chargily_enabled', event.target.checked ? 1 : 0)} className="size-4 accent-ink" />
               Chargily enabled
@@ -427,10 +449,11 @@ export function AdminSettings() {
 export function AdminCommunity() {
   const { t } = useI18n()
   const { data, loading, error, reload } = useApi<{ posts: { id: string; content: string; author_name: string; post_type: string; likes: number; created_at: string }[] }>('/admin/community')
+  const [confirmId, setConfirmId] = useState<string | null>(null)
   useSeo({ title: 'Community moderation', description: 'Review and remove STHENOS community posts.' })
 
   const remove = async (id: string) => {
-    if (!window.confirm(t('admin.confirmDeletePost') ?? 'Delete this post?')) return
+    setConfirmId(null)
     await api(`/admin/community/${id}`, { method: 'DELETE' })
     reload()
   }
@@ -440,18 +463,26 @@ export function AdminCommunity() {
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.posts.length === 0 ? <EmptyState title="No posts." /> : (
         <div className="space-y-3">
           {data?.posts.map((post) => (
-            <article key={post.id} className="flex flex-wrap items-start justify-between gap-4 border border-line bg-paper p-4">
+            <article key={post.id} className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-line bg-paper p-5">
               <div className="max-w-3xl">
                 <div className="flex items-center gap-2">
-                  <p className="text-[13px] font-medium">{post.author_name}</p>
+                  <p className="text-[13.5px] font-medium">{post.author_name}</p>
                   <Badge tone="neutral">{post.post_type}</Badge>
                   <span className="text-[11px] text-steel">{formatDate(post.created_at)} · {post.likes} likes</span>
                 </div>
-                <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-steel">{post.content}</p>
+                <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-steel">{post.content}</p>
               </div>
-              <Button variant="danger" size="sm" onClick={() => void remove(post.id)}>
-                <Trash2 className="size-3.5" /> {t('common.delete')}
-              </Button>
+              {confirmId === post.id ? (
+                <div className="flex items-center gap-2 rounded-xl border border-ember/30 bg-ember/5 px-3 py-1.5">
+                  <span className="text-[12px] font-medium text-ember">Delete post?</span>
+                  <Button variant="danger" size="sm" onClick={() => void remove(post.id)}>Confirm</Button>
+                  <Button variant="ghost" size="sm" onClick={() => setConfirmId(null)}>Cancel</Button>
+                </div>
+              ) : (
+                <Button variant="danger" size="sm" onClick={() => setConfirmId(post.id)}>
+                  <Trash2 className="size-3.5" /> {t('common.delete')}
+                </Button>
+              )}
             </article>
           ))}
         </div>

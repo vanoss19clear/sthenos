@@ -5,6 +5,7 @@ type Entry = [string, string, string]
 const LOCALES: Locale[] = ['en', 'fr', 'ar']
 
 const strings: Record<string, Entry> = {
+  'nav.home': ['Home', 'Accueil', 'الرئيسية'],
   'nav.programs': ['Programs', 'Programmes', 'البرامج'],
   'nav.exercises': ['Exercises', 'Exercices', 'التمارين'],
   'nav.coaches': ['Coaches', 'Coachs', 'المدربون'],
@@ -100,7 +101,12 @@ const strings: Record<string, Entry> = {
   'common.week': ['Week', 'Semaine', 'الأسبوع'],
   'common.total': ['Total', 'Total', 'المجموع'],
   'home.kicker': ['Calisthenics, structured', 'La callisthénie, structurée', 'الكاليستينكس بمنهجية'],
+  'home.eyebrow': ['Calisthenics, structured · Sétif, Algeria', 'Callisthénie structurée · Sétif, Algérie', 'كاليستينكس بمنهجية · سطيف، الجزائر'],
   'home.title': ['Strength is a\npractice,\nnot a pose', 'La force est une\npratique, pas\nune pose', 'القوة ممارسة،\nلا استعراض'],
+  'home.heroTitle': ['Strength is a\npractice,\nnot a pose.', 'La force est une\npratique, pas\nune pose.', 'القوة ممارسة،\nلا استعراض.'],
+  'home.heroBody': ['Programs, progress tracking and verified coaches for athletes who train. Built in Algeria for the Arabic- and French-speaking world.', 'Des programmes, un suivi réel et des coachs vérifiés pour les athlètes qui s’entraînent. Créé en Algérie pour le monde arabophone et francophone.', 'برامج وتتبع حقيقي ومدربون موثوقون للرياضيين الذين يتدربون. صُنع في الجزائر للعالم الناطق بالعربية والفرنسية.'],
+  'home.heroPrimary': ['Browse programs', 'Voir les programmes', 'تصفح البرامج'],
+  'home.heroSecondary': ['Open the library', 'Ouvrir la bibliothèque', 'افتح المكتبة'],
   'home.movementIndex': ['Movement index', 'Index des mouvements', 'دليل الحركات'],
   'home.planche': ['Planche', 'Planche', 'البلانش'],
   'home.plancheDetail': ['Straight-arm · advanced', 'Bras tendus · avancé', 'ذراعان مستقيمتان · متقدم'],

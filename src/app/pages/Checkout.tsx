@@ -2,7 +2,7 @@ import { ArrowLeft, Check, Info } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import type { PaymentSettings, Program } from '../../shared/types'
-import { Badge, Button, Container, ErrorPanel, Field, Input, Loader, Select, Textarea } from '../components/ui'
+import { Button, Container, ErrorPanel, Field, Input, Loader, Select, Textarea } from '../components/ui'
 import { api, formatDzd } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
@@ -125,7 +125,7 @@ export function Checkout() {
                 <Textarea id="notes" value={form.notes} onChange={(event) => update('notes', event.target.value)} rows={3} />
               </Field>
 
-              <div className="border border-line bg-paper p-5">
+              <div className="rounded-2xl border border-line bg-paper p-6">
                 <div className="flex items-center gap-2">
                   <Info className="size-4 text-ember" />
                   <p className="label">{t('checkout.bankDetails')}</p>
@@ -155,7 +155,7 @@ export function Checkout() {
                       setError(cause instanceof Error ? cause.message : 'Could not read the image.')
                     }
                   }}
-                  className="block w-full cursor-pointer border border-line bg-paper p-2.5 text-[13px] file:me-3 file:border-0 file:bg-ink file:px-3 file:py-1.5 file:text-bone"
+                  className="block w-full cursor-pointer rounded-xl border border-line bg-paper p-2.5 text-[13px] file:me-3 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-1.5 file:text-bone"
                 />
               </Field>
               {receipt ? (
@@ -164,7 +164,7 @@ export function Checkout() {
                 </div>
               ) : null}
 
-              {error ? <p className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+              {error ? <p className="rounded-xl border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
 
               <div className="flex flex-wrap items-center gap-4 border-t border-line pt-6">
                 <Button type="submit" size="lg" loading={submitting}>
@@ -176,7 +176,7 @@ export function Checkout() {
           </div>
 
           <aside className="lg:pt-16">
-            <div className="border border-line bg-paper p-5">
+            <div className="rounded-2xl border border-line bg-paper p-6">
               <p className="label">{t('checkout.summary')}</p>
               <h2 className="font-display mt-3 text-[26px] leading-tight">{program.title}</h2>
               <p className="mt-1 text-[13px] text-steel">{program.subtitle}</p>
@@ -198,11 +198,7 @@ export function Checkout() {
                 <span className="label">{t('common.total')}</span>
                 <span className="font-display text-[28px] tabular-nums">{formatDzd(program.price, locale)}</span>
               </div>
-              <div className="mt-4 flex flex-wrap gap-1.5">
-                <Badge tone="neutral">CCP</Badge>
-                <Badge tone="neutral">BaridiMob</Badge>
-                <Badge tone="neutral">Chargily</Badge>
-              </div>
+              <p className="mt-4 text-[11.5px] font-medium text-steel">CCP · BaridiMob · Chargily</p>
             </div>
           </aside>
         </div>

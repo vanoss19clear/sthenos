@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Program } from '../../shared/types'
 import { ProgramCard } from '../components/cards'
-import { Badge, Button, Container, EmptyState, ErrorPanel, Input, PageHead, Select, SkeletonCards } from '../components/ui'
+import { Button, Container, EmptyState, ErrorPanel, Input, PageHead, Select, SkeletonCards } from '../components/ui'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
@@ -121,7 +121,7 @@ export function Programs() {
                 key={item.value || 'all'}
                 type="button"
                 onClick={() => update('access', item.value)}
-                className={`border px-3 py-1.5 text-[12px] transition-colors ${access === item.value ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink'}`}
+                className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${access === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
               >
                 {item.label}
               </button>
@@ -158,15 +158,17 @@ export function Programs() {
           )}
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 border border-line bg-paper p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-4 rounded-2xl border border-line bg-paper p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="label">{t('programs.paymentsTitle')}</p>
-            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-steel">{t('programs.paymentsBody')}</p>
+            <p className="mt-2 max-w-xl text-[13.5px] leading-relaxed text-steel">{t('programs.paymentsBody')}</p>
           </div>
-          <div className="flex gap-1.5">
-            <Badge tone="neutral">CCP</Badge>
-            <Badge tone="neutral">BaridiMob</Badge>
-            <Badge tone="neutral">Chargily</Badge>
+          <div className="flex items-center gap-3 text-[12px] font-medium text-steel">
+            <span>CCP</span>
+            <span aria-hidden>·</span>
+            <span>BaridiMob</span>
+            <span aria-hidden>·</span>
+            <span>Chargily</span>
           </div>
         </div>
       </Container>

@@ -55,10 +55,10 @@ export function Coaches() {
 
   return (
     <>
-      <PageHead dark eyebrow={`03 / ${t('nav.coaches')}`} title={t('coaches.title')} lead={t('coaches.lead')}>
-        <div className="flex items-center gap-2 border border-bone/20 px-3 py-2">
+      <PageHead dark eyebrow={t('nav.coaches')} title={t('coaches.title')} lead={t('coaches.lead')}>
+        <div className="flex items-center gap-2 rounded-full border border-bone/20 px-4 py-2">
           <ShieldCheck className="size-4 text-acid" />
-          <span className="text-[12px] text-bone/70">{t('coaches.verifiedBadge')}</span>
+          <span className="text-[12px] text-bone/80">{t('coaches.verifiedBadge')}</span>
         </div>
       </PageHead>
       <Container className="py-8 sm:py-12">
@@ -121,9 +121,9 @@ export function Coaches() {
               {data.coaches.map((coach, index) => (
                 <Reveal key={coach.id}>
                   <li className={`grid gap-6 py-10 lg:grid-cols-[1fr_1.2fr] lg:gap-12 ${index % 2 === 1 ? 'lg:[direction:rtl]' : ''}`}>
-                    <div className="overflow-hidden border border-line bg-bone-2">
+                    <div className="overflow-hidden rounded-2xl border border-line bg-bone-2">
                       {coach.image_url ? (
-                        <img src={coach.image_url} alt={coach.full_name} className="aspect-[4/5] w-full object-cover" loading="lazy" />
+                        <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" className="aspect-[4/5] w-full object-cover object-top" loading="lazy" />
                       ) : (
                         <div className="aspect-[4/5] w-full bg-ink" />
                       )}
@@ -151,7 +151,7 @@ export function Coaches() {
                           <p className="label">{t('coaches.hourly')}</p>
                           <p className="font-mono text-[22px] font-semibold tabular-nums">{formatDzd(coach.hourly_rate, locale)}</p>
                         </div>
-                        <Link to={`/coaches/${coach.slug}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-ink hover:text-ember">
+                        <Link to={`/coaches/${coach.slug}`} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink px-4 text-[13px] font-medium text-ink transition-colors hover:bg-ink hover:text-bone">
                           {t('common.viewProfile')} <ArrowUpRight className="size-3.5" />
                         </Link>
                       </div>
@@ -165,7 +165,7 @@ export function Coaches() {
           )}
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border border-line bg-paper p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 rounded-2xl border border-line bg-paper p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="label">{t('coaches.areYouCoach')}</p>
             <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-steel">{t('coaches.areYouCoachBody')}</p>
@@ -204,7 +204,7 @@ export function CoachProfilePage() {
     const marker = `sthenos:coach-view:${coach.id}:${new Date().toISOString().slice(0, 10)}`
     if (sessionStorage.getItem(marker)) return
     sessionStorage.setItem(marker, '1')
-    void fetch(`/api/coaches/${coach.slug}/view`, { method: 'POST', credentials: 'include' }).catch(() => undefined)
+    void api(`/coaches/${coach.slug}/view`, { method: 'POST' }).catch(() => undefined)
   }, [data?.coach])
 
   if (loading) {
@@ -256,11 +256,11 @@ export function CoachProfilePage() {
       {/* Full-bleed portrait hero */}
       <section className="relative h-[70svh] min-h-[480px] overflow-hidden bg-midnight">
         {coach.image_url ? (
-          <img src={coach.image_url} alt={coach.full_name} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover object-top" />
         ) : (
           <div className="absolute inset-0 bg-ink" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/45 to-transparent" />
         <div className="relative flex h-full flex-col justify-end p-6 sm:p-10 lg:p-16">
           <div className="flex flex-wrap items-center gap-2">
             {coach.verified === 'approved' ? <Badge tone="verified">{t('coaches.verifiedBadge')}</Badge> : null}
@@ -268,7 +268,7 @@ export function CoachProfilePage() {
             {coach.subscription?.founding ? <Badge tone="founding"><bdi dir="ltr" lang="en">{t('coaches.founding')}</bdi></Badge> : null}
           </div>
           <h1 className="font-display mt-4 text-[clamp(48px,9vw,120px)] leading-[0.85] text-bone">{coach.full_name}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-bone/70">
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-bone/75">
             <span className="flex items-center gap-1.5"><MapPin className="size-3.5" /> {coach.city}</span>
             <span className="flex items-center gap-1.5"><Stars value={coach.rating} size={12} /> {coach.rating.toFixed(1)} ({coach.review_count})</span>
             <span className="font-mono tabular-nums">{formatDzd(coach.hourly_rate, locale)} / hr</span>
@@ -280,7 +280,7 @@ export function CoachProfilePage() {
         <div className="grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-16">
           {/* Sticky left column */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="border border-line bg-paper p-6">
+            <div className="rounded-2xl border border-line bg-paper p-6">
               <p className="label">{t('coaches.hourly')}</p>
               <p className="font-mono mt-2 text-[36px] font-semibold tabular-nums">{formatDzd(coach.hourly_rate, locale)}</p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -289,16 +289,16 @@ export function CoachProfilePage() {
               </div>
               <p className="mt-4 text-[12px] text-steel">{coach.experience}</p>
               <p className="mt-1 text-[12px] text-steel">{coach.specialties.join(' · ')}</p>
-              <Link to="#enquiry" className="mt-6 inline-flex h-11 w-full items-center justify-center bg-ember text-[14px] font-medium text-white hover:bg-ember-2">
+              <a href="#enquiry" className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-ember text-[14px] font-medium text-white transition-colors hover:bg-ember-2">
                 {t('coaches.contact')}
-              </Link>
+              </a>
               {coach.social_media.instagram ? (
-                <a href={`https://instagram.com/${coach.social_media.instagram.replace('@', '')}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-full items-center justify-center border border-line px-4 py-2 text-[13px] text-steel hover:text-ink">
+                <a href={`https://instagram.com/${coach.social_media.instagram.replace('@', '')}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-full items-center justify-center rounded-full border border-line px-4 py-2 text-[13px] text-steel hover:border-ink hover:text-ink">
                   Instagram <ArrowUpRight className="ms-1 size-3" />
                 </a>
               ) : null}
             </div>
-            <div className="mt-6 border border-line bg-paper p-6">
+            <div className="mt-6 rounded-2xl border border-line bg-paper p-6">
               <p className="label">{t('coaches.services')}</p>
               <ul className="mt-3 divide-y divide-line">
                 {coach.services.map((service) => (

@@ -44,7 +44,7 @@ export function AdminNotifications() {
   return (
     <AdminShell title={t('admin.notifyTitle')} lead={t('admin.notifyLead')}>
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-        <form onSubmit={submit} className="space-y-4 border border-line bg-paper p-5">
+        <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-paper p-6">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t('admin.notifyKind')} htmlFor="kind">
               <Select id="kind" value={form.kind} onChange={(event) => setForm({ ...form, kind: event.target.value })}>
@@ -74,9 +74,9 @@ export function AdminNotifications() {
             <input type="checkbox" checked={form.send_email} onChange={(event) => setForm({ ...form, send_email: event.target.checked })} className="size-4 accent-[var(--color-ember)]" />
             {t('admin.notifyEmail')}
           </label>
-          {!data?.email_configured ? <p className="border border-amber/35 bg-amber/10 p-3 text-[12px] leading-relaxed text-amber-ink">{t('admin.notifyNoEmail')}</p> : null}
-          {result ? <p role="status" className="border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss">{result}</p> : null}
-          {error ? <p role="alert" className="border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
+          {!data?.email_configured ? <p className="rounded-xl border border-amber/35 bg-amber/10 p-3 text-[12px] leading-relaxed text-amber-ink">{t('admin.notifyNoEmail')}</p> : null}
+          {result ? <p role="status" className="rounded-xl border border-moss/30 bg-moss/5 p-3 text-[13px] text-moss">{result}</p> : null}
+          {error ? <p role="alert" className="rounded-xl border border-ember/30 bg-ember/5 p-3 text-[13px] text-ember">{error}</p> : null}
           <Button type="submit" loading={sending}>
             <Send className="size-4" /> {t('admin.notifySend')}
           </Button>
@@ -89,26 +89,26 @@ export function AdminNotifications() {
               { label: t('admin.notifyVerified'), value: data?.counts.verified ?? 0 },
               { label: t('admin.notifySentCount'), value: data?.counts.sent ?? 0 },
             ].map((item) => (
-              <div key={item.label} className="border border-line bg-paper p-4">
+              <div key={item.label} className="rounded-2xl border border-line bg-paper p-5">
                 <p className="label">{item.label}</p>
-                <p className="font-display mt-1 text-[26px] tabular-nums">{item.value}</p>
+                <p className="font-display mt-1.5 text-[28px] leading-none tabular-nums">{item.value}</p>
               </div>
             ))}
           </div>
 
-          <section className="border border-line bg-paper">
-            <div className="flex items-center gap-2 border-b border-line p-4">
+          <section className="overflow-hidden rounded-2xl border border-line bg-paper">
+            <div className="flex items-center gap-2 border-b border-line px-5 py-4">
               <BellRing className="size-4 text-ember" />
               <h2 className="font-display text-[20px]">{t('admin.notifyHistory')}</h2>
             </div>
             {loading ? (
-              <p className="p-4 text-[13px] text-steel">{t('common.loading')}</p>
+              <p className="p-5 text-[13px] text-steel">{t('common.loading')}</p>
             ) : data?.announcements.length ? (
               <ul className="divide-y divide-line">
                 {data.announcements.map((item) => (
-                  <li key={item.id} className="p-4">
+                  <li key={item.id} className="px-5 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[13px] font-medium">{item.title}</p>
+                      <p className="text-[13.5px] font-medium">{item.title}</p>
                       <Badge tone={item.kind === 'offer' ? 'premium' : item.kind === 'event' ? 'intermediate' : 'neutral'}>{item.kind}</Badge>
                     </div>
                     <p className="mt-1 line-clamp-2 text-[12px] text-steel">{item.body}</p>
@@ -119,19 +119,19 @@ export function AdminNotifications() {
                 ))}
               </ul>
             ) : (
-              <p className="p-4 text-[13px] text-steel">{t('admin.notifyEmpty')}</p>
+              <p className="p-5 text-[13px] text-steel">{t('admin.notifyEmpty')}</p>
             )}
           </section>
 
-          <section className="border border-line bg-paper">
-            <div className="flex items-center gap-2 border-b border-line p-4">
+          <section className="overflow-hidden rounded-2xl border border-line bg-paper">
+            <div className="flex items-center gap-2 border-b border-line px-5 py-4">
               <Mail className="size-4 text-steel" />
               <h2 className="font-display text-[20px]">{t('admin.notifyEmailLog')}</h2>
             </div>
             {data?.emails.length ? (
               <ul className="max-h-72 divide-y divide-line overflow-y-auto">
                 {data.emails.map((mail) => (
-                  <li key={mail.id} className="flex items-start justify-between gap-3 p-3">
+                  <li key={mail.id} className="flex items-start justify-between gap-3 px-5 py-3.5">
                     <div className="min-w-0">
                       <p className="truncate text-[12px] font-medium">{mail.subject}</p>
                       <p className="truncate text-[11px] text-steel">{mail.to_email} · {formatDate(mail.created_at, locale, true)}</p>
@@ -141,7 +141,7 @@ export function AdminNotifications() {
                 ))}
               </ul>
             ) : (
-              <p className="p-4 text-[13px] text-steel">{t('admin.notifyEmpty')}</p>
+              <p className="p-5 text-[13px] text-steel">{t('admin.notifyEmpty')}</p>
             )}
           </section>
         </div>

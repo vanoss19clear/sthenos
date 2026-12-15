@@ -18,11 +18,11 @@ function FormShell({ title, onCancel, children, onSubmit, saving }: { title: str
         event.preventDefault()
         onSubmit()
       }}
-      className="mb-6 border border-ink bg-paper p-5"
+      className="mb-6 rounded-2xl border border-ink/20 bg-paper p-6 shadow-sm"
     >
       <div className="flex items-center justify-between">
         <h2 className="font-display text-[26px]">{title}</h2>
-        <button type="button" onClick={onCancel} className="text-steel hover:text-ink" aria-label="Close">
+        <button type="button" onClick={onCancel} className="rounded-full p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink" aria-label="Close">
           <X className="size-4" />
         </button>
       </div>
@@ -43,6 +43,7 @@ export function AdminPrograms() {
   const [editing, setEditing] = useState<Record<string, any> | null>(null)
   const [saving, setSaving] = useState(false)
   const [blocksError, setBlocksError] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   useSeo({ title: 'Program management', description: 'Create and edit STHENOS programs.' })
 
   const start = (program?: Program) => {
@@ -108,7 +109,7 @@ export function AdminPrograms() {
   }
 
   const remove = async (id: string) => {
-    if (!window.confirm('Delete this program? Enrollments for it are removed too.')) return
+    setConfirmDelete(null)
     await api(`/admin/programs/${id}`, { method: 'DELETE' })
     reload()
   }
@@ -147,30 +148,40 @@ export function AdminPrograms() {
       ) : null}
 
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
-        <div className="overflow-x-auto border border-line bg-paper">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
           <table className="w-full min-w-[720px] text-[13px]">
             <thead>
-              <tr className="border-b border-line">
-                {['Title', 'Level', 'Price', 'Sessions', 'Flags', ''].map((head) => <th key={head} className="label px-4 py-3 text-start">{head}</th>)}
+              <tr className="border-b border-line bg-bone/50">
+                {['Title', 'Level', 'Price', 'Sessions', 'Flags', ''].map((head) => <th key={head} className="label px-5 py-3.5 text-start">{head}</th>)}
               </tr>
             </thead>
             <tbody>
               {data?.programs.map((program) => (
-                <tr key={program.id} className="border-b border-line/70">
-                  <td className="px-4 py-3"><p className="font-medium">{program.title}</p><p className="text-[11px] text-steel">/{program.slug}</p></td>
-                  <td className="px-4 py-3">{program.difficulty}</td>
-                  <td className="px-4 py-3 tabular-nums">{formatDzd(program.price, locale)}</td>
-                  <td className="px-4 py-3 tabular-nums">{program.total_sessions}</td>
-                  <td className="px-4 py-3">
+                <tr key={program.id} className="border-b border-line/70 last:border-b-0">
+                  <td className="px-5 py-3.5"><p className="font-medium">{program.title}</p><p className="text-[11px] text-steel">/{program.slug}</p></td>
+                  <td className="px-5 py-3.5">{program.difficulty}</td>
+                  <td className="px-5 py-3.5 tabular-nums">{formatDzd(program.price, locale)}</td>
+                  <td className="px-5 py-3.5 tabular-nums">{program.total_sessions}</td>
+                  <td className="px-5 py-3.5">
                     <div className="flex gap-1">
                       {program.premium ? <Badge tone="premium">Premium</Badge> : <Badge tone="free">Free</Badge>}
                       {program.featured ? <Badge tone="ink">Featured</Badge> : null}
                     </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end gap-2">
-                      <button type="button" onClick={() => start(program)} className="text-steel hover:text-ink" aria-label="Edit"><Pencil className="size-4" /></button>
-                      <button type="button" onClick={() => void remove(program.id)} className="text-steel hover:text-ember" aria-label="Delete"><Trash2 className="size-4" /></button>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center justify-end gap-2">
+                      {confirmDelete === program.id ? (
+                        <div className="flex items-center gap-1.5 rounded-lg border border-ember/30 bg-ember/5 px-2.5 py-1">
+                          <span className="text-[11px] font-medium text-ember">Delete?</span>
+                          <Button size="sm" variant="danger" onClick={() => void remove(program.id)}>Yes</Button>
+                          <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(null)}>No</Button>
+                        </div>
+                      ) : (
+                        <>
+                          <button type="button" onClick={() => start(program)} className="rounded-lg p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink" aria-label="Edit"><Pencil className="size-4" /></button>
+                          <button type="button" onClick={() => setConfirmDelete(program.id)} className="rounded-lg p-1.5 text-steel transition-colors hover:bg-ember/10 hover:text-ember" aria-label="Delete"><Trash2 className="size-4" /></button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -189,6 +200,7 @@ export function AdminExercises() {
   const { data, loading, error, reload } = useApi<{ exercises: Exercise[] }>('/admin/exercises')
   const [editing, setEditing] = useState<Record<string, any> | null>(null)
   const [saving, setSaving] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   useSeo({ title: 'Exercise management', description: 'Create and edit STHENOS exercises.' })
 
   const start = (exercise?: Exercise) => {
@@ -230,7 +242,7 @@ export function AdminExercises() {
   }
 
   const remove = async (id: string) => {
-    if (!window.confirm('Delete this exercise?')) return
+    setConfirmDelete(null)
     await api(`/admin/exercises/${id}`, { method: 'DELETE' })
     reload()
   }
@@ -266,21 +278,31 @@ export function AdminExercises() {
         </FormShell>
       ) : null}
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.exercises.length === 0 ? <EmptyState title="No exercises." /> : (
-        <div className="overflow-x-auto border border-line bg-paper">
+        <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
           <table className="w-full min-w-[600px] text-[13px]">
             <thead>
-              <tr className="border-b border-line">{['Name', 'Category', 'Level', ''].map((head) => <th key={head} className="label px-4 py-3 text-start">{head}</th>)}</tr>
+              <tr className="border-b border-line bg-bone/50">{['Name', 'Category', 'Level', ''].map((head) => <th key={head} className="label px-5 py-3.5 text-start">{head}</th>)}</tr>
             </thead>
             <tbody>
               {data?.exercises.map((exercise) => (
-                <tr key={exercise.id} className="border-b border-line/70">
-                  <td className="px-4 py-2.5 font-medium">{exercise.name}</td>
-                  <td className="px-4 py-2.5 text-steel">{exercise.category}</td>
-                  <td className="px-4 py-2.5"><Badge tone={exercise.difficulty === 'Beginner' ? 'beginner' : exercise.difficulty === 'Intermediate' ? 'intermediate' : 'advanced'}>{exercise.difficulty}</Badge></td>
-                  <td className="px-4 py-2.5">
-                    <div className="flex justify-end gap-2">
-                      <button type="button" onClick={() => start(exercise)} className="text-steel hover:text-ink" aria-label="Edit"><Pencil className="size-4" /></button>
-                      <button type="button" onClick={() => void remove(exercise.id)} className="text-steel hover:text-ember" aria-label="Delete"><Trash2 className="size-4" /></button>
+                <tr key={exercise.id} className="border-b border-line/70 last:border-b-0">
+                  <td className="px-5 py-3 font-medium">{exercise.name}</td>
+                  <td className="px-5 py-3 text-steel">{exercise.category}</td>
+                  <td className="px-5 py-3"><Badge tone={exercise.difficulty === 'Beginner' ? 'beginner' : exercise.difficulty === 'Intermediate' ? 'intermediate' : 'advanced'}>{exercise.difficulty}</Badge></td>
+                  <td className="px-5 py-3">
+                    <div className="flex items-center justify-end gap-2">
+                      {confirmDelete === exercise.id ? (
+                        <div className="flex items-center gap-1.5 rounded-lg border border-ember/30 bg-ember/5 px-2.5 py-1">
+                          <span className="text-[11px] font-medium text-ember">Delete?</span>
+                          <Button size="sm" variant="danger" onClick={() => void remove(exercise.id)}>Yes</Button>
+                          <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(null)}>No</Button>
+                        </div>
+                      ) : (
+                        <>
+                          <button type="button" onClick={() => start(exercise)} className="rounded-lg p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink" aria-label="Edit"><Pencil className="size-4" /></button>
+                          <button type="button" onClick={() => setConfirmDelete(exercise.id)} className="rounded-lg p-1.5 text-steel transition-colors hover:bg-ember/10 hover:text-ember" aria-label="Delete"><Trash2 className="size-4" /></button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -300,6 +322,7 @@ export function AdminEvents() {
   const { data, loading, error, reload } = useApi<{ events: EventItem[] }>('/admin/events')
   const [editing, setEditing] = useState<Record<string, any> | null>(null)
   const [saving, setSaving] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   useSeo({ title: 'Event management', description: 'Create and edit STHENOS events.' })
 
   const start = (event?: EventItem) => {
@@ -325,7 +348,7 @@ export function AdminEvents() {
   }
 
   const remove = async (id: string) => {
-    if (!window.confirm('Delete this event?')) return
+    setConfirmDelete(null)
     await api(`/admin/events/${id}`, { method: 'DELETE' })
     reload()
   }
@@ -360,18 +383,28 @@ export function AdminEvents() {
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="space-y-3">
           {data?.events.map((event) => (
-            <article key={event.id} className="flex flex-wrap items-center justify-between gap-3 border border-line bg-paper p-4">
+            <article key={event.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-paper p-5">
               <div>
                 <div className="flex items-center gap-2">
                   <Badge tone={event.status === 'upcoming' ? 'ink' : 'neutral'}>{event.status}</Badge>
                   <span className="label">{event.category}</span>
                 </div>
-                <p className="mt-1 text-[14px] font-medium">{event.title}</p>
-                <p className="text-[11px] text-steel">{formatDate(event.event_date, locale, true)} · {event.location} · {formatDzd(event.price, locale)}</p>
+                <p className="mt-1.5 text-[14.5px] font-medium">{event.title}</p>
+                <p className="text-[11.5px] text-steel">{formatDate(event.event_date, locale, true)} · {event.location} · {formatDzd(event.price, locale)}</p>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => start(event)}><Pencil className="size-3.5" /> Edit</Button>
-                <Button size="sm" variant="danger" onClick={() => void remove(event.id)}><Trash2 className="size-3.5" /></Button>
+                {confirmDelete === event.id ? (
+                  <div className="flex items-center gap-1.5 rounded-xl border border-ember/30 bg-ember/5 px-3 py-1">
+                    <span className="text-[12px] font-medium text-ember">Delete?</span>
+                    <Button size="sm" variant="danger" onClick={() => void remove(event.id)}>Yes</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(null)}>No</Button>
+                  </div>
+                ) : (
+                  <>
+                    <Button size="sm" variant="outline" onClick={() => start(event)}><Pencil className="size-3.5" /> Edit</Button>
+                    <Button size="sm" variant="danger" onClick={() => setConfirmDelete(event.id)} aria-label="Delete"><Trash2 className="size-3.5" /></Button>
+                  </>
+                )}
               </div>
             </article>
           ))}
@@ -387,6 +420,7 @@ export function AdminArticles() {
   const { data, loading, error, reload } = useApi<{ articles: Article[] }>('/admin/articles')
   const [editing, setEditing] = useState<Record<string, any> | null>(null)
   const [saving, setSaving] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   useSeo({ title: 'Article management', description: 'Create and edit STHENOS journal articles.' })
 
   const start = (article?: Article) => {
@@ -412,7 +446,7 @@ export function AdminArticles() {
   }
 
   const remove = async (id: string) => {
-    if (!window.confirm('Delete this article?')) return
+    setConfirmDelete(null)
     await api(`/admin/articles/${id}`, { method: 'DELETE' })
     reload()
   }
@@ -440,19 +474,29 @@ export function AdminArticles() {
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="space-y-3">
           {data?.articles.map((article) => (
-            <article key={article.id} className="flex flex-wrap items-center justify-between gap-3 border border-line bg-paper p-4">
+            <article key={article.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-paper p-5">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="label">{article.category}</span>
                   {article.featured ? <Badge tone="ink">Featured</Badge> : null}
                   {article.premium ? <Badge tone="premium">Members</Badge> : null}
                 </div>
-                <p className="mt-1 text-[14px] font-medium">{article.title}</p>
-                <p className="text-[11px] text-steel">{article.author} · {formatDate(article.published_at)} · {article.read_time} min</p>
+                <p className="mt-1.5 text-[14.5px] font-medium">{article.title}</p>
+                <p className="text-[11.5px] text-steel">{article.author} · {formatDate(article.published_at)} · {article.read_time} min</p>
               </div>
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => start(article)}><Pencil className="size-3.5" /> Edit</Button>
-                <Button size="sm" variant="danger" onClick={() => void remove(article.id)}><Trash2 className="size-3.5" /></Button>
+                {confirmDelete === article.id ? (
+                  <div className="flex items-center gap-1.5 rounded-xl border border-ember/30 bg-ember/5 px-3 py-1">
+                    <span className="text-[12px] font-medium text-ember">Delete?</span>
+                    <Button size="sm" variant="danger" onClick={() => void remove(article.id)}>Yes</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(null)}>No</Button>
+                  </div>
+                ) : (
+                  <>
+                    <Button size="sm" variant="outline" onClick={() => start(article)}><Pencil className="size-3.5" /> Edit</Button>
+                    <Button size="sm" variant="danger" onClick={() => setConfirmDelete(article.id)} aria-label="Delete"><Trash2 className="size-3.5" /></Button>
+                  </>
+                )}
               </div>
             </article>
           ))}

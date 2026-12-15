@@ -54,10 +54,11 @@ export function AdminSubscriptions() {
   const [busy, setBusy] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [flashed, setFlashed] = useState<Record<string, boolean>>({})
+  const [confirmAction, setConfirmAction] = useState<{ id: string; body: Record<string, unknown>; label: string } | null>(null)
   useSeo({ title: 'Subscriptions', description: 'Verify coach membership payments.' })
 
-  const act = async (id: string, body: Record<string, unknown>, confirmMsg: string) => {
-    if (!window.confirm(confirmMsg)) return
+  const act = async (id: string, body: Record<string, unknown>) => {
+    setConfirmAction(null)
     setBusy(id)
     setErrors((current) => ({ ...current, [id]: '' }))
     try {
@@ -99,7 +100,7 @@ export function AdminSubscriptions() {
       {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {tabs.map((item) => {
                 const labels: Record<Tab, string> = {
                   pending: t('admin.pendingSubs'),
@@ -114,15 +115,15 @@ export function AdminSubscriptions() {
                     key={item}
                     type="button"
                     onClick={() => setTab(item)}
-                    className={`inline-flex items-center gap-2 border px-3 py-1.5 text-[12px] ${tab === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
+                    className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${tab === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
                   >
                     {labels[item]}
-                    <span className={`text-[10px] tabular-nums ${tab === item ? 'text-bone/60' : 'text-faint'}`}>{tabCount(item)}</span>
+                    <span className={`text-[10px] tabular-nums ${tab === item ? 'text-bone/65' : 'text-faint'}`}>{tabCount(item)}</span>
                   </button>
                 )
               })}
             </div>
-            <p className="text-[11px] text-steel">
+            <p className="text-[11.5px] text-steel">
               <span className="font-medium text-ink">{foundingLeft}</span> {t('admin.foundingLeft')} · {data.founding.used}/{data.founding.limit}
             </p>
           </div>
@@ -130,8 +131,8 @@ export function AdminSubscriptions() {
           {selected.length === 0 ? (
             <EmptyState title={t('admin.subsEmpty')} />
           ) : (
-            <div className="border border-line bg-paper">
-              <div className="hidden grid-cols-[1.6fr_1fr_0.9fr_0.9fr_0.7fr_1.2fr] gap-3 border-b border-line bg-bone px-4 py-2.5 text-[10px] sm:grid">
+            <div className="overflow-hidden rounded-2xl border border-line bg-paper">
+              <div className="hidden grid-cols-[1.6fr_1fr_0.9fr_0.9fr_0.7fr_1.2fr] gap-3 border-b border-line bg-bone px-5 py-3 text-[10px] sm:grid">
                 <span className="label">{t('admin.coachCol') ?? 'Coach'}</span>
                 <span className="label">{t('admin.planCol') ?? 'Plan'}</span>
                 <span className="label text-end">{t('admin.amountCol') ?? 'Amount'}</span>
@@ -145,18 +146,18 @@ export function AdminSubscriptions() {
                   const coachVerified = item.coach?.verified === 'approved'
                   const action = needsAction(item)
                   return (
-                    <li key={item.id} className={`px-4 py-4 ${action ? 'border-s-2 border-ember bg-ember/[0.03]' : ''} ${flashed[item.id] ? 'row-flash' : ''}`}>
+                    <li key={item.id} className={`px-5 py-5 ${action ? 'border-s-2 border-ember bg-ember/[0.03]' : ''} ${flashed[item.id] ? 'row-flash' : ''}`}>
                       <div className="grid gap-3 sm:grid-cols-[1.6fr_1fr_0.9fr_0.9fr_0.7fr_1.2fr] sm:items-center">
                         <div className="min-w-0">
                           <p className="text-[10px] text-steel sm:hidden">{t('admin.coachCol') ?? 'Coach'}</p>
-                          <p className="text-[13px] font-medium">{item.coach?.name ?? item.coach_id}</p>
-                          <p className="text-[11px] text-steel">{item.coach?.email} {item.coach?.city ? `· ${item.coach.city}` : ''}</p>
+                          <p className="text-[13.5px] font-medium">{item.coach?.name ?? item.coach_id}</p>
+                          <p className="text-[11.5px] text-steel">{item.coach?.email} {item.coach?.city ? `· ${item.coach.city}` : ''}</p>
                           {action ? <p className="mt-1 text-[10px] font-medium text-ember">{t('admin.needsAction') ?? 'Needs action'}</p> : null}
                         </div>
 
                         <div>
                           <p className="text-[10px] text-steel sm:hidden">{t('admin.planCol') ?? 'Plan'}</p>
-                          <p className="text-[12.5px]">{item.plan?.name ?? item.plan_id}</p>
+                          <p className="text-[12.5px] font-medium">{item.plan?.name ?? item.plan_id}</p>
                           <p className="text-[11px] text-steel">{item.period === 'yearly' ? t('plans.yearly') : t('plans.monthly')}</p>
                         </div>
 
@@ -182,7 +183,7 @@ export function AdminSubscriptions() {
                           <p className="text-[10px] text-steel sm:hidden">{t('admin.receiptCol') ?? 'Receipt'}</p>
                           {item.receipt_url ? (
                             <a href={item.receipt_url} target="_blank" rel="noreferrer" className="group flex items-center gap-2">
-                              <img src={item.receipt_url} alt={t('admin.receipt')} width={56} height={64} loading="lazy" className="h-16 w-14 border border-line bg-bone object-cover" />
+                              <img src={item.receipt_url} alt={t('admin.receipt')} width={56} height={64} loading="lazy" className="h-16 w-14 rounded-lg border border-line bg-bone object-cover" />
                               <span className="text-[11px] font-medium group-hover:underline">{t('admin.receipt')}</span>
                             </a>
                           ) : (
@@ -195,15 +196,21 @@ export function AdminSubscriptions() {
                         </div>
                       </div>
 
-                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                        {isPending ? (
+                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                        {confirmAction?.id === item.id ? (
+                          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-ember/30 bg-ember/5 px-3 py-1.5">
+                            <span className="text-[12px] font-medium text-ink">{confirmAction.label}</span>
+                            <Button size="sm" loading={busy === item.id} onClick={() => void act(item.id, confirmAction.body)}>Confirm</Button>
+                            <Button size="sm" variant="ghost" onClick={() => setConfirmAction(null)}>Cancel</Button>
+                          </div>
+                        ) : isPending ? (
                           <>
                             <Input
                               value={notes[item.id] ?? ''}
                               onChange={(event) => setNotes((current) => ({ ...current, [item.id]: event.target.value }))}
                               placeholder={t('admin.adminNote')}
                               aria-label={t('admin.adminNote')}
-                              className="h-9 min-w-[180px] flex-1 text-[12px]"
+                              className="h-10 min-w-[180px] flex-1 text-[12px]"
                             />
                             <label className={`flex items-center gap-2 text-[11px] ${foundingLeft === 0 ? 'text-faint' : 'text-steel'}`}>
                               <input
@@ -215,10 +222,29 @@ export function AdminSubscriptions() {
                               />
                               {t('admin.foundingGrant')}
                             </label>
-                            <Button size="sm" className="h-11" loading={busy === item.id} onClick={() => void act(item.id, { action: 'approve', admin_notes: notes[item.id] ?? '', founding: Boolean(founding[item.id]) }, t('admin.confirmApprove') ?? 'Approve this payment?')}>
+                            <Button
+                              size="sm"
+                              className="h-10"
+                              loading={busy === item.id}
+                              onClick={() => setConfirmAction({
+                                id: item.id,
+                                body: { action: 'approve', admin_notes: notes[item.id] ?? '', founding: Boolean(founding[item.id]) },
+                                label: t('admin.confirmApprove') ?? 'Approve this payment?',
+                              })}
+                            >
                               <Check className="size-3.5" /> {t('admin.approve')}
                             </Button>
-                            <Button size="sm" variant="danger" className="h-11" loading={busy === item.id} onClick={() => void act(item.id, { action: 'reject', admin_notes: notes[item.id] ?? '' }, t('admin.confirmReject') ?? 'Reject this payment?')}>
+                            <Button
+                              size="sm"
+                              variant="danger"
+                              className="h-10"
+                              loading={busy === item.id}
+                              onClick={() => setConfirmAction({
+                                id: item.id,
+                                body: { action: 'reject', admin_notes: notes[item.id] ?? '' },
+                                label: t('admin.confirmReject') ?? 'Reject this payment?',
+                              })}
+                            >
                               <X className="size-3.5" /> {t('admin.reject')}
                             </Button>
                           </>
@@ -231,19 +257,29 @@ export function AdminSubscriptions() {
                               value={days[item.id] ?? '30'}
                               onChange={(event) => setDays((current) => ({ ...current, [item.id]: event.target.value }))}
                               aria-label={t('admin.extendDays')}
-                              className="h-9 w-20 text-[12px]"
+                              className="h-10 w-20 text-[12px]"
                             />
-                            <Button size="sm" variant="outline" className="h-11" loading={busy === item.id} onClick={() => void act(item.id, { action: 'extend', days: Number(days[item.id] ?? 30), admin_notes: notes[item.id] ?? '' }, t('admin.confirmExtend') ?? 'Extend this subscription?')}>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-10"
+                              loading={busy === item.id}
+                              onClick={() => setConfirmAction({
+                                id: item.id,
+                                body: { action: 'extend', days: Number(days[item.id] ?? 30), admin_notes: notes[item.id] ?? '' },
+                                label: t('admin.confirmExtend') ?? 'Extend this subscription?',
+                              })}
+                            >
                               <CalendarPlus className="size-3.5" /> {t('admin.extend')}
                             </Button>
                             {item.coach ? (
-                              <Link to={`/coaches/${item.coach.slug}`} className="inline-flex h-11 items-center gap-1 text-[12px] text-steel hover:underline">
+                              <Link to={`/coaches/${item.coach.slug}`} className="inline-flex h-10 items-center gap-1 text-[12px] font-medium text-steel hover:text-ink hover:underline">
                                 {t('common.viewProfile')} <ArrowUpRight className="size-3.5" />
                               </Link>
                             ) : null}
                           </>
                         )}
-                        {errors[item.id] ? <p role="alert" className="w-full border border-ember/30 bg-ember/5 p-2 text-[12px] text-ember">{errors[item.id]}</p> : null}
+                        {errors[item.id] ? <p role="alert" className="w-full rounded-xl border border-ember/30 bg-ember/5 p-2.5 text-[12px] text-ember">{errors[item.id]}</p> : null}
                       </div>
                     </li>
                   )
@@ -251,8 +287,6 @@ export function AdminSubscriptions() {
               </ul>
             </div>
           )}
-
-          {errors && Object.keys(errors).length > 0 ? null : null}
         </div>
       ) : null}
     </AdminShell>

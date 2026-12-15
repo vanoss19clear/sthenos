@@ -70,8 +70,8 @@ export function ProgressChart({ records }: { records: ProgressRecord[] }) {
   const deltaText = delta === 0 ? t('chart.noChange') : `${delta > 0 ? '+' : ''}${fmt(delta)} ${t('chart.sinceFirst')}`
 
   return (
-    <div className="border border-line bg-paper">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4">
+    <div className="overflow-hidden rounded-2xl border border-line bg-paper">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-4 sm:px-6">
         <MetricPicker metric={metric} onChange={setMetric} />
         <div className="text-end">
           <p className="label">{t(active.label)}</p>
@@ -124,7 +124,7 @@ function MetricPicker({ metric, onChange }: { metric: Metric; onChange: (metric:
           type="button"
           onClick={() => onChange(item.key)}
           aria-pressed={metric === item.key}
-          className={`rounded-xs border px-2.5 py-1 text-[11px] transition-colors duration-[var(--dur-2)] ${metric === item.key ? 'border-ink bg-ink text-bone' : 'border-line text-steel hover:border-ink hover:text-ink'}`}
+          className={`rounded-full border px-3 py-1 text-[11.5px] font-medium whitespace-nowrap transition-colors duration-[var(--dur-2)] ${metric === item.key ? 'border-ink bg-ink text-bone' : 'border-line bg-bone text-steel hover:border-ink hover:text-ink'}`}
         >
           {t(item.label)}
         </button>

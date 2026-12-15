@@ -62,7 +62,7 @@ export function VerifyEmail({ initialMessage, initialDevCode, onDone, compact = 
 
   if (done) {
     return (
-      <div className="flex items-start gap-3 border border-moss/30 bg-moss/5 p-4 text-[13px] text-moss">
+      <div className="flex items-start gap-3 rounded-2xl border border-moss/30 bg-moss/5 p-4 text-[13px] text-moss">
         <Check className="mt-0.5 size-4 shrink-0" />
         <div>
           <p className="font-medium">{t('auth.verifyDone')}</p>
@@ -73,7 +73,7 @@ export function VerifyEmail({ initialMessage, initialDevCode, onDone, compact = 
   }
 
   return (
-    <div className={compact ? 'border border-line bg-paper p-4' : 'space-y-3'}>
+    <div className={compact ? 'rounded-2xl border border-line bg-paper p-5' : 'space-y-3'}>
       <div className="flex items-start gap-2">
         {compact ? <MailCheck className="mt-0.5 size-4 shrink-0 text-ember" /> : null}
         <div>
@@ -102,7 +102,7 @@ export function VerifyEmail({ initialMessage, initialDevCode, onDone, compact = 
             />
           </Field>
           {error ? (
-            <p role="alert" className="border border-ember/30 bg-ember/5 p-2.5 text-[12px] text-ember">
+            <p role="alert" className="rounded-xl border border-ember/30 bg-ember/5 p-2.5 text-[12px] text-ember">
               {error}
             </p>
           ) : null}
@@ -118,7 +118,7 @@ export function VerifyEmail({ initialMessage, initialDevCode, onDone, compact = 
       ) : (
         <div className="mt-3">
           {error ? (
-            <p role="alert" className="mb-2 border border-ember/30 bg-ember/5 p-2.5 text-[12px] text-ember">
+            <p role="alert" className="mb-2 rounded-xl border border-ember/30 bg-ember/5 p-2.5 text-[12px] text-ember">
               {error}
             </p>
           ) : null}
