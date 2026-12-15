@@ -24,12 +24,12 @@ function Wordmark({ onDark = false, variant = 'horizontal' }: { onDark?: boolean
     return (
       <Link to="/" className="group inline-flex shrink-0 items-center" aria-label="STHENOS">
         <img
-          src="/brand/logo-stacked.png"
+          src="/brand/logo-tile-stacked.png"
           alt="STHENOS"
           width={900}
-          height={474}
+          height={493}
           decoding="async"
-          className="h-auto w-[130px] sm:w-[160px] md:w-[180px]"
+          className="h-auto w-[200px] sm:w-[220px]"
         />
       </Link>
     )
@@ -45,7 +45,7 @@ function Wordmark({ onDark = false, variant = 'horizontal' }: { onDark?: boolean
           width={512}
           height={512}
           decoding="async"
-          className="size-8 shrink-0 rounded-md sm:size-9"
+          className="h-11 w-auto shrink-0 rounded-md sm:h-12"
         />
         <span className="font-display text-[20px] font-bold tracking-[-0.02em] leading-none text-ink sm:text-[22px]">
           STHENOS

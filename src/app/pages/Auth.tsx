@@ -36,12 +36,12 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
           <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" aria-hidden />
           <div className="relative">
             <img
-              src="/brand/logo-stacked-full.png"
+              src="/brand/logo-tile-full.png"
               alt="STHENOS"
               width={900}
-              height={513}
+              height={530}
               decoding="async"
-              className="h-auto w-[180px]"
+              className="h-auto w-[200px] sm:w-[220px]"
             />
             <p className="label mt-4 text-bone/60">STHENOS · Sétif</p>
             <h2 className="font-display mt-6 max-w-md text-balance text-[clamp(42px,5vw,68px)] leading-[0.9]">
