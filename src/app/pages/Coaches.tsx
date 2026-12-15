@@ -1,9 +1,9 @@
-import { ArrowLeft, ArrowUpRight, MapPin, Search, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, MapPin, Search, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import type { CoachReview, CoachWithSubscription } from '../../shared/types'
-import { CoachCard } from '../components/cards'
 import { Badge, Button, Container, EmptyState, ErrorPanel, Field, Input, Loader, PageHead, Select, Stars, Textarea } from '../components/ui'
+import { Reveal } from '../components/motion'
 import { api, formatDate, formatDzd } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
@@ -11,7 +11,7 @@ import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
 
 export function Coaches() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') ?? '')
   const city = params.get('city') ?? ''
@@ -51,73 +51,115 @@ export function Coaches() {
     setParams(next)
   }
 
+  const activeFilters = [city, specialty, band].filter(Boolean).length
+
   return (
     <>
       <PageHead dark eyebrow={`03 / ${t('nav.coaches')}`} title={t('coaches.title')} lead={t('coaches.lead')}>
-        <div className="flex items-center gap-2 border border-line bg-paper px-3 py-2">
-          <ShieldCheck className="size-4 text-moss" />
-          <span className="text-[12px] text-steel">{t('coaches.verifiedBadge')}</span>
+        <div className="flex items-center gap-2 border border-bone/20 px-3 py-2">
+          <ShieldCheck className="size-4 text-acid" />
+          <span className="text-[12px] text-bone/70">{t('coaches.verifiedBadge')}</span>
         </div>
       </PageHead>
       <Container className="py-8 sm:py-12">
-        <div className="grid grid-cols-2 gap-3 border-b border-line pb-6 lg:grid-cols-[1fr_auto_auto_auto_auto]">
-          <div className="relative col-span-2 lg:col-span-1">
-            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('coaches.searchPlaceholder')} className="ps-9" aria-label={t('common.search')} />
+        {/* Filter rail */}
+        <div className="flex flex-col gap-4 border-b border-line pb-6">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
+              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('coaches.searchPlaceholder')} className="ps-9" aria-label={t('common.search')} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select value={city} onChange={(event) => update('city', event.target.value)} aria-label={t('common.city')} className="w-auto min-w-[8rem]">
+                <option value="">{t('common.all')} {t('common.city')}</option>
+                {(data?.cities ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+              </Select>
+              <Select value={specialty} onChange={(event) => update('specialty', event.target.value)} aria-label={t('common.specialty')} className="w-auto min-w-[8rem]">
+                <option value="">{t('common.all')} {t('common.specialty')}</option>
+                {(data?.specialties ?? []).map((item) => <option key={item} value={item}>{item}</option>)}
+              </Select>
+              <Select value={band} onChange={(event) => update('band', event.target.value)} aria-label={t('coaches.band')} className="w-auto min-w-[8rem]">
+                <option value="">{t('common.all')} {t('coaches.band')}</option>
+                <option value="low">{t('coaches.bandLow')}</option>
+                <option value="mid">{t('coaches.bandMid')}</option>
+                <option value="high">{t('coaches.bandHigh')}</option>
+              </Select>
+              <Select value={sort} onChange={(event) => update('sort', event.target.value)} aria-label={t('coaches.sort')} className="w-auto min-w-[8rem]">
+                <option value="placement">{t('coaches.sortPlacement')}</option>
+                <option value="rating">{t('coaches.sortRating')}</option>
+                <option value="price-low">{t('coaches.sortPrice')}</option>
+                <option value="popular">{t('coaches.sortPopular')}</option>
+              </Select>
+              {activeFilters > 0 ? (
+                <Button variant="ghost" size="sm" onClick={() => setParams(new URLSearchParams())}>
+                  {t('common.clearFilters')}
+                </Button>
+              ) : null}
+            </div>
           </div>
-          <Select value={city} onChange={(event) => update('city', event.target.value)} className="w-full" aria-label={t('common.city')}>
-            <option value="">{t('common.all')} — {t('common.city')}</option>
-            {(data?.cities ?? []).map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </Select>
-          <Select value={specialty} onChange={(event) => update('specialty', event.target.value)} className="w-full" aria-label={t('common.specialty')}>
-            <option value="">{t('common.all')} — {t('common.specialty')}</option>
-            {(data?.specialties ?? []).map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </Select>
-          <Select value={band} onChange={(event) => update('band', event.target.value)} className="w-full" aria-label={t('coaches.band')}>
-            <option value="">{t('common.all')} — {t('coaches.band')}</option>
-            <option value="low">{t('coaches.bandLow')}</option>
-            <option value="mid">{t('coaches.bandMid')}</option>
-            <option value="high">{t('coaches.bandHigh')}</option>
-          </Select>
-          <Select value={sort} onChange={(event) => update('sort', event.target.value)} className="w-full" aria-label={t('coaches.sort')}>
-            <option value="placement">{t('coaches.sortPlacement')}</option>
-            <option value="rating">{t('coaches.sortRating')}</option>
-            <option value="price-low">{t('coaches.sortPrice')}</option>
-            <option value="popular">{t('coaches.sortPopular')}</option>
-          </Select>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[12px] text-steel">{t('coaches.placementNote')}</p>
-          <div className="flex items-center gap-2">
-            <Badge tone="pro">{t('coaches.pro')}</Badge>
-            <Badge tone="founding">{t('coaches.founding')}</Badge>
-            <Badge tone="verified">{t('coaches.verifiedBadge')}</Badge>
+          <div className="flex items-center justify-between">
+            <p className="text-[12px] text-steel">
+              {data ? `${data.total} ${t('coaches.title').toLowerCase()}` : '—'}
+            </p>
+            <div className="flex items-center gap-2">
+              <Badge tone="pro">{t('coaches.pro')}</Badge>
+              <Badge tone="founding">{t('coaches.founding')}</Badge>
+              <Badge tone="verified">{t('coaches.verifiedBadge')}</Badge>
+            </div>
           </div>
         </div>
 
         <div className="mt-8">
           {loading ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {[0, 1, 2].map((index) => (
-                <div key={index} className="h-96 animate-pulse border border-line bg-paper" />
-              ))}
+            <div className="space-y-6">
+              {[0, 1, 2].map((index) => <div key={index} className="h-48 animate-pulse border border-line bg-paper" />)}
             </div>
           ) : error ? (
             <ErrorPanel message={error.message} onRetry={reload} />
           ) : data && data.coaches.length > 0 ? (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {data.coaches.map((coach) => (
-                <CoachCard key={coach.id} coach={coach} />
+            <ul className="divide-y divide-line">
+              {data.coaches.map((coach, index) => (
+                <Reveal key={coach.id}>
+                  <li className={`grid gap-6 py-10 lg:grid-cols-[1fr_1.2fr] lg:gap-12 ${index % 2 === 1 ? 'lg:[direction:rtl]' : ''}`}>
+                    <div className="overflow-hidden border border-line bg-bone-2">
+                      {coach.image_url ? (
+                        <img src={coach.image_url} alt={coach.full_name} className="aspect-[4/5] w-full object-cover" loading="lazy" />
+                      ) : (
+                        <div className="aspect-[4/5] w-full bg-ink" />
+                      )}
+                    </div>
+                    <div className="flex flex-col justify-center">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {coach.verified === 'approved' ? <Badge tone="verified">{t('coaches.verifiedBadge')}</Badge> : null}
+                        {coach.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
+                        {coach.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
+                        <span className="label">{coach.account_type}</span>
+                      </div>
+                      <h2 className="font-display mt-4 text-[clamp(44px,6vw,72px)] leading-[0.9]">{coach.full_name}</h2>
+                      <p className="label mt-2">{coach.specialties.join(' · ')}</p>
+                      <p className="mt-3 flex items-center gap-1.5 text-[13px] text-steel">
+                        <MapPin className="size-3.5" /> {coach.city}
+                      </p>
+                      <div className="mt-4 flex items-center gap-2 text-[12px]">
+                        <Stars value={coach.rating} size={11} />
+                        <span className="font-medium">{coach.rating.toFixed(1)}</span>
+                        <span className="text-steel">({coach.review_count})</span>
+                      </div>
+                      <p className="mt-4 max-w-md text-[13.5px] leading-relaxed text-steel line-clamp-3">{coach.bio}</p>
+                      <div className="mt-6 flex items-end justify-between gap-4 border-t border-line pt-4">
+                        <div>
+                          <p className="label">{t('coaches.hourly')}</p>
+                          <p className="font-mono text-[22px] font-semibold tabular-nums">{formatDzd(coach.hourly_rate, locale)}</p>
+                        </div>
+                        <Link to={`/coaches/${coach.slug}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-ink hover:text-ember">
+                          {t('common.viewProfile')} <ArrowUpRight className="size-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  </li>
+                </Reveal>
               ))}
-            </div>
+            </ul>
           ) : (
             <EmptyState title={t('common.noResults')} body={t('coaches.noMatch')} />
           )}
@@ -211,176 +253,158 @@ export function CoachProfilePage() {
 
   return (
     <>
-      <div className="border-b border-line bg-paper pb-10 pt-24 sm:pb-14 sm:pt-32">
-        <Container>
-          <Link to="/coaches" className="inline-flex items-center gap-1 text-[12px] text-steel hover:text-ink">
-            <ArrowLeft className="size-3.5 rtl:rotate-180" /> {t('coaches.title')}
-          </Link>
-          <div className="mt-8 grid gap-8 sm:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr] lg:gap-12">
-            <div className="overflow-hidden border border-line bg-bone-2">
-              {coach.image_url ? <img src={coach.image_url} alt={coach.full_name} className="aspect-[4/5] w-full object-cover" loading="lazy" /> : <div className="aspect-[4/5] w-full bg-ink" />}
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                {coach.verified === 'approved' ? (
-                  <Badge tone="verified">
-                    <ShieldCheck className="size-3" /> {t('coaches.verifiedBadge')}
-                  </Badge>
-                ) : null}
-                {coach.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
-                {coach.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
-                <span className="label">{coach.account_type}</span>
-              </div>
-              <h1 className="font-display mt-4 text-[clamp(38px,5.6vw,64px)]">{coach.full_name}</h1>
-              <p className="mt-2 flex items-center gap-1.5 text-[14px] text-steel">
-                <MapPin className="size-4" /> {coach.city}
-              </p>
-              <div className="mt-4 flex items-center gap-2">
-                <Stars value={coach.rating} />
-                <span className="text-[13px] font-medium">{coach.rating.toFixed(1)}</span>
-                <span className="text-[12px] text-steel">({coach.review_count} {t('common.reviews').toLowerCase()})</span>
-              </div>
-              <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-steel">{coach.bio}</p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {coach.specialties.map((specialty) => (
-                  <span key={specialty} className="border border-line px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] text-steel">
-                    {specialty}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-6 flex flex-wrap gap-4 text-[12px] text-steel">
-                <span>{coach.experience}</span>
-                <span>·</span>
-                <span>
-                  {t('coaches.hourly')}: {formatDzd(coach.hourly_rate, locale)}
-                </span>
-                {coach.social_media.instagram ? (
-                  <a href={`https://instagram.com/${coach.social_media.instagram.replace('@', '')}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-ink">
-                    Instagram <ArrowUpRight className="size-3" />
-                  </a>
-                ) : null}
-              </div>
-            </div>
+      {/* Full-bleed portrait hero */}
+      <section className="relative h-[70svh] min-h-[480px] overflow-hidden bg-midnight">
+        {coach.image_url ? (
+          <img src={coach.image_url} alt={coach.full_name} className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <div className="absolute inset-0 bg-ink" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/40 to-transparent" />
+        <div className="relative flex h-full flex-col justify-end p-6 sm:p-10 lg:p-16">
+          <div className="flex flex-wrap items-center gap-2">
+            {coach.verified === 'approved' ? <Badge tone="verified">{t('coaches.verifiedBadge')}</Badge> : null}
+            {coach.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
+            {coach.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
           </div>
-        </Container>
-      </div>
+          <h1 className="font-display mt-4 text-[clamp(48px,9vw,120px)] leading-[0.85] text-bone">{coach.full_name}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-bone/70">
+            <span className="flex items-center gap-1.5"><MapPin className="size-3.5" /> {coach.city}</span>
+            <span className="flex items-center gap-1.5"><Stars value={coach.rating} size={12} /> {coach.rating.toFixed(1)} ({coach.review_count})</span>
+            <span className="font-mono tabular-nums">{formatDzd(coach.hourly_rate, locale)} / hr</span>
+          </div>
+        </div>
+      </section>
 
       <Container className="py-12 sm:py-16">
-        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
-          <div className="space-y-12">
-            <section>
-              <h2 className="font-display border-b border-line pb-4 text-[28px]">{t('coaches.services')}</h2>
-              <ul className="divide-y divide-line">
-                {coach.services.map((service) => (
-                  <li key={service.name} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
-                    <div>
-                      <p className="text-[15px] font-medium">{service.name}</p>
-                      <p className="text-[12px] text-steel">{service.duration}</p>
-                    </div>
-                    <p className="text-[14px] tabular-nums">{formatDzd(service.price, locale)}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section>
-              <div className="flex items-baseline justify-between border-b border-line pb-4">
-                <h2 className="font-display text-[28px]">{t('common.reviews')}</h2>
-                <span className="label">{reviews.length}</span>
+        <div className="grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-16">
+          {/* Sticky left column */}
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+            <div className="border border-line bg-paper p-6">
+              <p className="label">{t('coaches.hourly')}</p>
+              <p className="font-mono mt-2 text-[36px] font-semibold tabular-nums">{formatDzd(coach.hourly_rate, locale)}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {coach.subscription?.pro ? <Badge tone="pro">{t('coaches.pro')}</Badge> : null}
+                {coach.subscription?.founding ? <Badge tone="founding">{t('coaches.founding')}</Badge> : null}
               </div>
-              {reviews.length === 0 ? <p className="py-6 text-[14px] text-steel">{t('coaches.noReviews')}</p> : null}
-              <ul className="divide-y divide-line">
-                {reviews.map((item) => (
-                  <li key={item.id} className="py-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-[14px] font-medium">{item.author_name}</p>
-                        <p className="text-[11px] text-steel">{formatDate(item.created_at, locale)}</p>
-                      </div>
-                      <Stars value={item.rating} size={12} />
+              <p className="mt-4 text-[12px] text-steel">{coach.experience}</p>
+              <p className="mt-1 text-[12px] text-steel">{coach.specialties.join(' · ')}</p>
+              <Link to="#enquiry" className="mt-6 inline-flex h-11 w-full items-center justify-center bg-ember text-[14px] font-medium text-white hover:bg-ember-2">
+                {t('coaches.contact')}
+              </Link>
+              {coach.social_media.instagram ? (
+                <a href={`https://instagram.com/${coach.social_media.instagram.replace('@', '')}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-full items-center justify-center border border-line px-4 py-2 text-[13px] text-steel hover:text-ink">
+                  Instagram <ArrowUpRight className="ms-1 size-3" />
+                </a>
+              ) : null}
+            </div>
+            <div className="mt-6 border border-line bg-paper p-6">
+              <p className="label">{t('coaches.services')}</p>
+              <ul className="mt-3 divide-y divide-line">
+                {coach.services.map((service) => (
+                  <li key={service.name} className="flex items-baseline justify-between gap-2 py-3">
+                    <div>
+                      <p className="text-[14px] font-medium">{service.name}</p>
+                      <p className="text-[11px] text-steel">{service.duration}</p>
                     </div>
-                    <p className="mt-2 text-[13.5px] leading-relaxed text-steel">{item.content}</p>
+                    <p className="font-mono text-[13px] tabular-nums">{formatDzd(service.price, locale)}</p>
                   </li>
                 ))}
               </ul>
+            </div>
+          </aside>
 
-              <form onSubmit={sendReview} className="mt-6 border border-line bg-paper p-5">
-                <h3 className="font-display text-[22px]">{t('coaches.writeReview')}</h3>
+          {/* Right column */}
+          <div className="space-y-12">
+            <Reveal>
+              <section>
+                <p className="label">{t('coaches.bio') ?? 'Bio'}</p>
+                <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-ink">{coach.bio}</p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {coach.specialties.map((specialty) => (
+                    <span key={specialty} className="border border-line px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] text-steel">
+                      {specialty}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            </Reveal>
+
+            <Reveal>
+              <section id="reviews">
+                <div className="flex items-baseline justify-between border-b border-line pb-4">
+                  <h2 className="font-display text-[28px]">{t('common.reviews')}</h2>
+                  <span className="font-mono text-[13px] tabular-nums text-steel">{reviews.length}</span>
+                </div>
+                {reviews.length === 0 ? <p className="py-6 text-[14px] text-steel">{t('coaches.noReviews')}</p> : null}
+                <ul className="divide-y divide-line">
+                  {reviews.map((item) => (
+                    <li key={item.id} className="py-5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <div>
+                          <p className="text-[14px] font-medium">{item.author_name}</p>
+                          <p className="font-mono text-[11px] text-steel">{formatDate(item.created_at, locale)}</p>
+                        </div>
+                        <span className="font-mono text-[13px] tabular-nums">{item.rating.toFixed(1)}</span>
+                      </div>
+                      <p className="mt-2 text-[13.5px] leading-relaxed text-steel">{item.content}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </Reveal>
+
+            <Reveal>
+              <section id="enquiry">
+                <h2 className="font-display border-b border-line pb-4 text-[28px]">{t('coaches.contact')}</h2>
                 {user ? (
-                  <>
-                    <div className="mt-4">
+                  <form onSubmit={sendEnquiry} className="mt-6 space-y-4">
+                    <Field label="Focus">
+                      <Select value={enquiry.program_focus} onChange={(event) => setEnquiry((current) => ({ ...current, program_focus: event.target.value }))} className="w-full">
+                        <option value="General coaching">General coaching</option>
+                        {coach.specialties.map((item) => <option key={item} value={item}>{item}</option>)}
+                        <option value="Competition prep">Competition prep</option>
+                      </Select>
+                    </Field>
+                    <Field label={t('contact.message')}>
+                      <Textarea value={enquiry.message} onChange={(event) => setEnquiry((current) => ({ ...current, message: event.target.value }))} required minLength={20} placeholder="Goal, training history, current numbers." />
+                    </Field>
+                    <Button type="submit" loading={state.sending}>{t('common.send')}</Button>
+                    {state.message ? <p className="text-[12px] text-moss">{state.message}</p> : null}
+                    {state.error ? <p className="text-[12px] text-ember">{state.error}</p> : null}
+                  </form>
+                ) : (
+                  <Link to={`/login?next=/coaches/${coach.slug}`} className="mt-6 inline-flex h-11 items-center justify-center bg-ink px-6 text-[14px] font-medium text-bone">
+                    {t('common.signIn')}
+                  </Link>
+                )}
+              </section>
+            </Reveal>
+
+            <Reveal>
+              <section>
+                <h2 className="font-display border-b border-line pb-4 text-[28px]">{t('coaches.writeReview')}</h2>
+                {user ? (
+                  <form onSubmit={sendReview} className="mt-6 space-y-4">
+                    <div>
                       <p className="label mb-2">{t('common.rating')}</p>
                       <Stars value={review.rating} size={20} onRate={(rating) => setReview((current) => ({ ...current, rating }))} />
                     </div>
-                    <Field label={t('community.post')} className="mt-4">
+                    <Field label={t('community.post')}>
                       <Textarea value={review.content} onChange={(event) => setReview((current) => ({ ...current, content: event.target.value }))} placeholder="Describe your work with this coach." required minLength={10} />
                     </Field>
-                    <div className="mt-3 flex items-center gap-3">
-                      <Button type="submit" size="sm" loading={reviewState.sending}>
-                        {t('community.post')}
-                      </Button>
-                      {reviewState.message ? <span className="text-[12px] text-moss">{reviewState.message}</span> : null}
-                      {reviewState.error ? <span className="text-[12px] text-ember">{reviewState.error}</span> : null}
-                    </div>
-                  </>
+                    <Button type="submit" size="sm" loading={reviewState.sending}>{t('community.post')}</Button>
+                    {reviewState.message ? <span className="text-[12px] text-moss">{reviewState.message}</span> : null}
+                    {reviewState.error ? <span className="text-[12px] text-ember">{reviewState.error}</span> : null}
+                  </form>
                 ) : (
-                  <p className="mt-2 text-[13px] text-steel">
-                    <Link to={`/login?next=/coaches/${coach.slug}`} className="font-medium text-ink underline">
-                      {t('common.signIn')}
-                    </Link>{' '}
-                    to leave a review.
+                  <p className="mt-4 text-[13px] text-steel">
+                    <Link to={`/login?next=/coaches/${coach.slug}`} className="font-medium text-ink underline">{t('common.signIn')}</Link> to leave a review.
                   </p>
                 )}
-              </form>
-            </section>
+              </section>
+            </Reveal>
           </div>
-
-          <aside>
-            <form onSubmit={sendEnquiry} className="sticky top-24 border border-line bg-ink p-5 text-bone">
-              <p className="label text-bone/50">{t('coaches.contact')}</p>
-              <h2 className="font-display mt-2 text-[28px] text-bone">{coach.full_name}</h2>
-              <p className="mt-2 text-[13px] leading-relaxed text-bone/65">Tell the coach your goal and your current level. Enquiries go to the coach, not to a call centre.</p>
-              {user ? (
-                <div className="mt-5 space-y-3">
-                  <Field label="Focus" htmlFor="focus" className="[&_label]:text-bone/50">
-                    <Select id="focus" value={enquiry.program_focus} onChange={(event) => setEnquiry((current) => ({ ...current, program_focus: event.target.value }))} className="border-bone/20 bg-ink-2 text-bone">
-                      <option value="General coaching">General coaching</option>
-                      {coach.specialties.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                      <option value="Competition prep">Competition prep</option>
-                    </Select>
-                  </Field>
-                  <Field label={t('contact.message')} htmlFor="enquiry-message" className="[&_label]:text-bone/50">
-                    <Textarea
-                      id="enquiry-message"
-                      value={enquiry.message}
-                      onChange={(event) => setEnquiry((current) => ({ ...current, message: event.target.value }))}
-                      required
-                      minLength={20}
-                      className="border-bone/20 bg-ink-2 text-bone placeholder:text-bone/35"
-                      placeholder="Goal, training history, current numbers."
-                    />
-                  </Field>
-                  <Button type="submit" variant="paper" loading={state.sending} className="w-full">
-                    {t('common.send')}
-                  </Button>
-                  {state.message ? <p className="text-[12px] text-bone/70">{state.message}</p> : null}
-                  {state.error ? <p className="text-[12px] text-[#f2a68c]">{state.error}</p> : null}
-                </div>
-              ) : (
-                <Link to={`/login?next=/coaches/${coach.slug}`} className="mt-5 inline-flex h-11 w-full items-center justify-center bg-bone text-[14px] font-medium text-ink">
-                  {t('common.signIn')}
-                </Link>
-              )}
-              <div className="mt-5 border-t border-bone/15 pt-4 text-[12px] text-bone/50">
-                <p>{coach.email}</p>
-                <p className="mt-1">{coach.experience}</p>
-              </div>
-            </form>
-          </aside>
         </div>
       </Container>
     </>
