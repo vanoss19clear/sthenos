@@ -177,7 +177,7 @@ export function MobileBottomPill() {
               >
                 <div className="p-5">
                   <div className="flex items-center justify-between border-b border-white/12 pb-3.5">
-                    <span className="font-display text-xl tracking-tight text-bone">STHENOS</span>
+                    <img src="/brand/logo-mark.png" alt="STHENOS" width={827} height={512} decoding="async" className="h-7 w-auto" />
                     <div className="flex items-center gap-1 rounded-full bg-white/10 p-0.5" role="group" aria-label="Language">
                       {locales.map((item) => (
                         <button

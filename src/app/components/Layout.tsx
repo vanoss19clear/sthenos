@@ -18,30 +18,40 @@ const navItems = [
   { to: '/pricing', key: 'nav.pricing' },
 ]
 
-function Wordmark({ onDark = false }: { onDark?: boolean }) {
+function Wordmark({ onDark = false, variant = 'horizontal' }: { onDark?: boolean; variant?: 'horizontal' | 'stacked' }) {
+  void onDark
+  if (variant === 'stacked') {
+    return (
+      <Link to="/" className="group inline-flex shrink-0 items-center" aria-label="STHENOS">
+        <img
+          src="/brand/logo-stacked.png"
+          alt="STHENOS"
+          width={900}
+          height={474}
+          decoding="async"
+          className="h-auto w-[130px] sm:w-[160px] md:w-[180px]"
+        />
+      </Link>
+    )
+  }
   return (
-    <Link
-      to="/"
-      className="group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap"
-      aria-label="STHENOS home"
-    >
-      <span
-        className={cx(
-          'grid size-6 shrink-0 place-items-center border transition-transform duration-200 group-hover:rotate-45',
-          onDark ? 'border-bone/40' : 'border-ink',
-        )}
-        aria-hidden
-      >
-        <span className={cx('size-2 rotate-45', onDark ? 'bg-bone' : 'bg-ember')} />
-      </span>
-      <span
-        className={cx(
-          'font-display text-[22px] font-bold tracking-[-0.02em] leading-none',
-          onDark ? 'text-bone' : 'text-ink',
-        )}
-      >
-        STHENOS
-      </span>
+    <Link to="/" className="group inline-flex shrink-0 items-center" aria-label="STHENOS">
+      <img
+        src="/brand/logo-horizontal.png"
+        alt="STHENOS"
+        width={960}
+        height={207}
+        decoding="async"
+        className="hidden h-7 w-auto min-[380px]:block sm:h-8 md:h-9"
+      />
+      <img
+        src="/brand/logo-mark.png"
+        alt="STHENOS"
+        width={827}
+        height={512}
+        decoding="async"
+        className="block h-7 w-auto min-[380px]:hidden"
+      />
     </Link>
   )
 }
@@ -302,7 +312,7 @@ export function Footer() {
       <Container className="py-14 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-[1.6fr_repeat(3,1fr)]">
           <div>
-            <Wordmark onDark />
+            <Wordmark onDark variant="stacked" />
             <p className="mt-6 max-w-xs text-[14px] leading-relaxed text-bone/65">
               {t('footer.tagline')}
             </p>

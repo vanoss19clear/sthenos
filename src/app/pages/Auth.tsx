@@ -35,7 +35,15 @@ function AuthShell({ title, subtitle, children, footer }: { title: string; subti
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-midnight via-midnight/75 to-midnight/50" aria-hidden />
           <div className="grid-lines pointer-events-none absolute inset-0 opacity-40" aria-hidden />
           <div className="relative">
-            <p className="label text-bone/60">STHENOS · Sétif</p>
+            <img
+              src="/brand/logo-stacked-full.png"
+              alt="STHENOS"
+              width={900}
+              height={513}
+              decoding="async"
+              className="h-auto w-[180px]"
+            />
+            <p className="label mt-4 text-bone/60">STHENOS · Sétif</p>
             <h2 className="font-display mt-6 max-w-md text-balance text-[clamp(42px,5vw,68px)] leading-[0.9]">
               Structured training. Measured progress.
             </h2>
