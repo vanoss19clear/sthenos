@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Exercise, Program } from '../../shared/types'
 import { Badge, Button, Container, CoverImage, DifficultyBadge, ErrorPanel, RouteSkeleton, Stars } from '../components/ui'
+import { MobileProgramDetail } from '../components/mobile/MobileProgramDetail'
 import { api, formatDzd } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
@@ -23,6 +24,7 @@ export function ProgramDetail() {
   const { data, loading, error, reload } = useApi<Detail>(`/programs/${slug}`)
   const exerciseData = useApi<{ exercises: Exercise[] }>('/exercises')
   const [starting, setStarting] = useState(false)
+  const [startingMobile, setStartingMobile] = useState(false)
   const [startError, setStartError] = useState('')
 
   useSeo({
@@ -47,6 +49,23 @@ export function ProgramDetail() {
   const slugByName = new Map((exerciseData.data?.exercises ?? []).map((exercise) => [exercise.name.toLowerCase(), exercise.slug]))
   const exerciseSlug = (name: string) => slugByName.get(name.toLowerCase())
 
+  const startMobile = async () => {
+    if (!user) {
+      navigate(`/signup?next=${encodeURIComponent(`/programs/${program.slug}`)}`)
+      return
+    }
+    setStartingMobile(true)
+    setStartError('')
+    try {
+      await api(`/me/programs/${program.id}/start`, { method: 'POST' })
+      navigate('/workout')
+    } catch (cause) {
+      setStartError(cause instanceof Error ? cause.message : 'Could not start the program.')
+    } finally {
+      setStartingMobile(false)
+    }
+  }
+
   const start = async () => {
     if (!user) {
       navigate(`/signup?next=${encodeURIComponent(`/programs/${program.slug}`)}`)
@@ -66,6 +85,8 @@ export function ProgramDetail() {
 
   return (
     <>
+      <MobileProgramDetail program={program} unlocked={unlocked} enrollment={enrollment} onStart={() => void startMobile()} starting={startingMobile} />
+      <div className="hidden md:block">
       <div className="border-b border-line bg-midnight pb-10 pt-24 text-bone sm:pb-14 sm:pt-32">
         <Container>
                         <Link to="/programs" className="inline-flex items-center gap-1 text-[12px] text-bone/60 hover:text-bone">
@@ -258,6 +279,7 @@ export function ProgramDetail() {
           </aside>
         </div>
       </Container>
+      </div>
     </>
   )
 }

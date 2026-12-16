@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import type { CommunityPost, PaymentOrder, Program, ProgressRecord } from '../../shared/types'
 import { AccountShell } from '../components/AppShell'
 import { ProgressChart } from '../components/ProgressChart'
+import { MobileProfile } from '../components/mobile/MobileProfile'
 import { ProgressTrack, SessionBand, SetLogger } from '../components/training'
 import { VerifyEmail } from '../components/VerifyEmail'
 import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, SkeletonRows, Stat, Textarea } from '../components/ui'
@@ -16,7 +17,7 @@ import { useSeo } from '../lib/useSeo'
 
 type EnrolledProgram = Program & { completed_sessions: number; total_sessions: number; progress: number; started_at: string }
 
-type DashboardData = {
+export type DashboardData = {
   enrollments: EnrolledProgram[]
   next_session: { program_title: string; program_slug: string; program_id?: string; title: string; block: string; weeks: string; focus: string; items: { exercise: string; sets: string; reps: string; rest: string; notes?: string }[]; index: number; total: number } | null
   latest_progress: ProgressRecord | null
@@ -78,9 +79,28 @@ export function Dashboard() {
     : 0
 
   return (
-    <AccountShell
-      eyebrow={t('nav.athleteArea')}
-      title={`${t('dashboard.welcome')}, ${user?.name.split(' ')[0] ?? ''}`}
+    <>
+      <div className="md:hidden">
+        <MobileProfile
+          user={user}
+          data={data}
+          loading={loading}
+          error={error}
+          reload={reload}
+          progressData={progressData}
+          streak={streak}
+          sessionsWeek={sessionsWeek}
+          bestLift={bestLift}
+          estimatedMinutes={estimatedMinutes}
+          checking={checking}
+          checkedIn={Boolean(data?.checked_in_today)}
+          onCheckIn={() => void checkIn()}
+        />
+      </div>
+      <div className="hidden md:block">
+        <AccountShell
+          eyebrow={t('nav.athleteArea')}
+          title={`${t('dashboard.welcome')}, ${user?.name.split(' ')[0] ?? ''}`}
       lead={t('dashboard.lead')}
       action={
         <Button variant={data?.checked_in_today ? 'outline' : 'ember'} onClick={() => void checkIn()} loading={checking} disabled={data?.checked_in_today}>
@@ -146,8 +166,10 @@ export function Dashboard() {
             </Link>
           ) : null}
         </div>
-      ) : null}
+                ) : null}
     </AccountShell>
+      </div>
+    </>
   )
 }
 

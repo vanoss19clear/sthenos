@@ -33,6 +33,7 @@ const ResetPassword = lazy(() => import('./pages/Auth').then((m) => ({ default: 
 const Dashboard = lazy(() => import('./pages/Athlete').then((m) => ({ default: m.Dashboard })))
 const MyPrograms = lazy(() => import('./pages/Athlete').then((m) => ({ default: m.MyPrograms })))
 const Today = lazy(() => import('./pages/Athlete').then((m) => ({ default: m.Today })))
+const WorkoutPlayer = lazy(() => import('./components/mobile/MobileWorkoutPlayer').then((m) => ({ default: m.MobileWorkoutPlayer })))
 const Progress = lazy(() => import('./pages/Athlete').then((m) => ({ default: m.Progress })))
 const Community = lazy(() => import('./pages/Athlete').then((m) => ({ default: m.Community })))
 const Orders = lazy(() => import('./pages/Athlete').then((m) => ({ default: m.Orders })))
@@ -100,6 +101,7 @@ function AppRoutes() {
           <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
           <Route path="/my-programs" element={<RequireAuth><MyPrograms /></RequireAuth>} />
           <Route path="/today" element={<RequireAuth><Today /></RequireAuth>} />
+          <Route path="/workout" element={<RequireAuth><WorkoutPlayer /></RequireAuth>} />
           <Route path="/progress" element={<RequireAuth><Progress /></RequireAuth>} />
           <Route path="/community" element={<RequireAuth><Community /></RequireAuth>} />
           <Route path="/orders" element={<RequireAuth><Orders /></RequireAuth>} />
