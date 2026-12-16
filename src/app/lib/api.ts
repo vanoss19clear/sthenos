@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-function isNativeApp() {
+export function isNativeApp() {
   if (typeof window === 'undefined') return false
   const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor
   if (cap?.isNativePlatform?.()) return true
@@ -40,10 +40,16 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   const method = options.method ?? 'GET'
   try {
     const apiBase = isNativeApp() ? 'https://sthenos.sthenos.workers.dev' : ''
+    const headers: Record<string, string> = {}
+    if (options.body) headers['Content-Type'] = 'application/json'
+    if (isNativeApp()) {
+      const token = localStorage.getItem('sthenos_token')
+      if (token) headers.Authorization = `Bearer ${token}`
+    }
     const response = await fetch(`${apiBase}/api${path}`, {
       method,
       credentials: 'include',
-      headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: Object.keys(headers).length > 0 ? headers : undefined,
       body: options.body ? JSON.stringify(options.body) : undefined,
     })
 

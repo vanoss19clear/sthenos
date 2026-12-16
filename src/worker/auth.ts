@@ -87,7 +87,11 @@ export async function clearSession(c: AnyContext) {
 }
 
 export async function loadUser(c: AnyContext): Promise<AuthUser | null> {
-  const token = getCookie(c, SESSION_COOKIE)
+  let token = getCookie(c, SESSION_COOKIE)
+  if (!token) {
+    const header = c.req.header('authorization') ?? ''
+    if (header.toLowerCase().startsWith('bearer ')) token = header.slice(7).trim()
+  }
   if (!token) return null
   const row = await dbOf(c)
     .prepare(

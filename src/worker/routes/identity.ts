@@ -57,7 +57,8 @@ identityRoutes.get('/google/start', async (c) => {
   }
   const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')
   const next = safeNext(c.req.query('next'))
-  setCookie(c, STATE_COOKIE, `${state}|${next}`, {
+  const native = c.req.query('native') === '1' ? '1' : ''
+  setCookie(c, STATE_COOKIE, `${state}|${next}|${native}`, {
     httpOnly: true,
     sameSite: 'Lax',
     secure: new URL(c.req.url).protocol === 'https:',
@@ -79,7 +80,7 @@ identityRoutes.get('/google/callback', async (c) => {
   const origin = new URL(c.req.url).origin
   const saved = getCookie(c, STATE_COOKIE) ?? ''
   deleteCookie(c, STATE_COOKIE, { path: '/' })
-  const [state, next] = saved.split('|')
+  const [state, next, native] = saved.split('|')
   if (!c.env.GOOGLE_CLIENT_ID || !c.env.GOOGLE_CLIENT_SECRET) return c.redirect('/login?error=google', 302)
   if (!state || state !== c.req.query('state') || !c.req.query('code')) return c.redirect('/login?error=google', 302)
 
@@ -105,7 +106,8 @@ identityRoutes.get('/google/callback', async (c) => {
     if (!isEmail(email) || claims.email_verified === false) return c.redirect('/login?error=google', 302)
     if (isDemoAccount(email) && !demoAccountsEnabled(c.env, c.req.url)) return c.redirect('/login?error=demo', 302)
     const userId = await createUserForEmail(c, email, (claims.name ?? email.split('@')[0]).slice(0, 80), true)
-    await createSession(c, userId)
+    const token = await createSession(c, userId)
+    if (native === '1') return c.redirect(`sthenos://auth?token=${token}&next=${encodeURIComponent(safeNext(next))}`, 302)
     return c.redirect(safeNext(next), 302)
   } catch {
     return c.redirect('/login?error=google', 302)

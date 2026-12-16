@@ -16,6 +16,20 @@ createRoot(document.getElementById('root')!).render(
 )
 
 if (isNativeApp) {
+  import('@capacitor/app').then(({ App: CapApp }) => {
+    void CapApp.addListener('appUrlOpen', ({ url }) => {
+      try {
+        const parsed = new URL(url)
+        if (parsed.protocol !== 'sthenos:') return
+        const token = parsed.searchParams.get('token')
+        const next = parsed.searchParams.get('next') || '/dashboard'
+        if (!token) return
+        localStorage.setItem('sthenos_token', token)
+        import('@capacitor/browser').then(({ Browser }) => Browser.close().catch(() => null)).catch(() => null)
+        window.location.href = next.startsWith('/') ? next : '/dashboard'
+      } catch { /* ignore bad deep links */ }
+    })
+  }).catch(() => null)
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null
     const anchor = target?.closest?.('a') as HTMLAnchorElement | null

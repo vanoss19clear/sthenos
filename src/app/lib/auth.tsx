@@ -50,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await api('/auth/logout', { method: 'POST' }).catch(() => null)
+    try { localStorage.removeItem('sthenos_token') } catch { /* ignore */ }
     setUser(null)
   }, [])
 

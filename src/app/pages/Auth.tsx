@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { LiquidGlass } from '@/components/ui/liquid-glass'
 import { Badge, Button, Field, Input, buttonClass } from '../components/ui'
 import { VerifyEmail } from '../components/VerifyEmail'
-import { api } from '../lib/api'
+import { api, isNativeApp } from '../lib/api'
 import { useAuth, type SignupVerification } from '../lib/auth'
 import { useI18n } from '../lib/i18n'
 import { useApi } from '../lib/useApi'
@@ -99,6 +99,12 @@ type Providers = { google: boolean; email_code: boolean; email_configured: boole
 
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true'
 
+function googleStartUrl(next: string) {
+  const nextParam = encodeURIComponent(next)
+  if (isNativeApp()) return `https://sthenos.sthenos.workers.dev/api/auth/google/start?next=${nextParam}&native=1`
+  return `/api/auth/google/start?next=${nextParam}`
+}
+
 export function Login() {
   const { t } = useI18n()
   const { login, refresh } = useAuth()
@@ -178,7 +184,13 @@ export function Login() {
       setError(t('auth.googleUnavailable'))
       return
     }
-    window.location.href = `/api/auth/google/start?next=${encodeURIComponent(next)}`
+    if (isNativeApp()) {
+      import('@capacitor/browser').then(({ Browser }) => Browser.open({ url: googleStartUrl(next) })).catch(() => {
+        window.location.href = googleStartUrl(next)
+      })
+      return
+    }
+    window.location.href = googleStartUrl(next)
   }
 
   return (
@@ -387,7 +399,7 @@ export function Signup() {
         <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.14em] text-faint">
           <span className="h-px flex-1 bg-line" /> {t('auth.or')} <span className="h-px flex-1 bg-line" />
         </div>
-        <a href={`/api/auth/google/start?next=${encodeURIComponent(next)}`} className={buttonClass('outline', 'lg', 'mt-4 w-full')}>
+        <a href={googleStartUrl(next)} className={buttonClass('outline', 'lg', 'mt-4 w-full')}>
           <GoogleMark /> {t('auth.google')}
         </a>
       </div>
