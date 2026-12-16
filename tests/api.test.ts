@@ -24,8 +24,8 @@ test('oversized API requests are rejected before the route', async () => {
 })
 
 test('seed data is complete and shaped correctly', () => {
-  expect(exercises.length + exercisesMore.length).toBeGreaterThanOrEqual(30)
-  expect(programs.length).toBeGreaterThanOrEqual(10)
+  expect(exercises.length + exercisesMore.length).toBeGreaterThanOrEqual(80)
+  expect(programs.length).toBeGreaterThanOrEqual(16)
   const slugs = new Set([...exercises, ...exercisesMore].map((exercise) => exercise.slug))
   expect(slugs.size).toBe(exercises.length + exercisesMore.length)
   for (const exercise of [...exercises, ...exercisesMore]) {
