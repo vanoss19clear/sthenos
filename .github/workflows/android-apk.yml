@@ -61,7 +61,8 @@ jobs:
       - name: Find APK
         id: apk
         run: |
-          APK=android/app-release-signed.apk
+          APK=android/STHENOS.apk
+          mv android/app-release-signed.apk "$APK"
           test -f "$APK"
           echo "path=$APK" >> $GITHUB_OUTPUT
           echo "APK: $APK"
@@ -74,8 +75,9 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v1
-          name: STHENOS Android v1
+          tag_name: android-v2
+          name: STHENOS Android v1.0.1
+          body: File renamed to STHENOS.apk
           files: ${{ steps.apk.outputs.path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

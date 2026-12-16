@@ -220,7 +220,7 @@ export function MobileBottomPill() {
 
                   <div className="mt-4 border-t border-white/12 pt-4">
                     <a
-                      href="https://github.com/vanoss19clear/sthenos/releases/download/android-v1/app-release-signed.apk"
+                      href="https://github.com/vanoss19clear/sthenos/releases/download/android-v2/STHENOS.apk"
                       target="_blank"
                       rel="noopener"
                       onClick={() => setMenuOpen(false)}

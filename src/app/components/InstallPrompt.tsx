@@ -66,7 +66,7 @@ export function InstallPrompt() {
             <Download className="size-3.5" /> {t('install.button')}
           </button>
           <a
-            href="https://github.com/vanoss19clear/sthenos/releases/download/android-v1/app-release-signed.apk"
+            href="https://github.com/vanoss19clear/sthenos/releases/download/android-v2/STHENOS.apk"
             target="_blank"
             rel="noopener"
             className="inline-flex min-h-9 min-w-[120px] flex-1 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-[12px] font-medium text-ink transition-colors hover:bg-bone-2 sm:flex-none sm:min-w-[112px]"

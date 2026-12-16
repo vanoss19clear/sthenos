@@ -23,9 +23,9 @@
     "password": "sthenos123",
     "keyPassword": "sthenos123"
   },
-  "appVersionCode": 1,
-  "appVersionName": "1.0.0",
-  "appVersion": "1.0.0",
+  "appVersionCode": 2,
+  "appVersionName": "1.0.1",
+  "appVersion": "1.0.1",
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://sthenos.sthenos.workers.dev/site.webmanifest",
