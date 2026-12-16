@@ -53,9 +53,9 @@ jobs:
       - name: Install Gradle
         run: |
           cd /tmp
-          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
-          unzip -q gradle-8.7-bin.zip
-          echo "/tmp/gradle-8.7/bin" >> $GITHUB_PATH
+          wget -q https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+          unzip -q gradle-9.6.0-bin.zip
+          echo "/tmp/gradle-9.6.0/bin" >> $GITHUB_PATH
 
       - name: Build signed APK
         working-directory: android
