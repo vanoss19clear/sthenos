@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">STHENOS</string>
+    <string name="title_activity_main">STHENOS</string>
+    <string name="package_name">dz.sthenos.app</string>
+    <string name="custom_url_scheme">dz.sthenos.app</string>
+</resources>

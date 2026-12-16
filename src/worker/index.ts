@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
+import { cors } from 'hono/cors'
 
 import { authContext } from './auth'
 import { ensureDb, type Env } from './db'
@@ -10,6 +11,24 @@ import { coachRoutes } from './routes/coach'
 import { publicRoutes } from './routes/public'
 
 const app = new Hono<{ Bindings: Env }>()
+
+const ALLOWED_ORIGINS = new Set([
+  'https://sthenos.sthenos.workers.dev',
+  'https://sthenos.freebuff.site',
+  'https://localhost',
+  'http://localhost',
+  'capacitor://localhost',
+  'ionic://localhost',
+])
+
+app.use('/api/*', cors({
+  origin: (origin) => (origin && ALLOWED_ORIGINS.has(origin) ? origin : null),
+  credentials: true,
+  allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowHeaders: ['Content-Type', 'Authorization'],
+  exposeHeaders: ['Content-Type'],
+  maxAge: 86400,
+}))
 
 app.use('/api/*', async (c, next) => {
   const db = c.env?.DB

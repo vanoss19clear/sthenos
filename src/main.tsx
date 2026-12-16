@@ -3,13 +3,40 @@ import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
 import './styles.css'
 
+const isNativeApp = typeof window !== 'undefined' && (
+  (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() === true ||
+  (window as { __STHENOS_NATIVE__?: boolean }).__STHENOS_NATIVE__ === true ||
+  /STHENOS-Native/i.test(navigator.userAgent || '')
+)
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 )
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if (isNativeApp) {
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null
+    const anchor = target?.closest?.('a') as HTMLAnchorElement | null
+    if (!anchor) return
+    const href = anchor.getAttribute('href')
+    if (!href || href.startsWith('/') || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return
+    let url: URL
+    try {
+      url = new URL(href, window.location.href)
+    } catch {
+      return
+    }
+    if (url.origin === window.location.origin) return
+    event.preventDefault()
+    import('@capacitor/browser').then(({ Browser }) => Browser.open({ url: url.href })).catch(() => {
+      window.open(url.href, '_blank')
+    })
+  }, true)
+}
+
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isNativeApp) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then((registration) => {
       registration.addEventListener('updatefound', () => {

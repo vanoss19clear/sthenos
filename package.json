@@ -13,6 +13,10 @@
     "flows": "bun scripts/flow-test.ts"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/noto-sans-arabic": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

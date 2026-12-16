@@ -60,10 +60,13 @@ export async function createSession(c: AnyContext, userId: string) {
   const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000)
   await dbOf(c).prepare(`INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)`).bind(token, userId, expires.toISOString()).run()
   const secure = new URL(c.req.url).protocol === 'https:'
+  const requestOrigin = c.req.header('origin')
+  const workerOrigin = new URL(c.req.url).origin
+  const crossOrigin = Boolean(requestOrigin && requestOrigin !== workerOrigin)
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,
-    sameSite: 'Lax',
-    secure,
+    sameSite: crossOrigin ? 'None' : 'Lax',
+    secure: crossOrigin ? true : secure,
     path: '/',
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   })
@@ -73,7 +76,14 @@ export async function createSession(c: AnyContext, userId: string) {
 export async function clearSession(c: AnyContext) {
   const token = getCookie(c, SESSION_COOKIE)
   if (token) await dbOf(c).prepare(`DELETE FROM sessions WHERE token = ?`).bind(token).run()
-  deleteCookie(c, SESSION_COOKIE, { path: '/' })
+  const requestOrigin = c.req.header('origin')
+  const workerOrigin = new URL(c.req.url).origin
+  const crossOrigin = Boolean(requestOrigin && requestOrigin !== workerOrigin)
+  deleteCookie(c, SESSION_COOKIE, {
+    path: '/',
+    sameSite: crossOrigin ? 'None' : 'Lax',
+    secure: crossOrigin ? true : new URL(c.req.url).protocol === 'https:',
+  })
 }
 
 export async function loadUser(c: AnyContext): Promise<AuthUser | null> {

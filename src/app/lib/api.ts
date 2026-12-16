@@ -8,6 +8,14 @@ export class ApiError extends Error {
   }
 }
 
+function isNativeApp() {
+  if (typeof window === 'undefined') return false
+  const cap = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor
+  if (cap?.isNativePlatform?.()) return true
+  if ((window as { __STHENOS_NATIVE__?: boolean }).__STHENOS_NATIVE__) return true
+  return /STHENOS-Native/i.test(navigator.userAgent || '')
+}
+
 type Options = {
   method?: string
   body?: unknown
@@ -31,7 +39,8 @@ async function runDemo<T>(path: string, method: string, body?: unknown): Promise
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
   const method = options.method ?? 'GET'
   try {
-    const response = await fetch(`/api${path}`, {
+    const apiBase = isNativeApp() ? 'https://sthenos.sthenos.workers.dev' : ''
+    const response = await fetch(`${apiBase}/api${path}`, {
       method,
       credentials: 'include',
       headers: options.body ? { 'Content-Type': 'application/json' } : undefined,

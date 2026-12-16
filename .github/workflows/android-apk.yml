@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - 'android/**'
+      - 'src/**'
+      - 'public/**'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -13,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -25,44 +32,45 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Install Bubblewrap
-        run: npm install -g @bubblewrap/cli
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web assets
+        run: npm run build
+
+      - name: Sync Capacitor
+        run: npx cap sync android
 
       - name: Prepare Android SDK
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-33" "build-tools;33.0.0" "platform-tools" >/dev/null 2>&1 || true
-          ln -sfn "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
-          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null 2>&1 || true
           echo "platforms:"; ls "$ANDROID_HOME/platforms" || true
           echo "build-tools:"; ls "$ANDROID_HOME/build-tools" || true
-          echo "licenses:"; ls "$ANDROID_HOME/licenses" || true
 
-      - name: Configure Bubblewrap
+      - name: Install Gradle
         run: |
-          SDK=/usr/local/lib/android/sdk
-          mkdir -p ~/.bubblewrap
-          printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "${JAVA_HOME}" "${SDK}" > ~/.bubblewrap/config.json
-          cat ~/.bubblewrap/config.json
-
-      - name: Update TWA project
-        working-directory: android
-        run: bubblewrap update --skipVersionUpgrade
+          cd /tmp
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle-8.7-bin.zip
+          echo "/tmp/gradle-8.7/bin" >> $GITHUB_PATH
 
       - name: Build signed APK
         working-directory: android
         env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: sthenos123
-          BUBBLEWRAP_KEY_PASSWORD: sthenos123
-        run: bubblewrap build
+          KEYSTORE_PASSWORD: sthenos123
+          KEY_PASSWORD: sthenos123
+        run: gradle assembleRelease --no-daemon
 
       - name: Find APK
         id: apk
         run: |
           APK=android/STHENOS.apk
-          mv android/app-release-signed.apk "$APK"
+          SRC=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$SRC"
+          cp "$SRC" "$APK"
           test -f "$APK"
           echo "path=$APK" >> $GITHUB_OUTPUT
           echo "APK: $APK"
@@ -75,9 +83,9 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: android-v2
-          name: STHENOS Android v1.0.1
-          body: File renamed to STHENOS.apk
+          tag_name: android-v3
+          name: STHENOS Android v1.1.0
+          body: Independent app bundling the front end; API calls route to the STHENOS backend.
           files: ${{ steps.apk.outputs.path }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
