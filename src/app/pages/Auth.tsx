@@ -97,6 +97,8 @@ function useNext() {
 
 type Providers = { google: boolean; email_code: boolean; email_configured: boolean }
 
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true'
+
 export function Login() {
   const { t } = useI18n()
   const { login, refresh } = useAuth()
@@ -269,40 +271,42 @@ export function Login() {
         </div>
       ) : null}
 
-      <div className="mt-8 rounded-2xl border border-line bg-paper p-5">
-        <p className="label">Quick demo access</p>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {[
-            { role: 'Athlete', email: 'athlete@sthenos.dz', pass: 'Athlete2026', target: '/dashboard' },
-            { role: 'Coach', email: 'coach@sthenos.dz', pass: 'Coach2026', target: '/coach' },
-            { role: 'Admin', email: 'admin@sthenos.dz', pass: 'SthenosAdmin2026', target: '/admin' },
-          ].map((demo) => (
-            <button
-              key={demo.role}
-              type="button"
-              disabled={loading}
-              onClick={() => void quickLogin(demo.email, demo.pass, demo.target)}
-              className="min-h-[44px] rounded-full border border-line bg-bone px-3 text-[12px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bone"
-            >
-              {demo.role}
-            </button>
-          ))}
+      {DEMO_MODE ? (
+        <div className="mt-8 rounded-2xl border border-line bg-paper p-5">
+          <p className="label">Quick demo access</p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {[
+              { role: 'Athlete', email: 'athlete@sthenos.dz', pass: 'Athlete2026', target: '/dashboard' },
+              { role: 'Coach', email: 'coach@sthenos.dz', pass: 'Coach2026', target: '/coach' },
+              { role: 'Admin', email: 'admin@sthenos.dz', pass: 'SthenosAdmin2026', target: '/admin' },
+            ].map((demo) => (
+              <button
+                key={demo.role}
+                type="button"
+                disabled={loading}
+                onClick={() => void quickLogin(demo.email, demo.pass, demo.target)}
+                className="min-h-[44px] rounded-full border border-line bg-bone px-3 text-[12px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-bone"
+              >
+                {demo.role}
+              </button>
+            ))}
+          </div>
+          <dl className="mt-4 space-y-1 border-t border-line pt-3 text-[11.5px] text-steel">
+            <div className="flex justify-between gap-3">
+              <dt>Athlete</dt>
+              <dd className="font-mono">athlete@sthenos.dz / Athlete2026</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt>Coach</dt>
+              <dd className="font-mono">coach@sthenos.dz / Coach2026</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt>Admin</dt>
+              <dd className="font-mono">admin@sthenos.dz / SthenosAdmin2026</dd>
+            </div>
+          </dl>
         </div>
-        <dl className="mt-4 space-y-1 border-t border-line pt-3 text-[11.5px] text-steel">
-          <div className="flex justify-between gap-3">
-            <dt>Athlete</dt>
-            <dd className="font-mono">athlete@sthenos.dz / Athlete2026</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt>Coach</dt>
-            <dd className="font-mono">coach@sthenos.dz / Coach2026</dd>
-          </div>
-          <div className="flex justify-between gap-3">
-            <dt>Admin</dt>
-            <dd className="font-mono">admin@sthenos.dz / SthenosAdmin2026</dd>
-          </div>
-        </dl>
-      </div>
+      ) : null}
     </AuthShell>
   )
 }
@@ -421,7 +425,7 @@ export function ForgotPassword() {
             <Check className="size-4 text-moss" /> {t('auth.resetSent')}
           </p>
           <p className="text-steel">{result.message}</p>
-          {result.resetPath ? (
+          {DEMO_MODE && result.resetPath ? (
             <div className="border-t border-line pt-3">
               <p className="text-[12px] text-steel">{t('auth.demoLink')}</p>
               <Link to={result.resetPath} className="mt-1 inline-block break-all font-medium text-ember underline">

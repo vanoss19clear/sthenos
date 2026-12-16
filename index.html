@@ -51,6 +51,11 @@
         "sameAs": ["https://instagram.com/sthenos", "https://youtube.com/@sthenos"]
       }
     </script>
+    <script>
+      if (location.hostname === 'sthenos.freebuff.site') {
+        location.replace('https://sthenos.sthenos.workers.dev' + location.pathname + location.search + location.hash)
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
