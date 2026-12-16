@@ -7,7 +7,6 @@ import {
   Compass,
   CreditCard,
   Download,
-  Dumbbell,
   Flame,
   Home as HomeIcon,
   LayoutGrid,
@@ -27,7 +26,7 @@ import { cx } from '../lib/cx'
 import { useI18n } from '../lib/i18n'
 
 type PillTab = {
-  id: 'home' | 'programs' | 'exercises' | 'train' | 'menu'
+  id: 'today' | 'explore' | 'progress' | 'profile' | 'menu'
   to?: string
   label: string
   icon: typeof HomeIcon
@@ -83,36 +82,22 @@ export function MobileBottomPill() {
     }
   }, [menuOpen])
 
+  if (pathname.startsWith('/workout')) return null
+
   const tabs: PillTab[] = [
-    { id: 'home', to: '/', label: t('nav.home') === 'nav.home' ? 'Home' : t('nav.home'), icon: HomeIcon },
-    { id: 'programs', to: '/programs', label: t('nav.programs'), icon: Compass },
-    { id: 'exercises', to: '/exercises', label: t('nav.exercises'), icon: Dumbbell },
-    {
-      id: 'train',
-      to: user ? '/dashboard' : '/login',
-      label: user ? t('nav.dashboard') : t('nav.login'),
-      icon: user ? Flame : LogIn,
-    },
+    { id: 'today', to: user ? '/today' : '/login', label: t('common.today'), icon: Flame },
+    { id: 'explore', to: '/explore', label: t('nav.explore'), icon: Compass },
+    { id: 'progress', to: user ? '/progress' : '/login', label: t('nav.progress'), icon: Activity },
+    { id: 'profile', to: user ? '/dashboard' : '/login', label: t('nav.profile'), icon: user ? HomeIcon : LogIn },
     { id: 'menu', label: t('nav.menu'), icon: menuOpen ? X : Menu },
   ]
 
   const resolveActiveIndex = () => {
     if (menuOpen) return 4
-    if (pathname === '/') return 0
-    if (pathname.startsWith('/programs')) return 1
-    if (pathname.startsWith('/exercises')) return 2
-    if (
-      pathname.startsWith('/dashboard') ||
-      pathname.startsWith('/today') ||
-      pathname.startsWith('/progress') ||
-      pathname.startsWith('/my-programs') ||
-      pathname.startsWith('/login') ||
-      pathname.startsWith('/signup') ||
-      pathname.startsWith('/coach') ||
-      pathname.startsWith('/admin')
-    ) {
-      return 3
-    }
+    if (pathname.startsWith('/today')) return 0
+    if (pathname.startsWith('/explore') || pathname.startsWith('/programs') || pathname.startsWith('/exercises')) return 1
+    if (pathname.startsWith('/progress')) return 2
+    if (pathname.startsWith('/dashboard') || pathname.startsWith('/my-programs') || pathname.startsWith('/profile')) return 3
     return 4
   }
 
@@ -404,7 +389,7 @@ export function MobileBottomPill() {
                         className="absolute inset-0 -z-10 rounded-full bg-bone shadow-[0_2px_10px_rgba(0,0,0,0.22)]"
                       />
                     ) : null}
-                    <Icon className={cx('size-[18px]', isActive && tab.id === 'train' ? 'text-ember' : '')} />
+                    <Icon className="size-[18px]" />
                     <span className="max-w-full truncate leading-none">{tab.label}</span>
                   </motion.button>
                 )

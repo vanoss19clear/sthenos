@@ -8,6 +8,7 @@ import { ArticleCard, CoachCard, EventCard, ExerciseCard, ProgramCard } from '..
 import { ParallaxMedia, Reveal, StaggerGroup, StaggerItem } from '../components/motion'
 import { Container, CoverImage, LinkButton, SectionHead } from '../components/ui'
 import { useApi } from '../lib/useApi'
+import { contentName } from '../lib/content-i18n'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
 
@@ -27,7 +28,7 @@ const PLANCHE_IMG = '/images/sthenos/program_planche_rings.jpg'
 const ARENA_IMG = '/images/sthenos/event_streetlifting_arena.jpg'
 
 export function Home() {
-  const { t, fmt } = useI18n()
+  const { t, fmt, locale } = useI18n()
   const reduceMotion = useReducedMotion()
   const { data, loading } = useApi<HomePayload>('/home')
   const exercises = useApi<{ exercises: Exercise[] }>('/exercises')
@@ -220,7 +221,7 @@ export function Home() {
                   >
                     <CoverImage
                       src={leadProgram.image_url || PLANCHE_IMG}
-                      alt={leadProgram.title}
+                      alt={contentName('program', leadProgram, locale)}
                       seed={leadProgram.slug}
                       label={leadProgram.category}
                       index="01"
@@ -232,7 +233,7 @@ export function Home() {
                           01 · {leadProgram.category} · {leadProgram.duration}
                         </p>
                         <h3 className="font-display mt-4 text-balance text-[clamp(34px,4vw,54px)] leading-[0.94] text-ink transition-colors group-hover:text-ember">
-                          {leadProgram.title}
+                          {contentName('program', leadProgram, locale)}
                         </h3>
                         <p className="mt-4 text-[15px] leading-relaxed text-steel">
                           {leadProgram.description}

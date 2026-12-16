@@ -10,6 +10,7 @@ import type {
   Testimonial,
 } from '../../shared/types'
 import { formatDate, formatDzd } from '../lib/api'
+import { contentCategory, contentDifficulty, contentMuscle, contentName } from '../lib/content-i18n'
 import { useI18n } from '../lib/i18n'
 import { CoverImage, Stars } from './ui'
 
@@ -31,16 +32,16 @@ export function ProgramCard({
       <div className="relative overflow-hidden">
         <CoverImage
           src={program.image_url}
-          alt={program.title}
+          alt={contentName('program', program, locale)}
           seed={program.slug}
-          label={program.category}
+          label={contentCategory(program.category, locale)}
           index={String(index + 1).padStart(2, '0')}
           className={featured ? 'aspect-[16/9] w-full' : 'aspect-[16/10] w-full'}
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
         <div className="absolute inset-x-4 bottom-3 flex items-center justify-between text-[11px] font-medium text-white/95">
           <span>
-            {program.difficulty} · {program.premium ? t('common.premium') : t('common.free')}
+            {contentDifficulty(program.difficulty, locale)} · {program.premium ? t('common.premium') : t('common.free')}
           </span>
           <span className="font-mono tabular-nums">{String(index + 1).padStart(2, '0')}</span>
         </div>
@@ -49,14 +50,14 @@ export function ProgramCard({
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 text-[11.5px] text-steel">
           <span>
-            {program.category} · {program.duration}
+            {contentCategory(program.category, locale)} · {program.duration}
           </span>
           <span className="font-mono font-medium tabular-nums text-ink">
             {formatDzd(program.price, locale)}
           </span>
         </div>
         <h3 className="font-display mt-3 text-[28px] leading-[1.0] tracking-tight text-ink transition-colors group-hover:text-ember">
-          {program.title}
+          {contentName('program', program, locale)}
         </h3>
         <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-steel">
           {program.subtitle}
@@ -83,6 +84,7 @@ export function ExerciseCard({
   index: number
   dark?: boolean
 }) {
+  const { locale } = useI18n()
   return (
     <Link
       to={`/exercises/${exercise.slug}`}
@@ -95,7 +97,7 @@ export function ExerciseCard({
       <div>
         <div className="flex items-center justify-between text-[11px]">
           <span className={dark ? 'text-bone/60' : 'text-steel'}>
-            {exercise.category} · {exercise.difficulty}
+            {contentCategory(exercise.category, locale)} · {contentDifficulty(exercise.difficulty, locale)}
           </span>
           <span className={dark ? 'font-mono tabular-nums text-bone/45' : 'font-mono tabular-nums text-faint'}>
             {String(index + 1).padStart(2, '0')}
@@ -108,7 +110,7 @@ export function ExerciseCard({
               : 'font-display mt-4 text-[26px] leading-tight text-ink transition-colors group-hover:text-ember'
           }
         >
-          {exercise.name}
+          {contentName('exercise', exercise, locale)}
         </h3>
         <p className={dark ? 'mt-2 line-clamp-2 text-[13px] leading-relaxed text-bone/65' : 'mt-2 line-clamp-2 text-[13px] leading-relaxed text-steel'}>
           {exercise.description}
@@ -121,7 +123,7 @@ export function ExerciseCard({
             : 'mt-5 flex items-center justify-between gap-3 border-t border-line pt-3 text-[11.5px] text-steel'
         }
       >
-        <span className="truncate">{exercise.target_muscles.slice(0, 2).join(' · ')}</span>
+        <span className="truncate">{exercise.target_muscles.slice(0, 2).map((m) => contentMuscle(m, locale)).join(' · ')}</span>
         <ArrowUpRight className="size-3.5 shrink-0 opacity-60 transition-opacity group-hover:opacity-100" />
       </div>
     </Link>

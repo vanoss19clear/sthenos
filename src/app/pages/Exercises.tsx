@@ -5,6 +5,7 @@ import type { Exercise } from '../../shared/types'
 import { ExerciseCard } from '../components/cards'
 import { Badge, Button, Container, DifficultyBadge, EmptyState, ErrorPanel, Input, PageHead, RouteSkeleton, Select, SkeletonCards } from '../components/ui'
 import { useApi } from '../lib/useApi'
+import { contentCategory, contentDifficulty, contentMuscle, contentName } from '../lib/content-i18n'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
 
@@ -12,7 +13,7 @@ const categories = ['Push', 'Pull', 'Core', 'Statics', 'Handstand', 'Legs', 'Mob
 const difficulties = ['Beginner', 'Intermediate', 'Advanced']
 
 export function ExerciseLibrary() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') ?? '')
   const difficulty = params.get('difficulty') ?? ''
@@ -84,7 +85,7 @@ export function ExerciseLibrary() {
                 onClick={() => update('category', category === item ? '' : item)}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 md:min-h-0 ${category === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
               >
-                {item}
+                {contentCategory(item, locale)}
               </button>
             ))}
             <div className="ms-auto flex w-full flex-wrap gap-2 sm:w-auto">
@@ -92,7 +93,7 @@ export function ExerciseLibrary() {
                 <Select value={difficulty} onChange={(event) => update('difficulty', event.target.value)} aria-label={t('common.difficulty')}>
                   <option value="">{t('common.difficulty')}</option>
                   {difficulties.map((item) => (
-                    <option key={item} value={item}>{item}</option>
+                    <option key={item} value={item}>{contentDifficulty(item as any, locale)}</option>
                   ))}
                 </Select>
               </div>
@@ -100,7 +101,7 @@ export function ExerciseLibrary() {
                 <Select value={muscle} onChange={(event) => update('muscle', event.target.value)} aria-label={t('common.muscle')}>
                   <option value="">{t('common.muscle')}</option>
                   {(data?.muscles ?? []).map((item) => (
-                    <option key={item} value={item}>{item}</option>
+                    <option key={item} value={item}>{contentMuscle(item, locale)}</option>
                   ))}
                 </Select>
               </div>
@@ -138,11 +139,11 @@ export function ExerciseLibrary() {
 
 export function ExerciseDetail() {
   const { slug = '' } = useParams()
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const { data, loading, error, reload } = useApi<{ exercise: Exercise; related: Exercise[] }>(`/exercises/${slug}`)
 
   useSeo({
-    title: data?.exercise.name ?? 'Exercise',
+    title: data?.exercise ? contentName('exercise', data.exercise, locale) : 'Exercise',
     description: data?.exercise.description.slice(0, 155) ?? 'Calisthenics technique, cues and progressions.',
     path: `/exercises/${slug}`,
   })
@@ -174,13 +175,13 @@ export function ExerciseDetail() {
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.5fr_0.9fr] lg:items-end">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="neutral">{exercise.category}</Badge>
+                <Badge tone="neutral">{contentCategory(exercise.category, locale)}</Badge>
                 <DifficultyBadge level={exercise.difficulty} />
               </div>
-              <h1 className="font-display mt-4 text-[clamp(38px,6vw,72px)]">{exercise.name}</h1>
+              <h1 className="font-display mt-4 text-[clamp(38px,6vw,72px)]">{contentName('exercise', exercise, locale)}</h1>
               <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-steel sm:text-[16px]">{exercise.description}</p>
               <div className="mt-6 flex flex-wrap gap-2 text-[12px] text-steel">
-                {exercise.target_muscles.join(' · ')}
+                {exercise.target_muscles.map((m) => contentMuscle(m, locale)).join(' · ')}
               </div>
             </div>
             <div className="rounded-2xl border border-line bg-bone p-5">

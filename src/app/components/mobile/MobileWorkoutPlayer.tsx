@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import type { Exercise } from '../../../shared/types'
 import { api } from '../../lib/api'
 import { useApi } from '../../lib/useApi'
+import { contentName } from '../../lib/content-i18n'
 import { useI18n } from '../../lib/i18n'
 import { useSeo } from '../../lib/useSeo'
 
@@ -21,7 +22,7 @@ function fmtTime(seconds: number) {
 }
 
 export function MobileWorkoutPlayer() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const navigate = useNavigate()
   const { data, loading, error } = useApi<{ next_session: any }>('/me/dashboard')
   const exerciseData = useApi<{ exercises: Exercise[] }>('/exercises')
@@ -247,19 +248,19 @@ export function MobileWorkoutPlayer() {
               <div className="size-12 overflow-hidden rounded-xl bg-white/10">
                 <img
                   src={`/images/sthenos/exercises/${slugByName.get((upcoming?.exercise ?? '').toLowerCase()) ?? ''}.jpg`}
-                  alt={upcoming?.exercise ?? ''}
+                  alt={contentName('exercise', { name: upcoming?.exercise }, locale)}
                   className="h-full w-full object-cover"
                   onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-bold text-white">{upcoming?.reps} {t('mobile.player.reps')} {upcoming?.exercise}</p>
+                <p className="text-[13px] font-bold text-white">{upcoming?.reps} {t('mobile.player.reps')} {contentName('exercise', { name: upcoming?.exercise }, locale)}</p>
               </div>
             </div>
             {/* upcoming list */}
             <div className="mt-3 max-h-28 space-y-1 overflow-y-auto">
               {items.slice(exIndex + 1).map((it, i) => (
-                <p key={i} className="text-[12px] text-white/70">{it.reps} {t('mobile.player.reps')} {it.exercise}</p>
+                <p key={i} className="text-[12px] text-white/70">{it.reps} {t('mobile.player.reps')} {contentName('exercise', { name: it.exercise }, locale)}</p>
               ))}
             </div>
           </div>
@@ -291,7 +292,7 @@ export function MobileWorkoutPlayer() {
               <div className="size-14 overflow-hidden rounded-xl bg-white/10">
                 <img
                   src={`/images/sthenos/exercises/${slugByName.get((current?.exercise ?? '').toLowerCase()) ?? ''}.jpg`}
-                  alt={current?.exercise ?? ''}
+                  alt={contentName('exercise', { name: current?.exercise }, locale)}
                   className="h-full w-full object-cover"
                   onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                 />
@@ -341,7 +342,7 @@ export function MobileWorkoutPlayer() {
                     <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-white/10">
                       <img
                         src={`/images/sthenos/exercises/${slug ?? ''}.jpg`}
-                        alt={it.exercise}
+                        alt={contentName('exercise', { name: it.exercise }, locale)}
                         className="h-full w-full object-cover"
                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                       />
@@ -352,7 +353,7 @@ export function MobileWorkoutPlayer() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[18px] font-bold text-ember">{it.reps}</p>
-                      <p className="text-[14px] font-bold text-white">{it.exercise}</p>
+                      <p className="text-[14px] font-bold text-white">{contentName('exercise', { name: it.exercise }, locale)}</p>
                       <button
                         type="button"
                         onClick={() => slug && navigate(`/exercises/${slug}`)}

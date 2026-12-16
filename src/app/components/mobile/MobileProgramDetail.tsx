@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { Program } from '../../../shared/types'
 import { CoverImage } from '../ui'
+import { contentCategory, contentName } from '../../lib/content-i18n'
 import { useI18n } from '../../lib/i18n'
 
 type Props = {
@@ -14,7 +15,7 @@ type Props = {
 }
 
 export function MobileProgramDetail({ program, unlocked, enrollment, onStart, starting }: Props) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const [descOpen, setDescOpen] = useState(false)
   const total = program.total_sessions || 1
   const completed = enrollment?.completed_sessions ?? 0
@@ -30,7 +31,7 @@ export function MobileProgramDetail({ program, unlocked, enrollment, onStart, st
     <div className="min-h-screen bg-midnight text-bone md:hidden">
       {/* hero */}
       <div className="relative h-[46vh] min-h-[300px] w-full overflow-hidden">
-        <CoverImage src={program.image_url} alt={program.title} seed={program.slug} label={program.category} className="h-full w-full" />
+        <CoverImage src={program.image_url} alt={contentName('program', program, locale)} seed={program.slug} label={contentCategory(program.category, locale)} className="h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/40 to-midnight" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
           <Link to="/programs" className="grid size-10 place-items-center rounded-full border border-white/20 bg-black/40 text-bone backdrop-blur">
@@ -45,7 +46,7 @@ export function MobileProgramDetail({ program, unlocked, enrollment, onStart, st
             {phaseCount} {t('mobile.program.phases')}
           </p>
           <h1 className="font-display mt-2 text-[clamp(34px,9vw,52px)] leading-[0.9] uppercase tracking-tight">
-            {program.title}
+            {contentName('program', program, locale)}
           </h1>
         </div>
       </div>

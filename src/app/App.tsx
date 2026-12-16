@@ -10,6 +10,8 @@ import { I18nProvider } from './lib/i18n'
 import { Home } from './pages/Home'
 
 const Programs = lazy(() => import('./pages/Programs').then((m) => ({ default: m.Programs })))
+const Explore = lazy(() => import('./pages/Explore').then((m) => ({ default: m.Explore })))
+const CustomizeToday = lazy(() => import('./pages/CustomizeToday').then((m) => ({ default: m.CustomizeToday })))
 const ProgramDetail = lazy(() => import('./pages/ProgramDetail').then((m) => ({ default: m.ProgramDetail })))
 const Checkout = lazy(() => import('./pages/Checkout').then((m) => ({ default: m.Checkout })))
 const ExerciseLibrary = lazy(() => import('./pages/Exercises').then((m) => ({ default: m.ExerciseLibrary })))
@@ -81,6 +83,8 @@ function AppRoutes() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/programs" element={<Programs />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/customize-today" element={<CustomizeToday />} />
           <Route path="/programs/:slug" element={<ProgramDetail />} />
           <Route path="/programs/:slug/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
           <Route path="/exercises" element={<ExerciseLibrary />} />

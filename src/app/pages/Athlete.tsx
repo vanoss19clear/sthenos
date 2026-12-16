@@ -5,6 +5,8 @@ import type { CommunityPost, PaymentOrder, Program, ProgressRecord } from '../..
 import { AccountShell } from '../components/AppShell'
 import { ProgressChart } from '../components/ProgressChart'
 import { MobileProfile } from '../components/mobile/MobileProfile'
+import { MobileToday } from '../components/mobile/MobileToday'
+import { MobileProgress } from '../components/mobile/MobileProgress'
 import { ProgressTrack, SessionBand, SetLogger } from '../components/training'
 import { VerifyEmail } from '../components/VerifyEmail'
 import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, SkeletonRows, Stat, Textarea } from '../components/ui'
@@ -12,6 +14,7 @@ import { api, formatDate, formatDzd, relativeDays } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { calculateStreakDays, computeMetricDelta } from '../lib/trainingMath'
 import { useApi } from '../lib/useApi'
+import { contentName } from '../lib/content-i18n'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
 
@@ -192,7 +195,7 @@ export function MyPrograms() {
                   <span className="label">{program.difficulty} · {program.duration}</span>
                 </div>
                 <h2 className="font-display mt-2 text-[26px]">
-                  <Link to={`/programs/${program.slug}`} className="hover:text-ember">{program.title}</Link>
+                  <Link to={`/programs/${program.slug}`} className="hover:text-ember">{contentName('program', program, locale)}</Link>
                 </h2>
                 <p className="mt-1 text-[13px] text-steel">{program.subtitle}</p>
                 <div className="mt-4 flex items-center gap-3">
@@ -282,9 +285,9 @@ export function Today() {
     }
   }
 
-  if (loading) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><SkeletonRows count={3} /></AccountShell>
-  if (error) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><ErrorPanel message={error.message} onRetry={reload} /></AccountShell>
-  if (!data?.next_session) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')} lead="One session at a time. Log it before you leave."><EmptyState title={t('today.none')} body="Start a free program and the next session appears here." action={<LinkButton to="/programs">{t('dashboard.findProgram')}</LinkButton>} /></AccountShell>
+  if (loading) return <div className="hidden md:block"><AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><SkeletonRows count={3} /></AccountShell></div>
+  if (error) return <div className="hidden md:block"><AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><ErrorPanel message={error.message} onRetry={reload} /></AccountShell></div>
+  if (!data?.next_session) return <div className="hidden md:block"><AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')} lead="One session at a time. Log it before you leave."><EmptyState title={t('today.none')} body="Start a free program and the next session appears here." action={<LinkButton to="/programs">{t('dashboard.findProgram')}</LinkButton>} /></AccountShell></div>
 
   const items = data.next_session.items.map((item) => ({
     exercise: item.exercise,
@@ -305,7 +308,7 @@ export function Today() {
 
   if (finished) {
     return (
-      <AccountShell eyebrow={t('nav.athleteArea')} title={t('session.finished')} lead={data.next_session.program_title}>
+      <div className="hidden md:block"><AccountShell eyebrow={t('nav.athleteArea')} title={t('session.finished')} lead={data.next_session.program_title}>
         <div className="space-y-6">
           <section className="rounded-2xl border border-moss/30 bg-moss/5 p-6">
             <p className="label text-moss">{t('session.finished')}</p>
@@ -319,11 +322,14 @@ export function Today() {
             {t('session.nextSession')} <ArrowUpRight className="size-3.5" />
           </Link>
         </div>
-      </AccountShell>
+      </AccountShell></div>
     )
   }
 
   return (
+    <>
+      <div className="md:hidden"><MobileToday /></div>
+      <div className="hidden md:block">
     <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')} lead="One session at a time. Log it before you leave.">
       <div className="space-y-5">
         <div>
@@ -371,6 +377,8 @@ export function Today() {
         {message && !finished ? <p role="status" aria-live="polite" className="text-[12px] text-moss">{message}</p> : null}
       </div>
     </AccountShell>
+      </div>
+    </>
   )
 }
 
@@ -408,6 +416,9 @@ export function Progress() {
   const update = (key: keyof typeof form, value: string) => setForm((current) => ({ ...current, [key]: value }))
 
   return (
+    <>
+      <div className="md:hidden"><MobileProgress /></div>
+      <div className="hidden md:block">
     <AccountShell eyebrow={t('nav.athleteArea')} title={t('progress.title')} lead={t('progress.lead')}>
       {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="space-y-6">
@@ -504,6 +515,8 @@ export function Progress() {
         </div>
       )}
     </AccountShell>
+      </div>
+    </>
   )
 }
 

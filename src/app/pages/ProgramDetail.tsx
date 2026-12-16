@@ -7,6 +7,7 @@ import { MobileProgramDetail } from '../components/mobile/MobileProgramDetail'
 import { api, formatDzd } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
+import { contentCategory, contentName } from '../lib/content-i18n'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
 
@@ -28,7 +29,7 @@ export function ProgramDetail() {
   const [startError, setStartError] = useState('')
 
   useSeo({
-    title: data?.program.title ?? 'Program',
+    title: data?.program ? contentName('program', data.program, locale) : 'Program',
     description: data?.program.subtitle ?? 'A structured calisthenics program from STHENOS.',
     image: data?.program.image_url,
     path: `/programs/${slug}`,
@@ -99,7 +100,7 @@ export function ProgramDetail() {
                 <Badge tone={program.premium ? 'premium' : 'free'}>{program.premium ? t('common.premium') : t('common.free')}</Badge>
                 <span className="label">{program.category}</span>
               </div>
-              <h1 className="font-display mt-5 text-balance text-[clamp(38px,6vw,72px)]">{program.title}</h1>
+              <h1 className="font-display mt-5 text-balance text-[clamp(38px,6vw,72px)]">{contentName('program', program, locale)}</h1>
               <p className="mt-4 max-w-xl text-[16px] leading-relaxed text-steel">{program.subtitle}</p>
               <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 sm:grid-cols-4">
                 <div>
@@ -121,7 +122,7 @@ export function ProgramDetail() {
               </dl>
             </div>
             <div className="lg:pt-2">
-              <CoverImage src={program.image_url} alt={program.title} seed={program.slug} label={program.category} className="aspect-[4/3] w-full rounded-2xl border border-white/10" />
+              <CoverImage src={program.image_url} alt={contentName('program', program, locale)} seed={program.slug} label={contentCategory(program.category, locale)} className="aspect-[4/3] w-full rounded-2xl border border-white/10" />
               <div className="mt-4 rounded-2xl border border-line bg-bone p-6 text-ink">
                 <div className="flex items-end justify-between">
                   <div>
@@ -198,10 +199,10 @@ export function ProgramDetail() {
                                   <div>
                                     {target ? (
                                       <Link to={`/exercises/${target}`} className="font-medium hover:text-ember">
-                                        {item.exercise}
+                                        {contentName('exercise', { name: item.exercise }, locale)}
                                       </Link>
                                     ) : (
-                                      <span className="font-medium">{item.exercise}</span>
+                                      <span className="font-medium">{contentName('exercise', { name: item.exercise }, locale)}</span>
                                     )}
                                     {item.notes ? <p className="mt-0.5 text-[11px] text-steel">{item.notes}</p> : null}
                                   </div>

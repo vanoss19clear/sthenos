@@ -1,9 +1,11 @@
-import { Award, Bookmark, Calendar, Heart, Play, Settings, Zap } from 'lucide-react'
+import { Award, Calendar, Heart, Play, Settings, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { AuthUser, ProgressRecord } from '../../../shared/types'
 import type { DashboardData } from '../../pages/Athlete'
 import { Avatar } from '../ui'
+import { contentName } from '../../lib/content-i18n'
+import { useAuth } from '../../lib/auth'
 import { useI18n } from '../../lib/i18n'
 import { relativeDays } from '../../lib/api'
 import { motion } from 'motion/react'
@@ -25,7 +27,8 @@ type Props = {
 }
 
 export function MobileProfile(props: Props) {
-  const { t } = useI18n()
+  const { logout } = useAuth()
+  const { t, locale } = useI18n()
   const navigate = useNavigate()
   const [tab, setTab] = useState<'activity' | 'sessions' | 'achievements'>('activity')
   const user = props.user
@@ -60,12 +63,9 @@ export function MobileProfile(props: Props) {
           <div className="flex items-center justify-between">
             <h1 className="font-display text-[34px] leading-none tracking-tight">{t('mobile.profile')}</h1>
             <div className="flex items-center gap-2">
-              <button type="button" aria-label="Bookmarks" className="grid size-10 place-items-center rounded-full bg-white/5 text-bone/80">
-                <Bookmark className="size-5" />
-              </button>
-              <button type="button" aria-label="Settings" className="grid size-10 place-items-center rounded-full bg-white/5 text-bone/80">
+              <Link to="/customize-today" aria-label="Customize" className="grid size-10 place-items-center rounded-full bg-white/5 text-bone/80">
                 <Settings className="size-5" />
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -212,7 +212,7 @@ export function MobileProfile(props: Props) {
                   className="block rounded-2xl border border-white/10 bg-[#141411] p-4"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-[15px] font-bold">{p.title}</p>
+                    <p className="text-[15px] font-bold">{contentName('program', p, locale)}</p>
                     <span className="text-[11px] text-bone/50">{p.progress}%</span>
                   </div>
                   <p className="mt-1 text-[12px] text-bone/50">{p.completed_sessions} / {p.total_sessions} {t('common.sessions')}</p>
@@ -243,6 +243,30 @@ export function MobileProfile(props: Props) {
               </div>
             ) : null}
           </div>
+        ) : null}
+
+        {/* secondary links */}
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          {[
+            { to: '/coaches', label: t('nav.coaches') },
+            { to: '/events', label: t('nav.events') },
+            { to: '/blog', label: t('nav.blog') },
+            { to: '/pricing', label: t('nav.pricing') },
+            { to: '/about', label: t('nav.about') },
+            { to: '/contact', label: t('nav.contact') },
+          ].map((item) => (
+            <Link key={item.to} to={item.to} className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/12 bg-white/5 px-3 py-2 text-[12px] font-medium text-bone/80">
+              {item.label}
+            </Link>
+          ))}
+        </div>
+        <a href="/STHENOS.apk" target="_blank" rel="noopener" className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/80">
+          {t('common.getTheApp')}
+        </a>
+        {props.user ? (
+          <button type="button" onClick={() => void logout()} className="mt-3 w-full text-[12px] text-bone/60">
+            {t('nav.logout')}
+          </button>
         ) : null}
       </div>
     </div>
