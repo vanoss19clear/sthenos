@@ -39,7 +39,9 @@ jobs:
         run: npm run build
 
       - name: Sync Capacitor
-        run: npx cap sync android
+        run: |
+          rm -f dist/client/STHENOS.apk
+          npx cap sync android
 
       - name: Prepare Android SDK
         run: |
