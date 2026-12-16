@@ -2,7 +2,7 @@ import { ArrowUpRight, MapPin, Search, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import type { CoachReview, CoachWithSubscription } from '../../shared/types'
-import { Badge, Button, Container, EmptyState, ErrorPanel, Field, Input, Loader, PageHead, Select, Stars, Textarea } from '../components/ui'
+import { Badge, Button, Container, EmptyState, ErrorPanel, Field, Input, PageHead, RouteSkeleton, Select, SkeletonCards, Stars, Textarea } from '../components/ui'
 import { Reveal } from '../components/motion'
 import { api, formatDate, formatDzd } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -67,7 +67,7 @@ export function Coaches() {
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('coaches.searchPlaceholder')} className="ps-9" aria-label={t('common.search')} />
+              <Input type="search" inputMode="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('coaches.searchPlaceholder')} className="ps-9" aria-label={t('common.search')} />
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Select value={city} onChange={(event) => update('city', event.target.value)} aria-label={t('common.city')} className="w-auto min-w-[8rem]">
@@ -111,9 +111,7 @@ export function Coaches() {
 
         <div className="mt-8">
           {loading ? (
-            <div className="space-y-6">
-              {[0, 1, 2].map((index) => <div key={index} className="h-48 animate-pulse border border-line bg-paper" />)}
-            </div>
+            <SkeletonCards count={3} />
           ) : error ? (
             <ErrorPanel message={error.message} onRetry={reload} />
           ) : data && data.coaches.length > 0 ? (
@@ -151,7 +149,7 @@ export function Coaches() {
                           <p className="label">{t('coaches.hourly')}</p>
                           <p className="font-mono text-[22px] font-semibold tabular-nums">{formatDzd(coach.hourly_rate, locale)}</p>
                         </div>
-                        <Link to={`/coaches/${coach.slug}`} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink px-4 text-[13px] font-medium text-ink transition-colors hover:bg-ink hover:text-bone">
+                        <Link to={`/coaches/${coach.slug}`} className="inline-flex h-11 items-center gap-1.5 rounded-full border border-ink px-4 text-[13px] font-medium text-ink transition-colors hover:bg-ink hover:text-bone">
                           {t('common.viewProfile')} <ArrowUpRight className="size-3.5" />
                         </Link>
                       </div>
@@ -208,11 +206,7 @@ export function CoachProfilePage() {
   }, [data?.coach])
 
   if (loading) {
-    return (
-      <Container className="pt-28">
-        <Loader label={t('common.loading')} />
-      </Container>
-    )
+    return <RouteSkeleton />
   }
   if (error || !data) {
     return (
@@ -256,7 +250,7 @@ export function CoachProfilePage() {
       {/* Full-bleed portrait hero */}
       <section className="relative h-[70svh] min-h-[480px] overflow-hidden bg-midnight">
         {coach.image_url ? (
-          <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-top" />
+          <img src={coach.image_url} alt={coach.full_name} width={1600} height={1067} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover object-top" />
         ) : (
           <div className="absolute inset-0 bg-ink" />
         )}

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import type { CoachPlan, CoachSubscription } from '../../shared/types'
 import { AdminShell } from './Admin'
-import { Button, EmptyState, ErrorPanel, Input, Loader } from '../components/ui'
+import { Button, EmptyState, ErrorPanel, Input, SkeletonRows } from '../components/ui'
 import { api, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -97,7 +97,7 @@ export function AdminSubscriptions() {
 
   return (
     <AdminShell title={t('admin.subscriptions')} lead={t('admin.subsLead')}>
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
@@ -115,7 +115,7 @@ export function AdminSubscriptions() {
                     key={item}
                     type="button"
                     onClick={() => setTab(item)}
-                    className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${tab === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors md:min-h-0 ${tab === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
                   >
                     {labels[item]}
                     <span className={`text-[10px] tabular-nums ${tab === item ? 'text-bone/65' : 'text-faint'}`}>{tabCount(item)}</span>
@@ -252,6 +252,7 @@ export function AdminSubscriptions() {
                           <>
                             <Input
                               type="number"
+                              inputMode="numeric"
                               min="1"
                               max="3650"
                               value={days[item.id] ?? '30'}

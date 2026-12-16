@@ -29,9 +29,9 @@ const variants: Record<Variant, string> = {
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-9 px-4 text-[13px]',
-  md: 'h-11 px-5 text-[14px]',
-  lg: 'h-12 px-7 text-[14.5px]',
+  sm: 'min-h-11 sm:min-h-0 sm:h-9 px-4 text-[13px]',
+  md: 'min-h-11 px-5 text-[14px]',
+  lg: 'min-h-12 px-7 text-[14.5px]',
 }
 
 export function buttonClass(variant: Variant = 'primary', size: Size = 'md', extra = '') {
@@ -222,14 +222,44 @@ export function Loader({ label = 'Loading…' }: { label?: string }) {
 
 export function SkeletonCards({ count = 3 }: { count?: number }) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading">
       {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="h-72 animate-pulse rounded-xl border border-line bg-paper p-5">
-          <div className="h-36 w-full rounded-lg bg-bone-2" />
+        <div key={index} className="h-72 animate-pulse rounded-2xl border border-line bg-paper p-5">
+          <div className="h-36 w-full rounded-xl bg-bone-2" />
           <div className="mt-4 h-4 w-2/3 rounded bg-bone-2" />
           <div className="mt-2 h-3 w-1/2 rounded bg-bone-2" />
         </div>
       ))}
+    </div>
+  )
+}
+
+export function SkeletonRows({ count = 4 }: { count?: number }) {
+  return (
+    <div className="space-y-3" role="status" aria-label="Loading">
+      {Array.from({ length: count }).map((_, index) => (
+        <div key={index} className="animate-pulse rounded-2xl border border-line bg-paper p-5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="h-3.5 w-24 rounded bg-bone-2" />
+            <div className="h-5 w-16 rounded-sm bg-bone-2" />
+          </div>
+          <div className="mt-3 h-5 w-1/2 rounded bg-bone-2" />
+          <div className="mt-2 h-3 w-1/3 rounded bg-bone-2" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function RouteSkeleton() {
+  return (
+    <div className="mx-auto w-full max-w-[1320px] px-5 pb-20 pt-28 sm:px-8 lg:px-10" role="status" aria-label="Loading page">
+      <div className="h-3 w-24 animate-pulse rounded bg-bone-2" />
+      <div className="mt-4 h-12 w-2/3 max-w-md animate-pulse rounded bg-bone-2" />
+      <div className="mt-4 h-4 w-full max-w-lg animate-pulse rounded bg-bone-2" />
+      <div className="mt-10">
+        <SkeletonCards count={3} />
+      </div>
     </div>
   )
 }
@@ -280,7 +310,7 @@ export function EmptyState({
 
 /* ---------------------------------- inputs ---------------------------------- */
 const fieldBase =
-  'w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-[15px] transition-colors duration-[var(--dur-2)] placeholder:text-faint hover:border-line-2 focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-ember'
+  'min-h-11 w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-[16px] sm:text-[14.5px] transition-colors duration-[var(--dur-2)] placeholder:text-faint hover:border-line-2 focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ember disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-ember'
 
 export function Field({
   label,

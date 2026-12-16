@@ -6,7 +6,7 @@ import { AccountShell } from '../components/AppShell'
 import { ProgressChart } from '../components/ProgressChart'
 import { ProgressTrack, SessionBand, SetLogger } from '../components/training'
 import { VerifyEmail } from '../components/VerifyEmail'
-import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, Stat, Textarea } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, SkeletonRows, Stat, Textarea } from '../components/ui'
 import { api, formatDate, formatDzd, relativeDays } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { calculateStreakDays, computeMetricDelta } from '../lib/trainingMath'
@@ -88,7 +88,7 @@ export function Dashboard() {
         </Button>
       }
     >
-      {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-6">
           {user && user.email_verified === false ? <VerifyEmail compact /> : null}
 
@@ -158,7 +158,7 @@ export function MyPrograms() {
 
   return (
     <AccountShell eyebrow={t('nav.athleteArea')} title={t('myPrograms.title')} lead="Programs you started. Progress is saved to your account, not your browser.">
-      {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.programs.length === 0 ? (
+      {loading ? <SkeletonRows count={3} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.programs.length === 0 ? (
         <EmptyState title={t('myPrograms.empty')} body="First Pull-Up, Handstand Basics and Mobility Reset are free." action={<LinkButton to="/programs">{t('dashboard.findProgram')}</LinkButton>} />
       ) : (
         <div className="space-y-4">
@@ -260,7 +260,7 @@ export function Today() {
     }
   }
 
-  if (loading) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><Loader label={t('common.loading')} /></AccountShell>
+  if (loading) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><SkeletonRows count={3} /></AccountShell>
   if (error) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')}><ErrorPanel message={error.message} onRetry={reload} /></AccountShell>
   if (!data?.next_session) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('today.title')} lead="One session at a time. Log it before you leave."><EmptyState title={t('today.none')} body="Start a free program and the next session appears here." action={<LinkButton to="/programs">{t('dashboard.findProgram')}</LinkButton>} /></AccountShell>
 
@@ -387,7 +387,7 @@ export function Progress() {
 
   return (
     <AccountShell eyebrow={t('nav.athleteArea')} title={t('progress.title')} lead={t('progress.lead')}>
-      {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="space-y-6">
           <ProgressChart records={data?.records ?? []} />
 
@@ -399,22 +399,22 @@ export function Progress() {
                   <Input id="record_date" type="date" value={form.record_date} onChange={(event) => update('record_date', event.target.value)} required />
                 </Field>
                 <Field label={t('progress.bodyWeight')} htmlFor="body_weight">
-                  <Input id="body_weight" type="number" step="0.1" min="30" max="250" value={form.body_weight} onChange={(event) => update('body_weight', event.target.value)} placeholder="77.4" />
+                  <Input id="body_weight" type="number" inputMode="decimal" step="0.1" min="30" max="250" value={form.body_weight} onChange={(event) => update('body_weight', event.target.value)} placeholder="77.4" />
                 </Field>
                 <Field label={t('progress.pullups')} htmlFor="pullup_max">
-                  <Input id="pullup_max" type="number" min="0" max="200" value={form.pullup_max} onChange={(event) => update('pullup_max', event.target.value)} />
+                  <Input id="pullup_max" type="number" inputMode="numeric" min="0" max="200" value={form.pullup_max} onChange={(event) => update('pullup_max', event.target.value)} />
                 </Field>
                 <Field label={t('progress.dips')} htmlFor="dip_max">
-                  <Input id="dip_max" type="number" min="0" max="300" value={form.dip_max} onChange={(event) => update('dip_max', event.target.value)} />
+                  <Input id="dip_max" type="number" inputMode="numeric" min="0" max="300" value={form.dip_max} onChange={(event) => update('dip_max', event.target.value)} />
                 </Field>
                 <Field label={t('progress.weightedPullup')} htmlFor="weighted_pullup_max">
-                  <Input id="weighted_pullup_max" type="number" min="0" max="150" value={form.weighted_pullup_max} onChange={(event) => update('weighted_pullup_max', event.target.value)} />
+                  <Input id="weighted_pullup_max" type="number" inputMode="decimal" step="0.5" min="0" max="150" value={form.weighted_pullup_max} onChange={(event) => update('weighted_pullup_max', event.target.value)} />
                 </Field>
                 <Field label={t('progress.weightedDip')} htmlFor="weighted_dip_max">
-                  <Input id="weighted_dip_max" type="number" min="0" max="200" value={form.weighted_dip_max} onChange={(event) => update('weighted_dip_max', event.target.value)} />
+                  <Input id="weighted_dip_max" type="number" inputMode="decimal" step="0.5" min="0" max="200" value={form.weighted_dip_max} onChange={(event) => update('weighted_dip_max', event.target.value)} />
                 </Field>
                 <Field label={t('progress.muscleUps')} htmlFor="muscleup_max">
-                  <Input id="muscleup_max" type="number" min="0" max="50" value={form.muscleup_max} onChange={(event) => update('muscleup_max', event.target.value)} />
+                  <Input id="muscleup_max" type="number" inputMode="numeric" min="0" max="50" value={form.muscleup_max} onChange={(event) => update('muscleup_max', event.target.value)} />
                 </Field>
                 <Field label={t('progress.planche')} htmlFor="planche_level">
                   <Select id="planche_level" value={form.planche_level} onChange={(event) => update('planche_level', event.target.value)}>
@@ -548,7 +548,7 @@ export function Community() {
         </form>
 
         <div>
-          {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.posts.length === 0 ? (
+          {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.posts.length === 0 ? (
             <EmptyState title={t('community.empty')} />
           ) : (
             <ul className="space-y-4">
@@ -562,7 +562,7 @@ export function Community() {
                     <div className="flex items-center gap-2">
                       <Badge tone="neutral">{item.post_type}</Badge>
                       {user && item.author_id === user.id ? (
-                        <button type="button" onClick={() => void remove(item.id)} className="text-faint hover:text-ember" aria-label={t('common.delete')}>
+                        <button type="button" onClick={() => void remove(item.id)} className="grid min-h-[44px] min-w-[44px] place-items-center text-faint hover:text-ember md:min-h-0 md:min-w-0" aria-label={t('common.delete')}>
                           <Trash2 className="size-3.5" />
                         </button>
                       ) : null}
@@ -570,7 +570,7 @@ export function Community() {
                   </div>
                   <p className="mt-3 whitespace-pre-line text-[14px] leading-relaxed">{item.content}</p>
                   <div className="mt-4 flex items-center gap-4 border-t border-line pt-3">
-                    <button type="button" onClick={() => void like(item.id)} className={`inline-flex items-center gap-1.5 text-[12px] ${item.liked ? 'text-ember' : 'text-steel hover:text-ink'}`} aria-pressed={item.liked}>
+                    <button type="button" onClick={() => void like(item.id)} className={`inline-flex min-h-[44px] items-center gap-1.5 px-2 text-[12px] md:min-h-0 md:px-0 ${item.liked ? 'text-ember' : 'text-steel hover:text-ink'}`} aria-pressed={item.liked}>
                       <Heart className={`size-3.5 ${item.liked ? 'fill-ember' : ''}`} /> {item.likes}
                     </button>
                     <span className="text-[11px] text-faint">{formatDate(item.created_at, 'en', true)}</span>
@@ -592,7 +592,7 @@ export function Orders() {
 
   return (
     <AccountShell eyebrow={t('nav.athleteArea')} title={t('orders.title')} lead={t('orders.lead')}>
-      {loading ? <Loader label={t('common.loading')} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.orders.length === 0 ? (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.orders.length === 0 ? (
         <EmptyState title={t('orders.empty')} body={t('orders.emptyBody')} action={<LinkButton to="/programs">{t('nav.programs')}</LinkButton>} />
       ) : (
         <div className="space-y-3">
@@ -646,7 +646,7 @@ export function OrderDetail() {
     }
   }
 
-  if (loading) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('orders.title')}><Loader /></AccountShell>
+  if (loading) return <AccountShell eyebrow={t('nav.athleteArea')} title={t('orders.title')}><SkeletonRows count={3} /></AccountShell>
   if (error || !order) {
     return (
       <AccountShell eyebrow={t('nav.athleteArea')} title={t('orders.title')}>
@@ -718,7 +718,7 @@ export function OrderDetail() {
             <p className="label">{t('orders.receipt')}</p>
             {order.receipt_url ? (
               <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-3 block overflow-hidden rounded-xl border border-line">
-                <img src={order.receipt_url} alt="Payment receipt" loading="lazy" decoding="async" className="max-h-80 w-full object-contain bg-bone" />
+                <img src={order.receipt_url} alt="Payment receipt" className="max-h-80 w-full object-contain bg-bone" />
               </a>
             ) : (
               <div className="mt-3 grid h-48 place-items-center rounded-xl border border-dashed border-line-2 bg-bone text-[12px] text-steel">{t('admin.noReceipt')}</div>

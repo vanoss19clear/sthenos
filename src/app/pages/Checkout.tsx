@@ -2,7 +2,7 @@ import { ArrowLeft, Check, Info } from 'lucide-react'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import type { PaymentSettings, Program } from '../../shared/types'
-import { Button, Container, ErrorPanel, Field, Input, Loader, Select, Textarea } from '../components/ui'
+import { Button, Container, ErrorPanel, Field, Input, RouteSkeleton, Select, Textarea } from '../components/ui'
 import { api, formatDzd } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
@@ -34,11 +34,7 @@ export function Checkout() {
   const settings = settingsData.data?.settings
 
   if (detail.loading) {
-    return (
-      <Container className="pt-28">
-        <Loader label={t('common.loading')} />
-      </Container>
-    )
+    return <RouteSkeleton />
   }
   if (detail.error || !detail.data) {
     return (
@@ -109,7 +105,7 @@ export function Checkout() {
                   <Input id="client_email" type="email" value={form.client_email} onChange={(event) => update('client_email', event.target.value)} required autoComplete="email" />
                 </Field>
                 <Field label={t('common.phone')} htmlFor="client_phone" hint="Used only if there is a problem with the receipt.">
-                  <Input id="client_phone" type="tel" value={form.client_phone} onChange={(event) => update('client_phone', event.target.value)} required autoComplete="tel" placeholder="0550 00 00 00" />
+                  <Input id="client_phone" type="tel" inputMode="tel" value={form.client_phone} onChange={(event) => update('client_phone', event.target.value)} required autoComplete="tel" placeholder="0550 00 00 00" />
                 </Field>
                 <Field label={t('checkout.payWith')} htmlFor="payment_method">
                   <Select id="payment_method" value={form.payment_method} onChange={(event) => update('payment_method', event.target.value)}>

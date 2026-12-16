@@ -1,8 +1,8 @@
 import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck, TrendingUp } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { LiquidGlass } from '../../components/ui/liquid-glass'
-import LiquidGlassDemo from '../../components/liquid-glass-demo'
+import { LiquidGlass } from '@/components/ui/liquid-glass'
 import type { Article, CoachWithSubscription, EventItem, Exercise, ProgramSummary, Testimonial } from '../../shared/types'
 import { ArticleCard, CoachCard, EventCard, ExerciseCard, ProgramCard } from '../components/cards'
 import { ParallaxMedia, Reveal, StaggerGroup, StaggerItem } from '../components/motion'
@@ -10,6 +10,8 @@ import { Container, CoverImage, LinkButton, SectionHead } from '../components/ui
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
+
+const LiquidGlassDemo = lazy(() => import('@/components/liquid-glass-demo'))
 
 type HomePayload = {
   programs: ProgramSummary[]
@@ -29,6 +31,15 @@ export function Home() {
   const reduceMotion = useReducedMotion()
   const { data, loading } = useApi<HomePayload>('/home')
   const exercises = useApi<{ exercises: Exercise[] }>('/exercises')
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const sync = () => setIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   useSeo({
     title: 'Calisthenics training, structured',
@@ -49,10 +60,12 @@ export function Home() {
             <img
               src={HERO_IMG}
               alt="STHENOS calisthenics athlete chalking hands beside gymnastic rings"
-              referrerPolicy="no-referrer"
+              width={1600}
+              height={1067}
               loading="eager"
               fetchPriority="high"
               decoding="async"
+              referrerPolicy="no-referrer"
               className="size-full object-cover object-center opacity-85"
             />
           </ParallaxMedia>
@@ -91,56 +104,69 @@ export function Home() {
                 </div>
               </motion.div>
 
-              {/* Right: Strategic Liquid Glass Movement Index Lens */}
+              {/* Right: Strategic Liquid Glass Movement Index Lens (desktop) / Crisp Obsidian Card (mobile) */}
               <motion.div
                 initial={reduceMotion ? false : { opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 className="lg:justify-self-end lg:w-full lg:max-w-md"
               >
-                <LiquidGlass
-                  radius={22}
-                  scale={36}
-                  aberration={5}
-                  bevelDepth={14}
-                  frost={0.5}
-                  tint={0.12}
-                  style={{ backgroundColor: 'rgba(14, 14, 12, 0.68)' }}
-                  className="border border-white/20 p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.28)]"
-                >
-                  <div className="flex items-center justify-between border-b border-white/15 pb-3">
-                    <p className="label text-bone/65">{t('home.movementIndex')}</p>
-                    <span className="font-mono text-[11px] text-ember">01 — 03</span>
-                  </div>
-                  <ul className="mt-2 divide-y divide-white/12">
-                    {[
-                      { num: '01', name: 'Planche', meta: 'Straight-arm · Advanced', to: '/exercises?category=Statics' },
-                      { num: '02', name: 'Front Lever', meta: 'Straight-arm · Intermediate', to: '/exercises?category=Statics' },
-                      { num: '03', name: 'Handstand', meta: 'Equilibrium · All levels', to: '/exercises?category=Handstand' },
-                    ].map((row) => (
-                      <li key={row.num}>
-                        <Link
-                          to={row.to}
-                          className="group flex items-center justify-between gap-4 py-3.5 transition-colors hover:text-ember"
-                        >
-                          <div className="flex items-baseline gap-3">
-                            <span className="font-mono text-[11px] tabular-nums text-bone/45">{row.num}</span>
-                            <span className="font-display text-[26px] leading-none text-bone group-hover:text-ember">
-                              {row.name}
-                            </span>
-                          </div>
-                          <span className="text-[11.5px] text-bone/60">{row.meta}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    to="/exercises?category=Statics"
-                    className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-bone/85 hover:text-ember"
-                  >
-                    {t('home.allStatics')} <ArrowUpRight className="size-3.5" />
-                  </Link>
-                </LiquidGlass>
+                {(() => {
+                  const indexCardContent = (
+                    <>
+                      <div className="flex items-center justify-between border-b border-white/15 pb-3">
+                        <p className="label text-bone/65">{t('home.movementIndex')}</p>
+                        <span className="font-mono text-[11px] text-ember">01 — 03</span>
+                      </div>
+                      <ul className="mt-2 divide-y divide-white/12">
+                        {[
+                          { num: '01', name: 'Planche', meta: 'Straight-arm · Advanced', to: '/exercises?category=Statics' },
+                          { num: '02', name: 'Front Lever', meta: 'Straight-arm · Intermediate', to: '/exercises?category=Statics' },
+                          { num: '03', name: 'Handstand', meta: 'Equilibrium · All levels', to: '/exercises?category=Handstand' },
+                        ].map((row) => (
+                          <li key={row.num}>
+                            <Link
+                              to={row.to}
+                              className="group flex min-h-[44px] items-center justify-between gap-4 py-3.5 transition-colors hover:text-ember"
+                            >
+                              <div className="flex items-baseline gap-3">
+                                <span className="font-mono text-[11px] tabular-nums text-bone/45">{row.num}</span>
+                                <span className="font-display text-[26px] leading-none text-bone group-hover:text-ember">
+                                  {row.name}
+                                </span>
+                              </div>
+                              <span className="text-[11.5px] text-bone/60">{row.meta}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link
+                        to="/exercises?category=Statics"
+                        className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 text-[12.5px] font-medium text-bone/85 hover:text-ember md:min-h-0"
+                      >
+                        {t('home.allStatics')} <ArrowUpRight className="size-3.5" />
+                      </Link>
+                    </>
+                  )
+                  return isMobile ? (
+                    <div className="rounded-[22px] border border-white/20 bg-[#0e0e0c]/92 p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.28)]">
+                      {indexCardContent}
+                    </div>
+                  ) : (
+                    <LiquidGlass
+                      radius={22}
+                      scale={36}
+                      aberration={5}
+                      bevelDepth={14}
+                      frost={0.5}
+                      tint={0.12}
+                      style={{ backgroundColor: 'rgba(14, 14, 12, 0.68)' }}
+                      className="border border-white/20 p-6 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.28)]"
+                    >
+                      {indexCardContent}
+                    </LiquidGlass>
+                  )
+                })()}
               </motion.div>
             </div>
 
@@ -257,7 +283,7 @@ export function Home() {
                       <Link
                         key={category}
                         to={`/exercises?category=${category}`}
-                        className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-[12px] font-medium text-bone/80 transition-colors hover:border-ember hover:bg-ember/15 hover:text-bone"
+                        className="inline-flex min-h-[44px] items-center rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[12px] font-medium text-bone/80 transition-colors hover:border-ember hover:bg-ember/15 hover:text-bone md:min-h-0 md:px-3.5"
                       >
                         {category}
                       </Link>
@@ -306,6 +332,10 @@ export function Home() {
                   <img
                     src={PLANCHE_IMG}
                     alt="Straight-arm planche technique on wooden parallettes"
+                    width={1200}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="aspect-[4/3] w-full object-cover"
                   />
@@ -379,6 +409,10 @@ export function Home() {
                   <img
                     src={ARENA_IMG}
                     alt="STHENOS Streetlifting and Calisthenics competition arena"
+                    width={1600}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="aspect-[16/9] w-full object-cover"
                   />
@@ -464,7 +498,9 @@ export function Home() {
                   Drag the refractive lens across the studio frame. STHENOS pairs physical Snell&apos;s-law refraction on mobile touch pills and glass menus with disciplined solid typography across every training surface.
                 </p>
               </div>
-              <LiquidGlassDemo shape="pill" scale={48} aberration={12} bevelDepth={34} frost={0.4} tint={0.12} />
+              <Suspense fallback={<div className="h-[32rem] w-full animate-pulse rounded-2xl bg-neutral-900" aria-hidden />}>
+                <LiquidGlassDemo shape="pill" scale={isMobile ? 0 : 48} aberration={isMobile ? 0 : 12} bevelDepth={34} frost={isMobile ? 0 : 0.4} tint={0.12} />
+              </Suspense>
             </div>
           </Container>
         </section>

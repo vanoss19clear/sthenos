@@ -65,7 +65,7 @@ export function AccountShell({
                 to={item.to}
                 className={({ isActive }) =>
                   cx(
-                    'inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[12.5px] whitespace-nowrap transition-colors',
+                    'inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[12.5px] whitespace-nowrap transition-colors md:min-h-0',
                     isActive
                       ? 'border-ink bg-ink text-bone'
                       : 'border-line bg-bone/60 text-steel hover:border-ink hover:text-ink',
@@ -145,7 +145,7 @@ export function CoachShell({
                 end={item.to === '/coach'}
                 className={({ isActive }) =>
                   cx(
-                    'inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[12.5px] whitespace-nowrap transition-colors',
+                    'inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-[12.5px] whitespace-nowrap transition-colors md:min-h-0',
                     isActive
                       ? 'border-bone bg-bone text-ink'
                       : 'border-bone/20 text-bone/70 hover:border-bone/50 hover:text-bone',

@@ -69,14 +69,16 @@ export function Programs() {
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
               <Input
+                type="search"
+                inputMode="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={t('common.searchPlaceholder')}
                 aria-label={t('common.search')}
-                className="ps-9"
+                className="ps-9 pe-11"
               />
               {query ? (
-                <button type="button" onClick={() => setQuery('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink" aria-label={t('common.cancel')}>
+                <button type="button" onClick={() => setQuery('')} className="absolute end-0.5 top-1/2 grid min-h-[44px] min-w-[44px] -translate-y-1/2 place-items-center text-faint hover:text-ink" aria-label={t('common.cancel')}>
                   <X className="size-4" />
                 </button>
               ) : null}
@@ -121,7 +123,7 @@ export function Programs() {
                 key={item.value || 'all'}
                 type="button"
                 onClick={() => update('access', item.value)}
-                className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${access === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
+                className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 md:min-h-0 ${access === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
               >
                 {item.label}
               </button>

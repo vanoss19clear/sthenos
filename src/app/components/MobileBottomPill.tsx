@@ -5,8 +5,8 @@ import {
   BookOpen,
   Calendar,
   Compass,
-  Download,
   CreditCard,
+  Download,
   Dumbbell,
   Flame,
   Home as HomeIcon,
@@ -18,9 +18,9 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { LiquidGlass } from '../../components/ui/liquid-glass'
+import { LiquidGlass } from '@/components/ui/liquid-glass'
 import type { Locale } from '../../shared/types'
 import { useAuth } from '../lib/auth'
 import { cx } from '../lib/cx'
@@ -42,6 +42,7 @@ export function MobileBottomPill() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrubIndex, setScrubIndex] = useState<number | null>(null)
   const railRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
   const isScrubbingRef = useRef(false)
   const skipClickRef = useRef(false)
 
@@ -51,11 +52,35 @@ export function MobileBottomPill() {
 
   useEffect(() => {
     if (!menuOpen) return
+    const previousFocus = document.activeElement as HTMLElement | null
+    const container = sheetRef.current
+    const focusables = container
+      ? Array.from(container.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      : []
+    focusables[0]?.focus()
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false)
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        return
+      }
+      if (e.key === 'Tab' && focusables.length > 0) {
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      previousFocus?.focus?.()
+    }
   }, [menuOpen])
 
   const tabs: PillTab[] = [
@@ -114,6 +139,7 @@ export function MobileBottomPill() {
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     isScrubbingRef.current = false
+    skipClickRef.current = false
     const idx = indexFromPointer(e.clientX)
     if (idx !== null) setScrubIndex(idx)
   }
@@ -130,12 +156,17 @@ export function MobileBottomPill() {
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     const idx = indexFromPointer(e.clientX)
     setScrubIndex(null)
-    if (idx !== null) {
-      // A tap (no scrub) must activate just like a scrubbed selection.
-      handleTabActivate(tabs[idx])
+    if (isScrubbingRef.current && idx !== null) {
       skipClickRef.current = true
+      handleTabActivate(tabs[idx])
     }
     isScrubbingRef.current = false
+  }
+
+  const handleSheetDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.y > 80 || info.velocity.y > 400) {
+      setMenuOpen(false)
+    }
   }
 
   const locales: Locale[] = ['en', 'fr', 'ar']
@@ -152,33 +183,40 @@ export function MobileBottomPill() {
               exit={{ opacity: 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.2 }}
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 z-40 bg-midnight/60 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-40 bg-midnight/65 md:hidden"
               aria-hidden
             />
             <motion.div
+              ref={sheetRef}
               key="glass-menu-sheet"
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.97 }}
-              transition={{ duration: reduceMotion ? 0 : 0.26, ease: [0.16, 1, 0.3, 1] }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
+              transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+              drag={reduceMotion ? false : 'y'}
+              dragConstraints={{ top: 0 }}
+              dragElastic={{ top: 0, bottom: 0.45 }}
+              onDragEnd={handleSheetDragEnd}
               className="fixed inset-x-3 bottom-[calc(max(12px,env(safe-area-inset-bottom))+72px)] z-50 md:hidden"
               role="dialog"
               aria-modal="true"
               aria-label={t('nav.menu')}
             >
-              <LiquidGlass
-                radius={26}
-                scale={36}
-                aberration={4}
-                bevelDepth={14}
-                frost={0.6}
-                tint={0.14}
-                style={{ backgroundColor: 'rgba(14, 14, 12, 0.90)' }}
-                className="border border-white/20 text-bone shadow-[0_24px_60px_-12px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.28)]"
-              >
-                <div className="p-5">
+              <div className="overflow-hidden rounded-[26px] border border-white/20 bg-[#11110e] text-bone shadow-[0_24px_60px_-12px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.22)]">
+                <div className="flex justify-center pt-2.5" aria-hidden>
+                  <span className="h-1 w-10 rounded-full bg-white/25" />
+                </div>
+                <div className="p-5 pt-3">
                   <div className="flex items-center justify-between border-b border-white/12 pb-3.5">
-                    <img src="/brand/logo-mark.png" alt="STHENOS" width={827} height={512} decoding="async" className="h-7 w-auto" />
+                    <img
+                      src="/brand/logo-mark.png"
+                      alt="STHENOS"
+                      width={827}
+                      height={512}
+                      decoding="async"
+                      dir="ltr"
+                      className="h-7 w-auto"
+                    />
                     <div className="flex items-center gap-1 rounded-full bg-white/10 p-0.5" role="group" aria-label="Language">
                       {locales.map((item) => (
                         <button
@@ -187,7 +225,7 @@ export function MobileBottomPill() {
                           onClick={() => setLocale(item)}
                           aria-pressed={locale === item}
                           className={cx(
-                            'min-h-[32px] rounded-full px-2.5 text-[11px] font-semibold uppercase tracking-wider transition-colors',
+                            'min-h-[44px] min-w-[44px] rounded-full px-2.5 text-[11px] font-semibold uppercase tracking-wider transition-colors',
                             locale === item ? 'bg-bone text-ink' : 'text-bone/70 hover:text-bone',
                           )}
                         >
@@ -224,11 +262,12 @@ export function MobileBottomPill() {
                       target="_blank"
                       rel="noopener"
                       onClick={() => setMenuOpen(false)}
-                      className="mb-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12px] text-bone/80 transition-colors hover:text-bone"
+                      className="mb-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border border-white/15 px-3 text-[12.5px] font-medium text-bone/85 transition-colors hover:bg-white/10 hover:text-bone"
                     >
                       <Download className="size-3.5 text-ember" />
-                      {t('common.getTheApp')}
+                      {t('common.getTheApp')} · {t('common.androidApp')}
                     </a>
+
                     {user ? (
                       <div className="space-y-2">
                         <div className="grid grid-cols-2 gap-2">
@@ -301,13 +340,13 @@ export function MobileBottomPill() {
                     )}
                   </div>
                 </div>
-              </LiquidGlass>
+              </div>
             </motion.div>
           </>
         ) : null}
       </AnimatePresence>
 
-      {/* RedotPay-inspired floating Liquid Glass bottom pill */}
+      {/* Single active blurred layer on mobile: Floating Liquid Glass Bottom Pill */}
       <nav
         className="pointer-events-none fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 md:hidden"
         aria-label="Mobile navigation"
@@ -320,7 +359,7 @@ export function MobileBottomPill() {
             bevelDepth={14}
             frost={0.45}
             tint={0.14}
-            style={{ backgroundColor: 'rgba(16, 16, 13, 0.84)' }}
+            style={{ backgroundColor: 'rgba(16, 16, 13, 0.86)' }}
             className="border border-white/25 p-1.5 shadow-[0_16px_40px_-8px_rgba(12,12,10,0.55),inset_0_1px_0_rgba(255,255,255,0.38)]"
           >
             <div
@@ -350,7 +389,7 @@ export function MobileBottomPill() {
                     aria-expanded={tab.id === 'menu' ? menuOpen : undefined}
                     aria-label={tab.label}
                     className={cx(
-                      'relative z-10 flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1 text-[9px] font-medium tracking-tight transition-colors touch-manipulation',
+                      'relative z-10 flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1 text-[9.5px] font-medium tracking-tight transition-colors touch-manipulation',
                       isActive ? 'text-ink' : 'text-bone/75 hover:text-bone',
                     )}
                   >

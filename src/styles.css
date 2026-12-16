@@ -48,10 +48,10 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-1: 120ms;
   --dur-2: 180ms;
-  --dur-3: 260ms;
+  --dur-3: 240ms;
 
   --animate-rise: rise var(--dur-3) var(--ease-out) both;
-  --animate-page: page var(--dur-3) var(--ease-out) both;
+  --animate-page: page 200ms var(--ease-out) both;
   --animate-sheet: sheet var(--dur-2) var(--ease-out) both;
   --animate-draw: draw 520ms var(--ease-out) both;
   --animate-marquee: marquee 40s linear infinite;
@@ -67,6 +67,23 @@
   @keyframes sheet {
     from { opacity: 0; transform: translateY(-6px); }
     to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes splash-mark {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes splash-sweep {
+    0% { opacity: 0; transform: translateX(-110%) skewX(-18deg); }
+    35% { opacity: 0.9; }
+    100% { opacity: 0; transform: translateX(310%) skewX(-18deg); }
+  }
+  @keyframes splash-wordmark {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes splash-exit {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-10px); }
   }
   @keyframes draw {
     from { stroke-dashoffset: 1200; }
@@ -129,12 +146,7 @@
     border-radius: 2px;
   }
 
-  input, select, textarea {
-    font-size: 16px;
-    letter-spacing: inherit;
-    color: inherit;
-  }
-  button {
+  input, select, textarea, button {
     font: inherit;
     letter-spacing: inherit;
     color: inherit;
@@ -286,6 +298,7 @@ html[dir='rtl'] .label {
 }
 
 @utility parallax {
+  will-change: transform;
   transition: transform 60ms linear;
 }
 
@@ -307,4 +320,20 @@ html[dir='rtl'] .label {
 
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility splash-mark {
+  animation: splash-mark 420ms var(--ease-out) both;
+}
+
+@utility splash-sweep {
+  animation: splash-sweep 640ms var(--ease-out) 140ms both;
+}
+
+@utility splash-wordmark {
+  animation: splash-wordmark 380ms var(--ease-out) 220ms both;
+}
+
+@utility splash-exit {
+  animation: splash-exit 340ms var(--ease-out) both;
 }

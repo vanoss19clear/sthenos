@@ -22,22 +22,22 @@ function Wordmark({ onDark = false, variant = 'horizontal' }: { onDark?: boolean
   void onDark
   if (variant === 'stacked') {
     return (
-      <Link to="/" className="group inline-flex shrink-0 items-center" aria-label="STHENOS">
+      <Link to="/" dir="ltr" className="group inline-flex shrink-0 items-center" aria-label="STHENOS">
         <img
           src="/brand/logo-tile-stacked.png"
           alt="STHENOS"
           width={900}
           height={493}
           decoding="async"
-          className="h-auto w-[200px] sm:w-[220px]"
+          className="h-auto w-[190px] sm:w-[220px]"
         />
       </Link>
     )
   }
-  // Light surface (default header): dark-tile badge so the mark stays visible.
+
   if (!onDark) {
     return (
-      <Link to="/" className="group inline-flex shrink-0 items-center gap-2" aria-label="STHENOS">
+      <Link to="/" dir="ltr" className="group inline-flex min-h-[44px] shrink-0 items-center gap-2" aria-label="STHENOS">
         <img
           src="/brand/logo-badge-512.png"
           alt=""
@@ -45,7 +45,7 @@ function Wordmark({ onDark = false, variant = 'horizontal' }: { onDark?: boolean
           width={512}
           height={512}
           decoding="async"
-          className="h-11 w-auto shrink-0 rounded-md sm:h-12"
+          className="h-9 w-9 shrink-0 rounded-md sm:h-11 sm:w-11"
         />
         <span className="font-display text-[20px] font-bold tracking-[-0.02em] leading-none text-ink sm:text-[22px]">
           STHENOS
@@ -53,9 +53,9 @@ function Wordmark({ onDark = false, variant = 'horizontal' }: { onDark?: boolean
       </Link>
     )
   }
-  // Dark surface header (if ever used): horizontal silver logo.
+
   return (
-    <Link to="/" className="group inline-flex shrink-0 items-center" aria-label="STHENOS">
+    <Link to="/" dir="ltr" className="group inline-flex min-h-[44px] shrink-0 items-center" aria-label="STHENOS">
       <img
         src="/brand/logo-horizontal.png"
         alt="STHENOS"
@@ -95,7 +95,7 @@ export function LocaleSwitch({ compact = false }: { compact?: boolean }) {
           onClick={() => setLocale(item)}
           aria-pressed={locale === item}
           className={cx(
-            'rounded-full px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] transition-colors whitespace-nowrap shrink-0',
+            'min-h-[44px] min-w-[40px] rounded-full px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] transition-colors whitespace-nowrap shrink-0 md:min-h-[32px] md:min-w-[34px]',
             locale === item
               ? compact
                 ? 'bg-bone text-ink'
@@ -124,10 +124,10 @@ function AccountMenu() {
       <Link
         to="/signup"
         aria-label={t('nav.signup')}
-        className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-ink px-3 text-[12.5px] font-medium text-bone transition-colors hover:bg-ember sm:px-4"
+        className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-ink px-3.5 text-[12.5px] font-medium text-bone transition-colors hover:bg-ember whitespace-nowrap sm:px-4"
       >
-        <UserPlus className="size-4" aria-hidden />
-        <span className="hidden sm:inline whitespace-nowrap">{t('nav.signup')}</span>
+        <UserPlus className="size-4 sm:hidden" />
+        <span className="hidden sm:inline">{t('nav.signup')}</span>
       </Link>
     )
   }
@@ -137,11 +137,11 @@ function AccountMenu() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex h-9 items-center gap-2 rounded-full border border-line bg-paper py-1 pe-2.5 ps-1.5 transition-colors hover:border-ink whitespace-nowrap"
+        className="flex min-h-[44px] items-center gap-2 rounded-full border border-line bg-paper py-1 pe-2.5 ps-1.5 transition-colors hover:border-ink whitespace-nowrap"
         aria-expanded={open}
         aria-haspopup="menu"
       >
-        <Avatar name={user.name} size={24} />
+        <Avatar name={user.name} size={26} />
         <span className="hidden max-w-24 truncate text-[12.5px] font-medium sm:block">
           {user.name.split(' ')[0]}
         </span>
@@ -166,7 +166,7 @@ function AccountMenu() {
             <Link
               key={item.to}
               to={item.to}
-              className="block rounded-lg px-3 py-2 text-[13px] transition-colors hover:bg-bone-2"
+              className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-[13px] transition-colors hover:bg-bone-2 md:min-h-0"
               role="menuitem"
             >
               {item.label}
@@ -176,7 +176,7 @@ function AccountMenu() {
           {user.role === 'coach' || user.coach_status ? (
             <Link
               to="/coach"
-              className="block rounded-lg px-3 py-2 text-[13px] transition-colors hover:bg-bone-2"
+              className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-[13px] transition-colors hover:bg-bone-2 md:min-h-0"
               role="menuitem"
             >
               {t('nav.coachArea')}
@@ -184,7 +184,7 @@ function AccountMenu() {
           ) : (
             <Link
               to="/coach/apply"
-              className="block rounded-lg px-3 py-2 text-[13px] transition-colors hover:bg-bone-2"
+              className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-[13px] transition-colors hover:bg-bone-2 md:min-h-0"
               role="menuitem"
             >
               {t('coach.apply')}
@@ -193,7 +193,7 @@ function AccountMenu() {
           {user.role === 'admin' ? (
             <Link
               to="/admin"
-              className="block rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-bone-2"
+              className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-bone-2 md:min-h-0"
               role="menuitem"
             >
               {t('nav.admin')}
@@ -202,7 +202,7 @@ function AccountMenu() {
           <button
             type="button"
             onClick={() => void logout()}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[13px] text-steel transition-colors hover:bg-bone-2 hover:text-ink"
+            className="flex min-h-[44px] w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-[13px] text-steel transition-colors hover:bg-bone-2 hover:text-ink md:min-h-0"
             role="menuitem"
           >
             <LogOut className="size-3.5" />
@@ -236,20 +236,18 @@ export function Header() {
         {t('common.skipToContent')}
       </a>
 
-      {/* Strict 3-zone Top Bar Contract */}
+      {/* Strict 3-zone Top Bar Contract; single blur rule keeps mobile header crisp while bottom pill holds glass */}
       <header
         className={cx(
-          'fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-[var(--dur-3)]',
+          'fixed inset-x-0 top-0 z-40 border-b pt-[env(safe-area-inset-top,0px)] transition-[background-color,border-color] duration-[var(--dur-3)]',
           scrolled
-            ? 'border-line/70 bg-bone/85 backdrop-blur-xl'
-            : 'border-transparent bg-bone/75 backdrop-blur-md',
+            ? 'border-line/70 bg-bone/[0.97] md:bg-bone/85 md:backdrop-blur-xl'
+            : 'border-transparent bg-bone/[0.94] md:bg-bone/75 md:backdrop-blur-md',
         )}
       >
-        <Container className="flex h-14 items-center justify-between gap-3 sm:gap-8 sm:h-16">
-          {/* Zone 1: Single-line Wordmark */}
+        <Container className="flex h-14 items-center justify-between gap-3 sm:h-16 sm:gap-8">
           <Wordmark />
 
-          {/* Zone 2: 5 concise single-line text links */}
           <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
             {navItems.map((item) => {
               const active = pathname === item.to || pathname.startsWith(item.to + '/')
@@ -279,8 +277,7 @@ export function Header() {
             })}
           </nav>
 
-          {/* Zone 3: Language + Primary Action */}
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <LocaleSwitch />
             <div className="hidden sm:block">
               <NotificationsBell />
@@ -290,7 +287,6 @@ export function Header() {
         </Container>
       </header>
 
-      {/* Mobile Floating Liquid Glass Bottom Pill + Glass Sheet */}
       <MobileBottomPill />
     </>
   )
@@ -330,7 +326,7 @@ export function Footer() {
   ]
 
   return (
-    <footer className="mt-20 border-t border-midnight-line bg-midnight pb-28 text-bone md:pb-12">
+    <footer className="mt-20 border-t border-midnight-line bg-midnight pb-[calc(7rem+env(safe-area-inset-bottom,0px))] text-bone md:pb-12">
       <Container className="py-14 sm:py-20">
         <div className="grid gap-12 lg:grid-cols-[1.6fr_repeat(3,1fr)]">
           <div>
@@ -341,7 +337,7 @@ export function Footer() {
             <p className="mt-6 text-[13px] text-bone/45">{t('footer.location')}</p>
             <a
               href="mailto:hello@sthenos.dz"
-              className="mt-1 inline-flex items-center gap-1 text-[13px] text-bone/85 transition-colors hover:text-ember"
+              className="mt-1 inline-flex min-h-[44px] items-center gap-1 text-[13px] text-bone/85 transition-colors hover:text-ember md:min-h-0"
             >
               hello@sthenos.dz <ArrowUpRight className="size-3" />
             </a>
@@ -350,12 +346,12 @@ export function Footer() {
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <p className="label text-bone/45">{column.title}</p>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-4 space-y-1 md:space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.to + link.label}>
                     <Link
                       to={link.to}
-                      className="text-[13px] text-bone/75 transition-colors hover:text-bone"
+                      className="inline-flex min-h-[44px] items-center text-[13px] text-bone/75 transition-colors hover:text-bone md:min-h-0"
                     >
                       {link.label}
                     </Link>
@@ -375,7 +371,7 @@ export function Footer() {
               href="https://github.com/vanoss19clear/sthenos/releases/download/android-v2/STHENOS.apk"
               target="_blank"
               rel="noopener"
-              className="text-[12px] text-bone/75 transition-colors hover:text-bone"
+              className="inline-flex min-h-[44px] items-center text-[12px] text-bone/80 transition-colors hover:text-bone md:min-h-0"
             >
               {t('common.androidApp')}
             </a>

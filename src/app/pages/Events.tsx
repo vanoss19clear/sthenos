@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import type { EventItem } from '../../shared/types'
-import { Badge, Container, ErrorPanel, Loader, PageHead } from '../components/ui'
+import { Badge, Container, ErrorPanel, PageHead, RouteSkeleton, SkeletonRows } from '../components/ui'
 import { Reveal } from '../components/motion'
 import { formatDate, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
@@ -29,18 +29,20 @@ export function Events() {
       <PageHead dark eyebrow={t('nav.events')} title={t('events.title')} lead={t('events.lead')} />
       <Container className="py-8 sm:py-12">
         <div className="flex flex-wrap gap-2 border-b border-line pb-6">
-          <Link to="/events" className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${!status ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
+          <Link to="/events" className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors md:min-h-0 ${!status ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
             {t('common.all')}
           </Link>
           {statuses.map((item) => (
-            <Link key={item} to={`/events?status=${item}`} className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${status === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
+            <Link key={item} to={`/events?status=${item}`} className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors md:min-h-0 ${status === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
               {t(item === 'upcoming' ? 'common.upcoming' : 'common.completed')}
             </Link>
           ))}
         </div>
 
         {loading ? (
-          <Loader label={t('common.loading')} />
+          <div className="mt-8">
+            <SkeletonRows count={4} />
+          </div>
         ) : error ? (
           <ErrorPanel message={error.message} onRetry={reload} />
         ) : data && data.events.length > 0 ? (
@@ -119,11 +121,7 @@ export function EventDetail() {
   })
 
   if (loading) {
-    return (
-      <Container className="pt-28">
-        <Loader label={t('common.loading')} />
-      </Container>
-    )
+    return <RouteSkeleton />
   }
   if (error || !data) {
     return (
@@ -139,7 +137,7 @@ export function EventDetail() {
   return (
     <>
       <div className="relative h-[60svh] min-h-[420px] overflow-hidden bg-midnight">
-        {event.image_url ? <img src={event.image_url} alt={event.title} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : null}
+        {event.image_url ? <img src={event.image_url} alt={event.title} width={1600} height={900} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /> : null}
         <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/50 to-transparent" />
         <div className="relative flex h-full flex-col justify-end p-6 sm:p-10 lg:p-16">
           <Link to="/events" className="inline-flex items-center gap-1 text-[12px] text-bone/60 hover:text-bone">
@@ -159,7 +157,7 @@ export function EventDetail() {
       </div>
 
       {/* Sticky facts bar */}
-      <div className="sticky top-16 z-30 border-b border-line bg-bone/95 backdrop-blur">
+      <div className="sticky top-16 z-30 border-b border-line bg-bone/[0.97] md:bg-bone/95 md:backdrop-blur">
         <Container className="flex flex-wrap items-center justify-between gap-4 py-4">
           <div className="flex items-baseline gap-6">
             <div>

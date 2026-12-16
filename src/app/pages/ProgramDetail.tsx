@@ -2,8 +2,8 @@ import { ArrowLeft, ArrowRight, Check, Lock, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Exercise, Program } from '../../shared/types'
-import { Badge, Button, Container, CoverImage, DifficultyBadge, ErrorPanel, Loader, Stars } from '../components/ui'
-import { formatDzd } from '../lib/api'
+import { Badge, Button, Container, CoverImage, DifficultyBadge, ErrorPanel, RouteSkeleton, Stars } from '../components/ui'
+import { api, formatDzd } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -33,11 +33,7 @@ export function ProgramDetail() {
   })
 
   if (loading) {
-    return (
-      <Container className="pt-28">
-        <Loader label={t('common.loading')} />
-      </Container>
-    )
+    return <RouteSkeleton />
   }
   if (error || !data) {
     return (
@@ -59,7 +55,6 @@ export function ProgramDetail() {
     setStarting(true)
     setStartError('')
     try {
-      const { api } = await import('../lib/api')
       await api(`/me/programs/${program.id}/start`, { method: 'POST' })
       navigate('/today')
     } catch (cause) {

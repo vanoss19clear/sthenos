@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { CoachPlan, CoachSubscription, CoachSubscriptionView, PaymentSettings } from '../../shared/types'
 import { CoachShell } from '../components/AppShell'
-import { Badge, Button, EmptyState, ErrorPanel, Field, LinkButton, Loader, Select } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorPanel, Field, LinkButton, Select, SkeletonRows } from '../components/ui'
 import { api, formatDate, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -48,7 +48,7 @@ export function CoachPlans() {
   const [state, setState] = useState({ sending: false, message: '', error: '' })
   useSeo({ title: t('coach.plans'), description: 'Your STHENOS coach membership, receipts and renewal dates.' })
 
-  if (loading) return <CoachShell title={t('coach.plans')}><Loader /></CoachShell>
+  if (loading) return <CoachShell title={t('coach.plans')}><SkeletonRows count={4} /></CoachShell>
   if (error) return <CoachShell title={t('coach.plans')}><ErrorPanel message={error.message} onRetry={reload} /></CoachShell>
   if (!data) return null
   if (!data.has_profile) {
@@ -185,7 +185,7 @@ export function CoachPlans() {
                   key={value}
                   type="button"
                   onClick={() => setPeriod(value)}
-                  className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${period === value ? 'bg-ink text-bone' : 'text-steel hover:text-ink'}`}
+                  className={`min-h-[44px] rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors md:min-h-0 ${period === value ? 'bg-ink text-bone' : 'text-steel hover:text-ink'}`}
                   aria-pressed={period === value}
                 >
                   {value === 'monthly' ? t('plans.monthly') : t('plans.yearly')}
@@ -352,7 +352,7 @@ export function CoachStats() {
   const { data, loading, error, reload } = useApi<StatsData>('/coach/stats')
   useSeo({ title: t('coach.stats'), description: 'Profile views, enquiries, reviews and membership status for your STHENOS coach profile.' })
 
-  if (loading) return <CoachShell title={t('coach.stats')}><Loader /></CoachShell>
+  if (loading) return <CoachShell title={t('coach.stats')}><SkeletonRows count={3} /></CoachShell>
   if (error) return <CoachShell title={t('coach.stats')}><ErrorPanel message={error.message} onRetry={reload} /></CoachShell>
   if (!data) return null
 

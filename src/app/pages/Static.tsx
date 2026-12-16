@@ -88,7 +88,7 @@ export function About() {
         {/* Full-bleed image band */}
         <Reveal>
           <div className="mt-20 overflow-hidden rounded-2xl border border-line">
-            <img src="/images/sthenos/hero_calisthenics_athlete.jpg" alt="Calisthenics training in Sétif" referrerPolicy="no-referrer" loading="lazy" className="aspect-[21/9] w-full object-cover" />
+            <img src="/images/sthenos/hero_calisthenics_athlete.jpg" alt="Calisthenics training in Sétif" width={1600} height={686} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="aspect-[21/9] w-full object-cover" />
           </div>
         </Reveal>
 

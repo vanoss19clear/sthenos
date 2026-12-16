@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { LiquidGlass } from "./ui/liquid-glass";
+import { LiquidGlass } from "@/components/ui/liquid-glass";
 
 type LiquidGlassDemoProps = {
   shape?: "circle" | "pill";
@@ -32,6 +32,10 @@ export default function LiquidGlassDemo({
       <img
         src="/images/sthenos/hero_calisthenics_athlete.jpg"
         alt="STHENOS calisthenics athlete in architectural concrete gym"
+        width={1600}
+        height={1067}
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         className="absolute inset-0 size-full object-cover"
         draggable={false}
@@ -64,15 +68,19 @@ export default function LiquidGlassDemo({
           marginTop: -size.h / 2,
         }}
       >
-        <LiquidGlass
-          radius={size.h / 2}
-          scale={scale}
-          aberration={aberration}
-          bevelDepth={bevelDepth}
-          frost={frost}
-          tint={tint}
-          className="size-full shadow-[0_12px_40px_rgb(0_0_0/0.25),inset_0_1px_0_rgb(255_255_255/0.5)]"
-        />
+        {scale === 0 && frost === 0 ? (
+          <div className="size-full rounded-full border border-white/35 bg-white/10 shadow-[0_12px_40px_rgb(0_0_0/0.25),inset_0_1px_0_rgb(255_255_255/0.5)]" />
+        ) : (
+          <LiquidGlass
+            radius={size.h / 2}
+            scale={scale}
+            aberration={aberration}
+            bevelDepth={bevelDepth}
+            frost={frost}
+            tint={tint}
+            className="size-full shadow-[0_12px_40px_rgb(0_0_0/0.25),inset_0_1px_0_rgb(255_255_255/0.5)]"
+          />
+        )}
       </motion.div>
     </div>
   );

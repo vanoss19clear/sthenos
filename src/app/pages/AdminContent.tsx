@@ -1,7 +1,7 @@
 import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import type { Article, EventItem, Exercise, Program } from '../../shared/types'
-import { Badge, Button, EmptyState, ErrorPanel, Field, Input, Loader, Select, Textarea } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorPanel, Field, Input, Select, SkeletonRows, Textarea } from '../components/ui'
 import { api, formatDate, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -22,7 +22,7 @@ function FormShell({ title, onCancel, children, onSubmit, saving }: { title: str
     >
       <div className="flex items-center justify-between">
         <h2 className="font-display text-[26px]">{title}</h2>
-        <button type="button" onClick={onCancel} className="rounded-full p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink" aria-label="Close">
+        <button type="button" onClick={onCancel} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-full p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink md:min-h-0 md:min-w-0" aria-label="Close">
           <X className="size-4" />
         </button>
       </div>
@@ -147,7 +147,7 @@ export function AdminPrograms() {
         </FormShell>
       ) : null}
 
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
+      {loading ? <SkeletonRows count={5} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
           <table className="w-full min-w-[720px] text-[13px]">
             <thead>
@@ -178,8 +178,8 @@ export function AdminPrograms() {
                         </div>
                       ) : (
                         <>
-                          <button type="button" onClick={() => start(program)} className="rounded-lg p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink" aria-label="Edit"><Pencil className="size-4" /></button>
-                          <button type="button" onClick={() => setConfirmDelete(program.id)} className="rounded-lg p-1.5 text-steel transition-colors hover:bg-ember/10 hover:text-ember" aria-label="Delete"><Trash2 className="size-4" /></button>
+                          <button type="button" onClick={() => start(program)} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink md:min-h-0 md:min-w-0" aria-label="Edit"><Pencil className="size-4" /></button>
+                          <button type="button" onClick={() => setConfirmDelete(program.id)} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg p-1.5 text-steel transition-colors hover:bg-ember/10 hover:text-ember md:min-h-0 md:min-w-0" aria-label="Delete"><Trash2 className="size-4" /></button>
                         </>
                       )}
                     </div>
@@ -277,7 +277,7 @@ export function AdminExercises() {
           </div>
         </FormShell>
       ) : null}
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.exercises.length === 0 ? <EmptyState title="No exercises." /> : (
+      {loading ? <SkeletonRows count={5} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.exercises.length === 0 ? <EmptyState title="No exercises." /> : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-paper">
           <table className="w-full min-w-[600px] text-[13px]">
             <thead>
@@ -299,8 +299,8 @@ export function AdminExercises() {
                         </div>
                       ) : (
                         <>
-                          <button type="button" onClick={() => start(exercise)} className="rounded-lg p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink" aria-label="Edit"><Pencil className="size-4" /></button>
-                          <button type="button" onClick={() => setConfirmDelete(exercise.id)} className="rounded-lg p-1.5 text-steel transition-colors hover:bg-ember/10 hover:text-ember" aria-label="Delete"><Trash2 className="size-4" /></button>
+                          <button type="button" onClick={() => start(exercise)} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg p-1.5 text-steel transition-colors hover:bg-bone-2 hover:text-ink md:min-h-0 md:min-w-0" aria-label="Edit"><Pencil className="size-4" /></button>
+                          <button type="button" onClick={() => setConfirmDelete(exercise.id)} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg p-1.5 text-steel transition-colors hover:bg-ember/10 hover:text-ember md:min-h-0 md:min-w-0" aria-label="Delete"><Trash2 className="size-4" /></button>
                         </>
                       )}
                     </div>
@@ -380,7 +380,7 @@ export function AdminEvents() {
           <Field label="Description"><Textarea rows={4} value={editing.description} onChange={(event) => setEditing({ ...editing, description: event.target.value })} /></Field>
         </FormShell>
       ) : null}
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="space-y-3">
           {data?.events.map((event) => (
             <article key={event.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-paper p-5">
@@ -471,7 +471,7 @@ export function AdminArticles() {
           </div>
         </FormShell>
       ) : null}
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="space-y-3">
           {data?.articles.map((article) => (
             <article key={article.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-paper p-5">

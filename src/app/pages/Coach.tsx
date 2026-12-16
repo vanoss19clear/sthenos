@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { CoachEnquiry, CoachProfile, CoachReview, CoachService, CoachSubscriptionView } from '../../shared/types'
 import { CoachShell } from '../components/AppShell'
-import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Select, Stars, Textarea } from '../components/ui'
+import { Badge, Button, EmptyState, ErrorPanel, Field, Input, LinkButton, Select, SkeletonRows, Stars, Textarea } from '../components/ui'
 import { api, formatDate, formatDzd } from '../lib/api'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
@@ -119,7 +119,7 @@ export function CoachApply() {
             <Input id="experience" required value={form.experience} onChange={(event) => setForm({ ...form, experience: event.target.value })} placeholder="8 years coaching, streetlifting national medalist" />
           </Field>
           <Field label={t('coaches.hourly')} htmlFor="hourly_rate">
-            <Input id="hourly_rate" type="number" min="0" step="100" value={form.hourly_rate} onChange={(event) => setForm({ ...form, hourly_rate: event.target.value })} />
+            <Input id="hourly_rate" type="number" inputMode="numeric" min="0" step="100" value={form.hourly_rate} onChange={(event) => setForm({ ...form, hourly_rate: event.target.value })} />
           </Field>
         </div>
         <Field label={t('common.specialty')} htmlFor="specialties" hint="Comma separated. For example: Statics, Planche, Handstand.">
@@ -183,7 +183,7 @@ export function CoachProfileEditor() {
   const [state, setState] = useState({ saving: false, message: '', error: '' })
   useSeo({ title: t('coach.title'), description: 'Edit your coach profile and see your verification status.' })
 
-  if (loading) return <CoachShell title={t('coach.title')}><Loader /></CoachShell>
+  if (loading) return <CoachShell title={t('coach.title')}><SkeletonRows count={4} /></CoachShell>
   if (error) return <CoachShell title={t('coach.title')}><ErrorPanel message={error.message} onRetry={reload} /></CoachShell>
 
   const coach = data?.coach
@@ -330,7 +330,7 @@ export function CoachProfileEditor() {
               {currentServices.map((service, index) => (
                 <div key={index} className="grid gap-2 sm:grid-cols-[1fr_110px_120px_auto]">
                   <Input value={service.name} onChange={(event) => { const next = currentServices.map((item, i) => (i === index ? { ...item, name: event.target.value } : item)); if (!form) setForm(coach); setServices(next); update('services', next as unknown as string) }} placeholder="Service" />
-                  <Input type="number" value={service.price} onChange={(event) => { const next = currentServices.map((item, i) => (i === index ? { ...item, price: Number(event.target.value) } : item)); if (!form) setForm(coach); setServices(next) }} placeholder="Price" />
+                  <Input type="number" inputMode="numeric" value={service.price} onChange={(event) => { const next = currentServices.map((item, i) => (i === index ? { ...item, price: Number(event.target.value) } : item)); if (!form) setForm(coach); setServices(next) }} placeholder="Price" />
                   <Input value={service.duration} onChange={(event) => { const next = currentServices.map((item, i) => (i === index ? { ...item, duration: event.target.value } : item)); if (!form) setForm(coach); setServices(next) }} placeholder="Duration" />
                   <Button type="button" variant="ghost" size="sm" onClick={() => { const next = currentServices.filter((_, i) => i !== index); if (!form) setForm(coach); setServices(next) }} aria-label="Remove service">
                     <X className="size-4" />
@@ -366,7 +366,7 @@ export function CoachEnquiries() {
 
   return (
     <CoachShell title={t('coach.enquiries')} lead={t('coach.enquiriesLead')}>
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.enquiries.length === 0 ? (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.enquiries.length === 0 ? (
         <EmptyState title={t('coach.noEnquiries')} body={t('coach.noEnquiriesBody')} action={<LinkButton to="/coaches" variant="outline">{t('nav.coaches')}</LinkButton>} />
       ) : (
         <div className="divide-y divide-line border-y border-line">
@@ -386,7 +386,7 @@ export function CoachEnquiries() {
                 <Button variant="outline" size="sm" className="h-11" onClick={() => void setStatus(enquiry.id, 'replied')}>
                   <Check className="size-3.5" /> {t('coach.markReplied')}
                 </Button>
-                <a href={`mailto:${enquiry.client_email}?subject=STHENOS coaching enquiry`} className="inline-flex h-9 items-center gap-1 border border-line px-3 text-[13px] hover:border-ink">
+                <a href={`mailto:${enquiry.client_email}?subject=STHENOS coaching enquiry`} className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-line px-4 text-[13px] hover:border-ink md:min-h-[36px]">
                   {t('coach.emailClient')} <ArrowUpRight className="size-3.5" />
                 </a>
               </div>
@@ -405,7 +405,7 @@ export function CoachReviews() {
 
   return (
     <CoachShell title={t('common.reviews')} lead={t('coach.reviewsLead')}>
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
           <div className="h-fit rounded-2xl border border-line bg-paper p-6">
             <p className="label">{t('coach.averageRating')}</p>

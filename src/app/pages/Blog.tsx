@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Clock, Lock } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import type { Article } from '../../shared/types'
-import { Badge, Container, CoverImage, ErrorPanel, LinkButton, Loader, PageHead } from '../components/ui'
+import { Badge, Container, CoverImage, ErrorPanel, LinkButton, PageHead, RouteSkeleton, SkeletonRows } from '../components/ui'
 import { Reveal } from '../components/motion'
 import { formatDate } from '../lib/api'
 import { useApi } from '../lib/useApi'
@@ -27,7 +27,7 @@ export function Blog() {
       <PageHead dark eyebrow={t('nav.blog')} title={t('blog.title')} lead={t('blog.lead')} />
       <Container className="py-8 sm:py-12">
         <div className="flex flex-wrap gap-2 border-b border-line pb-6">
-          <button type="button" onClick={() => setCategory('')} className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${!category ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
+          <button type="button" onClick={() => setCategory('')} className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors md:min-h-0 ${!category ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}>
             {t('common.all')}
           </button>
           {(data?.categories ?? []).map((item) => (
@@ -35,7 +35,7 @@ export function Blog() {
               key={item}
               type="button"
               onClick={() => setCategory(category === item ? '' : item)}
-              className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors ${category === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
+              className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition-colors md:min-h-0 ${category === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
             >
               {item}
             </button>
@@ -43,7 +43,9 @@ export function Blog() {
         </div>
 
         {loading ? (
-          <Loader label={t('common.loading')} />
+          <div className="mt-8">
+            <SkeletonRows count={5} />
+          </div>
         ) : error ? (
           <ErrorPanel message={error.message} onRetry={reload} />
         ) : (
@@ -132,11 +134,7 @@ export function ArticleDetail() {
   })
 
   if (loading) {
-    return (
-      <Container className="pt-28">
-        <Loader label={t('common.loading')} />
-      </Container>
-    )
+    return <RouteSkeleton />
   }
   if (error || !data) {
     return (

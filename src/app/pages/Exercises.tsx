@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import type { Exercise } from '../../shared/types'
 import { ExerciseCard } from '../components/cards'
-import { Badge, Button, Container, DifficultyBadge, EmptyState, ErrorPanel, Input, Loader, PageHead, Select, SkeletonCards } from '../components/ui'
+import { Badge, Button, Container, DifficultyBadge, EmptyState, ErrorPanel, Input, PageHead, RouteSkeleton, Select, SkeletonCards } from '../components/ui'
 import { useApi } from '../lib/useApi'
 import { useI18n } from '../lib/i18n'
 import { useSeo } from '../lib/useSeo'
@@ -62,9 +62,9 @@ export function ExerciseLibrary() {
         <div className="flex flex-col gap-4 border-b border-line pb-6">
           <div className="relative">
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-faint" />
-            <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('exercises.searchPlaceholder')} aria-label={t('common.search')} className="ps-9" />
+            <Input type="search" inputMode="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('exercises.searchPlaceholder')} aria-label={t('common.search')} className="ps-9 pe-11" />
             {query ? (
-              <button type="button" onClick={() => setQuery('')} className="absolute end-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink" aria-label={t('common.cancel')}>
+              <button type="button" onClick={() => setQuery('')} className="absolute end-0.5 top-1/2 grid min-h-[44px] min-w-[44px] -translate-y-1/2 place-items-center text-faint hover:text-ink" aria-label={t('common.cancel')}>
                 <X className="size-4" />
               </button>
             ) : null}
@@ -73,7 +73,7 @@ export function ExerciseLibrary() {
             <button
               type="button"
               onClick={() => update('category', '')}
-              className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${!category ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
+              className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 md:min-h-0 ${!category ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
             >
               {t('common.all')}
             </button>
@@ -82,7 +82,7 @@ export function ExerciseLibrary() {
                 key={item}
                 type="button"
                 onClick={() => update('category', category === item ? '' : item)}
-                className={`rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${category === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
+                className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0 md:min-h-0 ${category === item ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
               >
                 {item}
               </button>
@@ -148,11 +148,7 @@ export function ExerciseDetail() {
   })
 
   if (loading) {
-    return (
-      <Container className="pt-28">
-        <Loader label={t('common.loading')} />
-      </Container>
-    )
+    return <RouteSkeleton />
   }
   if (error || !data) {
     return (

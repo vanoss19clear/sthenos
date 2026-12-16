@@ -2,7 +2,7 @@ import { ArrowUpRight, Check, CreditCard, ExternalLink, ShieldCheck, Trash2, X }
 import { useState, type ReactNode } from 'react'
 import { NavLink, Link } from 'react-router'
 import type { CoachProfile, PaymentOrder, PaymentSettings } from '../../shared/types'
-import { Badge, Button, Container, EmptyState, ErrorPanel, Field, Input, LinkButton, Loader, Textarea } from '../components/ui'
+import { Badge, Button, Container, EmptyState, ErrorPanel, Field, Input, LinkButton, SkeletonRows, Textarea } from '../components/ui'
 import { api, formatDate, formatDzd } from '../lib/api'
 import { cx } from '../lib/cx'
 import { useApi } from '../lib/useApi'
@@ -47,7 +47,7 @@ export function AdminShell({ title, lead, action, children }: { title: string; l
                 end={item.to === '/admin'}
                 className={({ isActive }) =>
                   cx(
-                    'shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors',
+                    'inline-flex min-h-[44px] shrink-0 items-center rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors md:min-h-0',
                     isActive
                       ? 'border-bone bg-bone text-ink'
                       : 'border-bone/15 bg-bone/[0.04] text-bone/70 hover:border-bone/40 hover:text-bone',
@@ -86,7 +86,7 @@ export function AdminOverview() {
 
   return (
     <AdminShell title={t('admin.overview')} lead="The state of the platform. Verification first.">
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data ? (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 rounded-2xl border border-line bg-paper p-6 sm:grid-cols-3 sm:divide-x sm:divide-line">
             <div className="sm:pe-6">
@@ -111,15 +111,15 @@ export function AdminOverview() {
             <ul className="mt-3 divide-y divide-line">
               <li className="flex items-center justify-between gap-3 py-3">
                 <span className="text-[13.5px] font-medium">{t('admin.pendingOrders')}</span>
-                <Link to="/admin/orders" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2">{data.pending_orders} →</Link>
+                <Link to="/admin/orders" className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2 md:h-9">{data.pending_orders} →</Link>
               </li>
               <li className="flex items-center justify-between gap-3 py-3">
                 <span className="text-[13.5px] font-medium">{t('admin.pendingCoaches')}</span>
-                <Link to="/admin/coaches" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2">{data.pending_coaches} →</Link>
+                <Link to="/admin/coaches" className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2 md:h-9">{data.pending_coaches} →</Link>
               </li>
               <li className="flex items-center justify-between gap-3 py-3">
                 <span className="text-[13.5px] font-medium">{t('admin.expiringSubs')}</span>
-                <Link to="/admin/subscriptions?tab=expiring" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2">Review →</Link>
+                <Link to="/admin/subscriptions?tab=expiring" className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-3.5 text-[12px] font-medium transition-colors hover:border-ink hover:bg-bone-2 md:h-9">Review →</Link>
               </li>
             </ul>
           </div>
@@ -227,7 +227,7 @@ export function AdminOrders() {
             key={item.value}
             type="button"
             onClick={() => setStatus(item.value)}
-            className={`rounded-full border px-4 py-1.5 text-[12px] font-medium transition-colors ${status === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
+            className={`inline-flex min-h-[44px] items-center rounded-full border px-4 py-1.5 text-[12px] font-medium transition-colors md:min-h-0 ${status === item.value ? 'border-ink bg-ink text-bone' : 'border-line bg-paper text-steel hover:border-ink hover:text-ink'}`}
           >
             {item.label}
           </button>
@@ -235,7 +235,7 @@ export function AdminOrders() {
       </div>
 
       <div className="mt-5">
-        {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.orders.length === 0 ? (
+        {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.orders.length === 0 ? (
           <EmptyState title={t('admin.noOrders')} />
         ) : (
           <div className="space-y-4">
@@ -287,7 +287,7 @@ export function AdminOrders() {
                   <p className="label">{t('orders.receipt')}</p>
                   {order.receipt_url ? (
                     <a href={order.receipt_url} target="_blank" rel="noreferrer" className="mt-2 block overflow-hidden rounded-xl border border-line bg-bone p-1.5 transition-colors hover:border-ink">
-                      <img src={order.receipt_url} alt={`Receipt for ${order.id}`} loading="lazy" decoding="async" className="max-h-56 w-full rounded-lg object-contain" />
+                      <img src={order.receipt_url} alt={`Receipt for ${order.id}`} className="max-h-56 w-full rounded-lg object-contain" />
                     </a>
                   ) : (
                     <p className="mt-2 rounded-xl border border-dashed border-line-2 p-6 text-center text-[12px] text-steel">{t('admin.noReceipt')}</p>
@@ -314,14 +314,14 @@ export function AdminCoaches() {
 
   return (
     <AdminShell title={t('admin.coaches')} lead="Approving changes the account role to coach and adds the verified badge to the public profile.">
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : (
         <div className="space-y-4">
           {data?.coaches.map((coach) => (
             <article key={coach.id} className="rounded-2xl border border-line bg-paper p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex gap-4">
                   <div className="size-16 shrink-0 overflow-hidden rounded-2xl border border-line bg-bone-2">
-                    {coach.image_url ? <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" loading="lazy" decoding="async" className="h-full w-full object-cover object-top" /> : null}
+                    {coach.image_url ? <img src={coach.image_url} alt={coach.full_name} referrerPolicy="no-referrer" className="h-full w-full object-cover object-top" /> : null}
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -397,7 +397,7 @@ export function AdminSettings() {
 
   return (
     <AdminShell title={t('admin.settings')} lead="These details appear on the checkout page. Change them here, not in the code.">
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : settings ? (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : settings ? (
         <form onSubmit={save} className="max-w-3xl space-y-6 rounded-2xl border border-line bg-paper p-6 sm:p-8">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Account holder" htmlFor="holder">
@@ -460,7 +460,7 @@ export function AdminCommunity() {
 
   return (
     <AdminShell title={t('admin.community')} lead="Remove spam and unsafe advice. The author and content stay visible until you delete.">
-      {loading ? <Loader /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.posts.length === 0 ? <EmptyState title="No posts." /> : (
+      {loading ? <SkeletonRows count={4} /> : error ? <ErrorPanel message={error.message} onRetry={reload} /> : data && data.posts.length === 0 ? <EmptyState title="No posts." /> : (
         <div className="space-y-3">
           {data?.posts.map((post) => (
             <article key={post.id} className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-line bg-paper p-5">
