@@ -23,4 +23,3 @@ public class MainActivity extends BridgeActivity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
     }
 }
-EOF
