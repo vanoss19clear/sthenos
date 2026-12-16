@@ -368,7 +368,7 @@ export function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-3 text-[11px] text-bone/60">
             <a
-              href="https://github.com/vanoss19clear/sthenos/releases/download/android-v3/STHENOS.apk"
+              href="/STHENOS.apk"
               target="_blank"
               rel="noopener"
               className="inline-flex min-h-[44px] items-center text-[12px] text-bone/80 transition-colors hover:text-bone md:min-h-0"
