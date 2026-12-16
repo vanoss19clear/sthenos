@@ -102,7 +102,7 @@ async function migrateAndSeed(db: D1Database) {
     await db.prepare(`ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0`).run()
   }
   const seeded = await db.prepare(`SELECT value FROM meta WHERE key = 'seed_version'`).first<{ value: string }>()
-  if (seeded?.value === '4') return
+  if (seeded?.value === '5') return
 
   const password = await hashPassword('Athlete2026')
   const adminPassword = await hashPassword('SthenosAdmin2026')
@@ -206,7 +206,7 @@ async function migrateAndSeed(db: D1Database) {
     orders.map((o) => [o.id, o.user_id, o.program_id, o.program_title, o.amount, o.currency, o.payment_method, o.status, o.client_name, o.client_email, o.client_phone, o.receipt_url, o.notes, o.admin_notes, o.stripe_session_id, o.created_at]),
   )
 
-  await db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', '4')`).run()
+  await db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES ('seed_version', '5')`).run()
   await applyBrand(db)
 }
 
@@ -223,7 +223,7 @@ async function applyBrand(db: D1Database) {
   await db.prepare(`UPDATE users SET name = 'Moussaab Mehri' WHERE id = 'u-coach'`).run()
   await db.prepare(`UPDATE users SET email_verified = 1 WHERE id IN ('u-admin', 'u-coach', 'u-athlete')`).run()
   await db.prepare(`UPDATE coach_reviews SET content = replace(content, 'Adam', 'Moussaab') WHERE coach_id = 'coach-adam'`).run()
-  await db.prepare(`UPDATE meta SET value = '4' WHERE key = 'seed_version'`).run()
+  await db.prepare(`UPDATE meta SET value = '5' WHERE key = 'seed_version'`).run()
 }
 
 export async function getPlatformSettings(db: D1Database) {
