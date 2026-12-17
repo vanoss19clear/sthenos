@@ -160,7 +160,7 @@ export function MobileToday() {
                 <Link key={program.id ?? program.slug} to={`/programs/${program.slug}`} className="block overflow-hidden rounded-[20px] border border-white/8 bg-[#14120F]">
                   <div className="flex gap-3 p-3">
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[12px]">
-                      <img src={program.cover_url ?? '/images/sthenos/hero_planche.jpg'} alt="" className="h-full w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = '/images/sthenos/hero_planche.jpg' }} />
+                      <img src={program.image_url || '/images/sthenos/hero_planche.jpg'} alt="" className="h-full w-full object-cover" onError={(e) => { (e.target as HTMLImageElement).src = '/images/sthenos/hero_planche.jpg' }} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-bold text-bone">{contentName('program', program, locale)}</p>

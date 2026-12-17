@@ -96,18 +96,23 @@ export function MobileExplore() {
       <div className="px-5 pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
         {segment === 'programs' ? (
           <div className="space-y-3">
-            {filteredPrograms.map((program) => (
-              <div key={program.id} className="rounded-2xl border border-white/8 bg-[#14120F] p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-[15px] font-bold">{contentName('program', program, locale)}</p>
-                  <span className="text-[11px] text-bone/50">{contentCategory(program.category, locale)}</span>
-                </div>
+            {filteredPrograms.map((program, index) => (
+              <div key={program.id} className="overflow-hidden rounded-2xl border border-white/8 bg-[#14120F]">
+                <div className="flex gap-3 p-3">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[12px]">
+                    <img src={program.image_url || ['/images/sthenos/prog_handstand.jpg','/images/sthenos/prog_muscle_up.jpg','/images/sthenos/prog_core_rings.jpg'][index % 3]} alt="" className="h-full w-full object-cover" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-bold">{contentName('program', program, locale)}</p>
+                    <span className="text-[11px] text-bone/50">{contentCategory(program.category, locale)}</span>
                 <p className="mt-1 text-[12px] text-bone/60">{program.subtitle}</p>
                 <div className="mt-3 flex items-center justify-between">
                   <span className="text-[11px] text-bone/50">{program.workout_blocks.reduce((n, b) => n + b.sessions.length, 0)} {t('common.sessions')}</span>
                   <Link to={`/programs/${program.slug}`} className="rounded-full bg-[#D2502A] px-4 py-1.5 text-[12px] font-medium text-white">
                     {t('common.viewProgram')}
                   </Link>
+                </div>
+                  </div>
                 </div>
               </div>
             ))}
