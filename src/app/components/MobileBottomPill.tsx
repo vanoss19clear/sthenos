@@ -375,7 +375,7 @@ export function MobileBottomPill() {
                     aria-label={tab.label}
                     className={cx(
                       'relative z-10 flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-0.5 py-1 text-[9.5px] font-medium tracking-tight transition-colors touch-manipulation',
-                      isActive ? 'text-ink' : 'text-bone/75 hover:text-bone',
+                      isActive ? 'text-white' : 'text-bone/75 hover:text-bone',
                     )}
                   >
                     {isActive ? (
@@ -386,7 +386,7 @@ export function MobileBottomPill() {
                             ? { duration: 0 }
                             : { type: 'spring', stiffness: 460, damping: 34, mass: 0.7 }
                         }
-                        className="absolute inset-0 -z-10 rounded-full bg-bone shadow-[0_2px_10px_rgba(0,0,0,0.22)]"
+                        className="absolute inset-0 -z-10 rounded-full bg-gradient-to-br from-[#D2502A] to-[#BF461F] shadow-[0_4px_14px_rgba(210,80,42,0.45),inset_0_1px_0_rgba(255,255,255,0.35)]"
                       />
                     ) : null}
                     <Icon className="size-[18px]" />

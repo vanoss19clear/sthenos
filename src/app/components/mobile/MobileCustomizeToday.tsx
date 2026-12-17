@@ -90,7 +90,7 @@ export function MobileCustomizeToday() {
       <div className="px-5 pt-2 pb-4">
         <h1 className="font-display text-[26px] uppercase leading-none tracking-tight">{t('mobile.customize')}</h1>
       </div>
-      <div className="space-y-2 px-5 pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
+      <div className="space-y-2 rounded-[20px] border border-white/18 bg-white/5 px-3 py-3 backdrop-blur-xl mx-5 pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
         {items.map((section, index) => (
           <div
             key={section.id}

@@ -16,7 +16,7 @@ export function MobileHeader({ onMenu, showLanguage = true }: Props) {
     <header className="flex items-center justify-between px-5 pt-[calc(env(safe-area-inset-top,0px)+12px)] pb-3">
       <div className="flex items-center gap-2">
         {onMenu ? (
-          <button type="button" onClick={onMenu} aria-label="Menu" className="grid size-11 place-items-center rounded-full border border-white/12 bg-white/5 text-bone">
+          <button type="button" onClick={onMenu} aria-label="Menu" className="grid size-11 place-items-center rounded-full border border-white/18 bg-white/10 text-bone backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
             <Menu className="size-5" />
           </button>
         ) : (
@@ -33,7 +33,7 @@ export function MobileHeader({ onMenu, showLanguage = true }: Props) {
             type="button"
             onClick={cycle}
             aria-label="Language"
-            className="grid size-11 place-items-center rounded-full border border-white/12 bg-white/5 text-[12px] font-bold tracking-wide text-bone"
+            className="grid size-11 place-items-center rounded-full border border-white/18 bg-white/10 text-[12px] font-bold tracking-wide text-bone backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
           >
             {locale.toUpperCase()}
           </button>
