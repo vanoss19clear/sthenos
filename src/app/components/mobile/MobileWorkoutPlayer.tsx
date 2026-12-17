@@ -158,16 +158,16 @@ export function MobileWorkoutPlayer() {
 
   if (loading) {
     return (
-      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-midnight text-bone">
+      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0A0908] text-bone">
         <span className="text-bone/60">{t('common.loading')}</span>
       </div>
     )
   }
   if (error || !session || items.length === 0) {
     return (
-      <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-midnight px-6 text-bone">
+      <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-4 bg-[#0A0908] px-6 text-bone">
         <p className="text-bone/60">{t('mobile.player.noSession')}</p>
-        <Link to="/programs" className="rounded-full bg-ember px-5 py-2.5 text-[13px] font-medium text-white">
+        <Link to="/programs" className="rounded-full bg-[#D2502A] px-5 py-2.5 text-[13px] font-medium text-white">
           {t('dashboard.findProgram')}
         </Link>
       </div>
@@ -179,7 +179,7 @@ export function MobileWorkoutPlayer() {
 
   // Render
   return (
-    <div className="fixed inset-0 z-[60] bg-midnight text-bone md:hidden">
+    <div className="fixed inset-0 z-[60] bg-[#0A0908] text-bone md:hidden">
       {phase === 'paused' ? (
         <div className="flex h-full flex-col items-center justify-center px-6 text-center">
           <p className="text-[12px] uppercase tracking-[0.2em] text-bone/50">{t('mobile.player.paused')}</p>
@@ -196,12 +196,12 @@ export function MobileWorkoutPlayer() {
                 type="button"
                 disabled={opt.disabled}
                 onClick={() => opt.set((v: boolean) => !v)}
-                className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-[13px] ${opt.on ? 'border-ember/40 bg-ember/10 text-bone' : 'border-white/15 bg-white/5 text-bone/60'} disabled:opacity-40`}
+                className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-[13px] ${opt.on ? 'border-ember/40 bg-[#D2502A]/10 text-bone' : 'border-white/15 bg-white/5 text-bone/60'} disabled:opacity-40`}
               >
                 <span className="flex items-center gap-2">
                   <opt.icon className="size-4" /> {opt.label}
                 </span>
-                <span className={`size-2 rounded-full ${opt.on ? 'bg-ember' : 'bg-white/30'}`} />
+                <span className={`size-2 rounded-full ${opt.on ? 'bg-[#D2502A]' : 'bg-white/30'}`} />
               </button>
             ))}
           </div>
@@ -275,7 +275,7 @@ export function MobileWorkoutPlayer() {
           <div className="flex items-center justify-between px-5 pt-[calc(env(safe-area-inset-top,0px)+12px)]">
             <div className="flex gap-1.5">
               {[0, 1, 2].map((i) => (
-                <span key={i} className={`h-1 w-10 rounded-full ${i < 1 ? 'bg-ember' : 'bg-white/20'}`} />
+                <span key={i} className={`h-1 w-10 rounded-full ${i < 1 ? 'bg-[#D2502A]' : 'bg-white/20'}`} />
               ))}
             </div>
             <span className="font-mono text-[12px] tabular-nums text-bone/70">{fmtTime(elapsed)}</span>
@@ -288,7 +288,7 @@ export function MobileWorkoutPlayer() {
             <p className="mt-4 font-mono text-[120px] font-bold tabular-nums leading-none text-white">{countdown || 3}</p>
           </div>
           <div className="px-5 pb-6">
-            <div className="flex items-start gap-3 rounded-2xl bg-[#141411] p-3">
+            <div className="flex items-start gap-3 rounded-2xl bg-[#14120F] p-3">
               <div className="size-14 overflow-hidden rounded-xl bg-white/10">
                 <img
                   src={`/images/sthenos/exercises/${slugByName.get((current?.exercise ?? '').toLowerCase()) ?? ''}.jpg`}
@@ -315,7 +315,7 @@ export function MobileWorkoutPlayer() {
         <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
           <p className="text-[18px] font-bold text-moss">{t('session.finished')}</p>
           <p className="text-[13px] text-bone/60">{message || t('session.logged')}</p>
-          <Link to="/dashboard" className="rounded-full bg-ember px-5 py-2.5 text-[13px] font-medium text-white">
+          <Link to="/dashboard" className="rounded-full bg-[#D2502A] px-5 py-2.5 text-[13px] font-medium text-white">
             {t('session.nextSession')}
           </Link>
         </div>
@@ -337,7 +337,7 @@ export function MobileWorkoutPlayer() {
                 return (
                   <div
                     key={i}
-                    className={`flex items-center gap-3 rounded-2xl border p-3 ${done ? 'border-moss/30 bg-moss/5 opacity-70' : isCurrent ? 'border-ember/30 bg-ember/5' : 'border-white/10 bg-[#141411]'}`}
+                    className={`flex items-center gap-3 rounded-2xl border p-3 ${done ? 'border-moss/30 bg-moss/5 opacity-70' : isCurrent ? 'border-ember/30 bg-[#D2502A]/5' : 'border-white/8 bg-[#14120F]'}`}
                   >
                     <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-white/10">
                       <img
@@ -383,7 +383,7 @@ export function MobileWorkoutPlayer() {
                   if (exIndex + 1 >= items.length) setPhase('finished')
                   else { setRestLeft(parseRest(current.rest)); setPhase('rest') }
                 }}
-                className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-ember text-[15px] font-semibold text-white"
+                className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#D2502A] text-[15px] font-semibold text-white"
               >
                 {t('session.next')} <ChevronRight className="size-4 rtl:rotate-180" />
               </button>

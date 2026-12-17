@@ -1,4 +1,5 @@
 import { GripVertical } from 'lucide-react'
+import { MobileHeader } from './MobileHeader'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useAuth } from '../../lib/auth'
@@ -12,6 +13,9 @@ import {
 
 const SECTION_LABELS: Record<TodaySectionId, string> = {
   'today-session': 'mobile.section.todaySession',
+  'upcoming-events': 'mobile.section.upcomingEvents',
+  'this-week': 'mobile.section.thisWeek',
+  'active-programs': 'mobile.section.activePrograms',
   'my-plan': 'mobile.section.myPlan',
   'last-sessions': 'mobile.section.lastSessions',
   'my-sessions': 'mobile.section.mySessions',
@@ -81,9 +85,10 @@ export function MobileCustomizeToday() {
   const cancel = () => navigate('/today')
 
   return (
-    <div className="min-h-screen bg-midnight text-bone md:hidden">
-      <div className="flex items-center justify-between px-5 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-4">
-        <h1 className="font-display text-[26px] leading-none tracking-tight">{t('mobile.customize')}</h1>
+    <div className="min-h-screen bg-[#0A0908] text-bone md:hidden">
+      <MobileHeader />
+      <div className="px-5 pt-2 pb-4">
+        <h1 className="font-display text-[26px] uppercase leading-none tracking-tight">{t('mobile.customize')}</h1>
       </div>
       <div className="space-y-2 px-5 pb-[calc(7rem+env(safe-area-inset-bottom,0px))]">
         {items.map((section, index) => (
@@ -91,7 +96,7 @@ export function MobileCustomizeToday() {
             key={section.id}
             ref={(el) => { rowRefs.current[index] = el }}
             data-row-index={index}
-            className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors ${overIndex === index ? 'border-ember bg-ember/10' : 'border-white/10 bg-[#141411]'} ${!section.visible ? 'opacity-50' : ''}`}
+            className={`flex items-center gap-3 rounded-2xl border p-3 transition-colors ${overIndex === index ? 'border-[#D2502A] bg-[#D2502A]/10' : 'border-white/8 bg-[#14120F]'} ${!section.visible ? 'opacity-50' : ''}`}
           >
             <button
               type="button"

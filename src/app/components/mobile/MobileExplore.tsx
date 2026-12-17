@@ -5,6 +5,7 @@ import type { Exercise, Program } from '../../../shared/types'
 import { useApi } from '../../lib/useApi'
 import { useI18n } from '../../lib/i18n'
 import { contentCategory, contentMuscle, contentName } from '../../lib/content-i18n'
+import { MobileHeader } from './MobileHeader'
 
 export function MobileExplore() {
   const { t, locale } = useI18n()
@@ -40,9 +41,10 @@ export function MobileExplore() {
   ]
 
   return (
-    <div className="min-h-screen bg-midnight text-bone md:hidden">
-      <div className="px-5 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-4">
-        <h1 className="font-display text-[34px] leading-none tracking-tight">{t('nav.explore')}</h1>
+    <div className="min-h-screen bg-[#0A0908] text-bone md:hidden">
+      <MobileHeader />
+      <div className="px-5 pt-2 pb-4">
+        <h1 className="font-display text-[30px] uppercase leading-none tracking-tight">{t('nav.explore')}</h1>
         <p className="mt-2 text-[13px] text-bone/60">{t('programs.lead')}</p>
       </div>
 
@@ -55,7 +57,7 @@ export function MobileExplore() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('common.searchPlaceholder')}
             aria-label={t('common.search')}
-            className="w-full rounded-full border border-white/15 bg-white/5 py-3 ps-10 pe-10 text-[14px] text-bone placeholder:text-bone/40 focus:border-ember focus:outline-none"
+            className="w-full rounded-full border border-white/12 bg-white/5 py-3 ps-10 pe-10 text-[14px] text-bone placeholder:text-bone/40 focus:border-ember focus:outline-none"
           />
           {query ? (
             <button type="button" onClick={() => setQuery('')} className="absolute end-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center text-bone/50" aria-label={t('common.cancel')}>
@@ -72,7 +74,7 @@ export function MobileExplore() {
               key={seg}
               type="button"
               onClick={() => setSegment(seg)}
-              className={`flex-1 rounded-full py-2 text-[13px] font-medium transition-colors ${segment === seg ? 'bg-ember text-white' : 'text-bone/70'}`}
+              className={`flex-1 rounded-full py-2 text-[13px] font-medium transition-colors ${segment === seg ? 'bg-[#D2502A] text-white' : 'text-bone/70'}`}
               aria-pressed={segment === seg}
             >
               {seg === 'programs' ? t('nav.programs') : t('nav.exercises')}
@@ -84,7 +86,7 @@ export function MobileExplore() {
       <div className="px-5 pb-3">
         <div className="flex gap-2 overflow-x-auto pb-1">
           {goals.map((goal) => (
-            <Link key={goal.label} to={goal.to} className="shrink-0 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[12px] text-bone/80">
+            <Link key={goal.label} to={goal.to} className="shrink-0 rounded-full border border-white/12 bg-white/5 px-4 py-2 text-[12px] text-bone/80">
               {goal.label}
             </Link>
           ))}
@@ -95,7 +97,7 @@ export function MobileExplore() {
         {segment === 'programs' ? (
           <div className="space-y-3">
             {filteredPrograms.map((program) => (
-              <div key={program.id} className="rounded-2xl border border-white/10 bg-[#141411] p-4">
+              <div key={program.id} className="rounded-2xl border border-white/8 bg-[#14120F] p-4">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-[15px] font-bold">{contentName('program', program, locale)}</p>
                   <span className="text-[11px] text-bone/50">{contentCategory(program.category, locale)}</span>
@@ -103,27 +105,27 @@ export function MobileExplore() {
                 <p className="mt-1 text-[12px] text-bone/60">{program.subtitle}</p>
                 <div className="mt-3 flex items-center justify-between">
                   <span className="text-[11px] text-bone/50">{program.workout_blocks.reduce((n, b) => n + b.sessions.length, 0)} {t('common.sessions')}</span>
-                  <Link to={`/programs/${program.slug}`} className="rounded-full bg-ember px-4 py-1.5 text-[12px] font-medium text-white">
+                  <Link to={`/programs/${program.slug}`} className="rounded-full bg-[#D2502A] px-4 py-1.5 text-[12px] font-medium text-white">
                     {t('common.viewProgram')}
                   </Link>
                 </div>
               </div>
             ))}
             {filteredPrograms.length === 0 ? (
-              <div className="rounded-2xl border border-white/10 bg-[#141411] p-6 text-center text-[13px] text-bone/50">{t('common.noResults')}</div>
+              <div className="rounded-2xl border border-white/8 bg-[#14120F] p-6 text-center text-[13px] text-bone/50">{t('common.noResults')}</div>
             ) : null}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {filteredExercises.map((exercise) => (
-              <Link key={exercise.id} to={`/exercises/${exercise.slug}`} className="rounded-2xl border border-white/10 bg-[#141411] p-3">
+              <Link key={exercise.id} to={`/exercises/${exercise.slug}`} className="rounded-2xl border border-white/8 bg-[#14120F] p-3">
                 <p className="text-[13px] font-bold">{contentName('exercise', exercise, locale)}</p>
                 <p className="mt-1 text-[11px] text-bone/50">{contentCategory(exercise.category, locale)}</p>
                 <p className="mt-2 text-[10px] text-bone/40">{exercise.target_muscles.slice(0, 2).map((m) => contentMuscle(m, locale)).join(' · ')}</p>
               </Link>
             ))}
             {filteredExercises.length === 0 ? (
-              <div className="col-span-2 rounded-2xl border border-white/10 bg-[#141411] p-6 text-center text-[13px] text-bone/50">{t('common.noResults')}</div>
+              <div className="col-span-2 rounded-2xl border border-white/8 bg-[#14120F] p-6 text-center text-[13px] text-bone/50">{t('common.noResults')}</div>
             ) : null}
           </div>
         )}

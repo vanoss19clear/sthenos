@@ -168,7 +168,7 @@ export function MobileBottomPill() {
               exit={{ opacity: 0 }}
               transition={{ duration: reduceMotion ? 0 : 0.2 }}
               onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 z-40 bg-midnight/65 md:hidden"
+              className="fixed inset-0 z-40 bg-[#0A0908]/65 md:hidden"
               aria-hidden
             />
             <motion.div
@@ -235,7 +235,7 @@ export function MobileBottomPill() {
                         onClick={() => setMenuOpen(false)}
                         className="flex min-h-[44px] items-center gap-2.5 rounded-xl border border-white/12 bg-white/5 px-3.5 py-2.5 text-[13px] font-medium text-bone transition-colors hover:bg-white/12 active:scale-[0.98]"
                       >
-                        <item.icon className="size-4 text-ember" />
+                        <item.icon className="size-4 text-[#D2502A]" />
                         <span className="truncate">{item.label}</span>
                       </Link>
                     ))}
@@ -249,7 +249,7 @@ export function MobileBottomPill() {
                       onClick={() => setMenuOpen(false)}
                       className="mb-3 inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border border-white/15 px-3 text-[12.5px] font-medium text-bone/85 transition-colors hover:bg-white/10 hover:text-bone"
                     >
-                      <Download className="size-3.5 text-ember" />
+                      <Download className="size-3.5 text-[#D2502A]" />
                       {t('common.getTheApp')} · {t('common.androidApp')}
                     </a>
 
@@ -259,7 +259,7 @@ export function MobileBottomPill() {
                           <Link
                             to="/today"
                             onClick={() => setMenuOpen(false)}
-                            className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-ember px-4 text-[13px] font-medium text-white"
+                            className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#D2502A] px-4 text-[13px] font-medium text-white"
                           >
                             <Activity className="size-4" />
                             <span className="truncate">{t('nav.today')}</span>
@@ -317,7 +317,7 @@ export function MobileBottomPill() {
                         <Link
                           to="/signup"
                           onClick={() => setMenuOpen(false)}
-                          className="flex min-h-[44px] items-center justify-center rounded-full bg-ember px-4 text-[13px] font-medium text-white"
+                          className="flex min-h-[44px] items-center justify-center rounded-full bg-[#D2502A] px-4 text-[13px] font-medium text-white"
                         >
                           {t('nav.signup')}
                         </Link>
